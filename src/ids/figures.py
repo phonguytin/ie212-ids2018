@@ -144,10 +144,17 @@ def main():
         mks = list(s2["folds"][days[0]]["models"])
         r = str(E.DEFAULT_RATIO)
         md += ["## 3. Kịch bản 2 — leave-one-day-out (tỷ lệ 1:50)\n",
-               "| Ngày test | Họ tấn công mới | " + " | ".join(f"{MN[m]} recall / chi phí" for m in mks) + " |",
+               "Ngưỡng của mỗi fold chọn trên validation (9 ngày còn lại). Recall cao chỉ có ý nghĩa khi "
+               "FPR thấp: FPR gần 1 nghĩa là mô hình báo động gần như mọi luồng bình thường. Chi phí "
+               "/1k luồng = 1000·(FP + 50·FN)/số luồng của ngày, để so sánh các ngày có kích thước khác "
+               "nhau (ngày 20/02 lớn gấp ~7 lần các ngày khác nên chi phối tổng chi phí).\n",
+               "| Ngày test | Tấn công chưa thấy khi train | "
+               + " | ".join(f"{MN[m]} recall / FPR / chi phí/1k" for m in mks) + " |",
                "|---|---|" + "---:|" * len(mks)]
         rec = np.full((len(days), len(mks)), np.nan)
+        fpr = np.full((len(days), len(mks)), np.nan)
         tot = {m: 0 for m in mks}
+        per1k = {m: [] for m in mks}
         for i, d in enumerate(days):
             f = s2["folds"][d]
             cells = []
@@ -156,21 +163,33 @@ def main():
                     cells.append("–")
                     continue
                 o = f["models"][m]["optimal"][r]
-                rec[i, j] = o["recall"]
+                rec[i, j], fpr[i, j] = o["recall"], o["fpr"]
                 tot[m] += o["cost"][r]
-                cells.append(f"{o['recall']:.3f} / {o['cost'][r]:,}")
-            md.append(f"| {d} | {', '.join(f['unseen_attack_families']) or '–'} | " + " | ".join(cells) + " |")
+                per1k[m].append(o["cost_per_1k_flows"][r])
+                cells.append(f"{o['recall']:.3f} / {o['fpr']:.3f} / {o['cost_per_1k_flows'][r]:,.0f}")
+            if f["unseen_attack_families"]:
+                unseen = "**họ " + ", ".join(f["unseen_attack_families"]) + "**"
+            elif f.get("unseen_attack_labels"):
+                unseen = "nhãn " + ", ".join(f["unseen_attack_labels"])
+            else:
+                unseen = "–"
+            md.append(f"| {d} | {unseen} | " + " | ".join(cells) + " |")
+        md.append("| **Trung bình chi phí/1k (10 ngày)** | | "
+                  + " | ".join(f"**{np.mean(per1k[m]):,.0f}**" for m in mks) + " |")
         md.append("| **Tổng chi phí** | | " + " | ".join(f"**{tot[m]:,}**" for m in mks) + " |\n")
-        plt.figure(figsize=(6, 4.2))
-        plt.imshow(rec, cmap="RdYlGn", vmin=0, vmax=1, aspect="auto")
-        plt.colorbar(label="recall tại ngưỡng tối ưu")
-        plt.xticks(range(len(mks)), [m.upper() for m in mks])
-        plt.yticks(range(len(days)), days)
-        for i in range(len(days)):
-            for j in range(len(mks)):
-                if not np.isnan(rec[i, j]):
-                    plt.text(j, i, f"{rec[i, j]:.2f}", ha="center", va="center", fontsize=7)
-        plt.title("Kịch bản 2: recall trên ngày chưa thấy (1:50)")
+        fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True)
+        for ax, mat, cmap, title in ((axes[0], rec, "RdYlGn", "recall (cao là tốt)"),
+                                     (axes[1], fpr, "RdYlGn_r", "FPR (thấp là tốt)")):
+            im = ax.imshow(mat, cmap=cmap, vmin=0, vmax=1, aspect="auto")
+            ax.set_xticks(range(len(mks)), [m.upper() for m in mks])
+            ax.set_yticks(range(len(days)), days)
+            for i in range(len(days)):
+                for j in range(len(mks)):
+                    if not np.isnan(mat[i, j]):
+                        ax.text(j, i, f"{mat[i, j]:.2f}", ha="center", va="center", fontsize=7)
+            ax.set_title(title)
+            fig.colorbar(im, ax=ax)
+        fig.suptitle("Kịch bản 2: recall và FPR trên ngày chưa thấy (ngưỡng tối ưu 1:50)")
         save("s2_lodo_recall.png")
 
     # ---------------- multiclass

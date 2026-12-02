@@ -2,19 +2,60 @@
 
 Đồ án IE212. Hệ thống học máy phân tán trên Apache Spark phát hiện luồng mạng độc hại trong khoảng 16 triệu luồng của CSE-CIC-IDS2018. Ngưỡng cảnh báo được chọn theo **chi phí** (`Cost = c_FP·FP + c_FN·FN`) thay vì accuracy. Phần thời gian thực đi qua Kafka → Spark Structured Streaming → MongoDB, có trang web cho người vận hành.
 
+```mermaid
+flowchart TB
+    csv[("10 file CSV · CSE-CIC-IDS2018<br/>16 triệu luồng · 6,9 GB")]
+
+    subgraph batch["Batch layer · Google Colab · notebooks/colab_batch.ipynb"]
+        direction LR
+        etl["<b>ids.etl</b><br/>làm sạch · khử trùng lặp"]
+        pq[("Parquet<br/>clean · dedup")]
+        train["<b>ids.train</b><br/>LR · DT · RF · GBT · RF đa lớp<br/>kịch bản 1 và 2"]
+        evalu["<b>ids.evaluate</b><br/>ngưỡng tối ưu chi phí<br/>1:10 · 1:50 · 1:100"]
+        bench["<b>ids.bench</b><br/>Spark vs pandas · scikit-learn"]
+        fig["<b>ids.figures</b><br/>biểu đồ · summary.md"]
+        etl --> pq --> train --> evalu --> fig
+        pq --> bench --> fig
+    end
+
+    models[("<b>models/</b><br/>PipelineModel RF · deploy.json")]
+    results[("<b>results/</b><br/>JSON · figures · summary.md")]
+
+    subgraph speed["Speed layer · Docker"]
+        direction LR
+        prod["<b>producer</b><br/>phát lại CSV · file tải lên"]
+        kafka[["<b>Kafka</b><br/>topic flows"]]
+        scorer["<b>Spark Structured Streaming</b><br/>stream_scorer · 1 master + 2 worker<br/>micro-batch 2 giây"]
+        prod --> kafka --> scorer
+    end
+
+    subgraph serving["Serving layer · Docker"]
+        direction LR
+        mongo[("<b>MongoDB</b><br/>alerts · metrics · config")]
+        api["<b>FastAPI</b><br/>web/app/main.py"]
+        web["<b>Web</b><br/>Tổng quan · Cảnh báo · Phân tích file<br/>Thực nghiệm · Cấu hình ngưỡng"]
+        mongo <--> api <--> web
+    end
+
+    csv --> etl
+    csv --> prod
+    evalu --> models
+    fig --> results
+    models -. "nạp khi khởi động" .-> scorer
+    scorer -- "cảnh báo · thống kê 10 giây" --> mongo
+    mongo -. "ngưỡng mỗi micro-batch" .-> scorer
+    results -. "trang Thực nghiệm" .-> api
+    api -- "phát lại · tải file" --> prod
+
+    classDef store fill:#E6F1FB,stroke:#185FA5,color:#0C447C
+    classDef batchNode fill:#EEEDFE,stroke:#534AB7,color:#3C3489
+    classDef rtNode fill:#E1F5EE,stroke:#0F6E56,color:#085041
+    class csv,pq,models,results,mongo store
+    class etl,train,evalu,bench,fig batchNode
+    class prod,kafka,scorer,api,web rtNode
 ```
-                 ┌──────────────────────────────── Batch layer (Google Colab) ────────────────────────────────┐
- 10 CSV (6,9 GB) │ ids.etl: làm sạch, thống nhất schema, khử trùng lặp → Parquet theo ngày + quality_report  │
- ───────────────►│ ids.train: LR / DT / RF / GBT (nhị phân) + RF đa lớp, kịch bản 1 & 2, quét ngưỡng chi phí │──► models/ + results/
-                 │ ids.bench: Spark vs pandas/scikit-learn trên 25/50/100% dữ liệu thật                        │
-                 └─────────────────────────────────────────────────────────────────────────────────────────────┘
-                 ┌──────────── Speed layer (Docker) ─────────────┐        ┌──────── Serving layer (Docker) ────────┐
- phát lại 1 ngày │ Kafka topic "flows" → Spark Structured        │        │ MongoDB: alerts, metrics (cửa sổ 10 s), │
- / file tải lên ►│ Streaming (1 master + 2 worker): nạp mô hình, │──────► │ upload_results, config (ngưỡng)          │
-                 │ đọc ngưỡng từ MongoDB mỗi micro-batch         │        │ FastAPI + web: tổng quan, cảnh báo,     │
-                 └───────────────────────────────────────────────┘        │ tải file, thực nghiệm, cấu hình ngưỡng  │
-                                                                          └─────────────────────────────────────────┘
-```
+
+Màu tím là các bước batch, màu xanh lá là các thành phần thời gian thực, màu xanh dương là nơi lưu dữ liệu. Nét liền là luồng dữ liệu chính, nét đứt là cấu hình và mô hình được nạp vào.
 
 ## Cấu trúc thư mục
 
@@ -37,6 +78,7 @@
 | `samples/sample_upload_bot.csv` | File mẫu để thử trang Phân tích file (Benign + Bot, có nhãn) |
 | `scripts/check_skew.py` | Kiểm tra batch và streaming có cho cùng kết quả không (train/serve skew) |
 | `HUONG_DAN_CHAY.md` | **Hướng dẫn chạy lại từng bước**, nên đọc trước |
+| `docs/` | Đề cương của nhóm (`MO_TA_DE_TAI_NHOM26.txt`), kịch bản báo cáo tiến độ, ghi chú lần chạy notebook Colab Pro |
 
 > Mới bắt đầu? Đọc [HUONG_DAN_CHAY.md](HUONG_DAN_CHAY.md).
 
