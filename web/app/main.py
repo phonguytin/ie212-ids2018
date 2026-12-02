@@ -78,7 +78,10 @@ def optimal_threshold(ratio: float) -> float | None:
     d = deploy_info()
     vh = d.get("val_hist")
     if not vh:
-        return None
+        # no histogram saved: fall back to the thresholds chosen on validation at training time
+        # (deploy.json "thresholds", one per cost ratio 1:10 / 1:50 / 1:100)
+        t = (d.get("thresholds") or {}).get(str(int(ratio))) if float(ratio).is_integer() else None
+        return float(t) if t is not None else None
     pos, neg = vh["pos"], vh["neg"]
     P_, best, best_k = sum(pos), None, BINS // 2
     tp = fp = 0

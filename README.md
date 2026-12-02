@@ -159,7 +159,7 @@ docker compose logs -f scorer
 * **Cảnh báo**: lọc theo loại, nguồn, TP/FP, xác suất; bấm một dòng để xem toàn bộ đặc trưng của luồng.
 * **Phân tích file**: tải lên CSV định dạng CICFlowMeter; các dòng đi qua **chính** Kafka → Spark, trang theo dõi tiến độ và thống kê kết quả (có thêm TP/FP/FN nếu file có cột `Label`).
 * **Thực nghiệm**: chất lượng dữ liệu, bảng kịch bản 1 và 2, recall từng loại tấn công, ma trận nhầm lẫn đa lớp, biểu đồ mở rộng. Thanh trượt tỷ lệ chi phí tính lại ngưỡng tối ưu cho mọi mô hình.
-* **Cấu hình ngưỡng**: đổi c_FP, c_FN, ngưỡng; nút *Áp dụng ngưỡng tối ưu chi phí* tính ngưỡng từ histogram validation của mô hình đang triển khai. Job streaming đọc cấu hình ở mỗi micro-batch nên thay đổi có hiệu lực ngay.
+* **Cấu hình ngưỡng**: đổi c_FP, c_FN, ngưỡng; nút *Áp dụng ngưỡng tối ưu chi phí* tính ngưỡng từ histogram validation của mô hình đang triển khai (nếu mô hình không có histogram, như mô hình ngày giữ lại, dùng ngưỡng 1:10/1:50/1:100 ghi sẵn trong `deploy.json`). Job streaming đọc cấu hình ở mỗi micro-batch nên thay đổi có hiệu lực ngay.
 
 Phát lại bằng dòng lệnh (không qua web):
 
@@ -209,7 +209,7 @@ Bỏ biến `IDS_MODELS` (`Remove-Item Env:IDS_MODELS`) rồi `docker compose up
 
 **Ngày giữ lại** (`ids.holdout`): Random Forest huấn luyện trên 9 ngày, chấm trên **toàn bộ dòng thô** của ngày còn lại (đúng như khi phát lại vào Kafka). Cùng một mô hình, ngưỡng được chọn trên validation theo hai cách: mỗi vector đặc trưng tính một lần, hoặc tính theo số lần vector đó xuất hiện trong dữ liệu thô. Mô hình được lưu kèm `deploy.json` để chạy trên speed layer.
 
-**Độ trễ streaming**: đo từ lúc gửi vào Kafka đến khi micro-batch đã chấm điểm và ghi xong cảnh báo, tách thành thời gian chờ trong Kafka và thời gian xử lý batch (`results/stream_eval.json`).
+**Độ trễ streaming**: đo từ lúc gửi vào Kafka đến khi micro-batch đã chấm điểm và ghi xong cảnh báo, tách thành thời gian chờ trong Kafka và thời gian xử lý batch (`results/stream_eval.json`). Mỗi micro-batch chạy 2 job Spark: một lượt `foreachPartition` ghi cảnh báo và kết quả upload (mỗi executor dùng lại một kết nối MongoDB), một lượt `groupBy` duy nhất tính mọi bộ đếm (TP/FP/FN/TN, theo loại tấn công, theo nhãn, tiến độ upload); mô hình đa lớp chỉ chấm các luồng bị cảnh báo; đầu ra gộp còn `SCORER_OUT_PARTITIONS` phân vùng (mặc định 4, bằng số core của cụm). So với bản đầu (6 job mỗi batch), thời gian xử lý giảm từ khoảng 12 s xuống 6–7 s với mô hình triển khai và từ 6 s xuống 3,3 s với mô hình nhị phân, kết quả chấm điểm giống hệt. Batch đầu tiên sau khi khởi động scorer chậm hơn (khoảng 16 s, nạp mô hình vào executor), nên trước khi demo hãy phát lại vài nghìn luồng để làm nóng.
 
 **Khả năng mở rộng**: dữ liệu thật lấy mẫu lồng nhau 25% ⊂ 50% ⊂ 100% (không nhân bản dữ liệu giả). Mỗi lần đo chạy trong một tiến trình riêng, ghi thời gian và RAM đỉnh của cả cây tiến trình (gồm JVM). Lần chạy bị hệ điều hành kill được ghi `oom`, lần chạy quá giờ ghi `timeout`.
 

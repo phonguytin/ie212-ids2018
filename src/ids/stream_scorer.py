@@ -24,6 +24,8 @@ from pathlib import Path
 MONGO_URI = os.environ.get("MONGO_URI", "mongodb://mongo:27017")
 MONGO_DB = os.environ.get("MONGO_DB", "ids")
 WINDOW = os.environ.get("METRIC_WINDOW", "10 seconds")
+# the union of alert / non-alert rows doubles the partition count; one task per core is enough
+OUT_PARTITIONS = int(os.environ.get("SCORER_OUT_PARTITIONS", "4"))
 
 
 def mongo_db():
@@ -46,33 +48,46 @@ def ensure_indexes(db):
 
 # --- executor-side writers ------------------------------------------------------------
 
-def _write_alerts(rows):
-    batch = []
-    db = None
+_DB = None
+
+
+def _cached_db():
+    """One MongoClient per Python worker, reused across partitions and micro-batches
+    (Spark reuses Python workers), instead of a new connection pool per partition."""
+    global _DB
+    if _DB is None:
+        _DB = mongo_db()
+    return _DB
+
+
+ALERT_FIELDS = ("uid", "src", "job", "row", "day", "ts", "label", "p_attack", "threshold",
+                "scored_at", "attack_type", "y_true")
+UPLOAD_FIELDS = ("job", "row", "uid", "p_attack", "alert", "label", "attack_type", "scored_at")
+
+
+def _write_rows(rows):
+    """Single pass over a partition: alerts -> ids.alerts, uploaded rows -> ids.upload_results."""
+    alerts, uploads = [], []
+
+    def flush(coll, docs):
+        if docs:
+            _cached_db()[coll].insert_many(docs, ordered=False)
+            docs.clear()
+
     for r in rows:
         d = r.asDict(recursive=True)
-        d["features"] = d.pop("f") or {}
-        batch.append(d)
-        if len(batch) >= 1000:
-            db = mongo_db() if db is None else db
-            db.alerts.insert_many(batch, ordered=False)
-            batch = []
-    if batch:
-        db = mongo_db() if db is None else db
-        db.alerts.insert_many(batch, ordered=False)
-
-
-def _write_upload_results(rows):
-    batch, db = [], None
-    for r in rows:
-        batch.append(r.asDict())
-        if len(batch) >= 2000:
-            db = mongo_db() if db is None else db
-            db.upload_results.insert_many(batch, ordered=False)
-            batch = []
-    if batch:
-        db = mongo_db() if db is None else db
-        db.upload_results.insert_many(batch, ordered=False)
+        if d["alert"]:
+            a = {k: d[k] for k in ALERT_FIELDS}
+            a["features"] = d["f"] or {}
+            alerts.append(a)
+            if len(alerts) >= 1000:
+                flush("alerts", alerts)
+        if d["src"] == "upload":
+            uploads.append({k: d[k] for k in UPLOAD_FIELDS})
+            if len(uploads) >= 2000:
+                flush("upload_results", uploads)
+    flush("alerts", alerts)
+    flush("upload_results", uploads)
 
 
 # --- driver ---------------------------------------------------------------------------
@@ -97,106 +112,114 @@ def make_processor(deploy, bin_model, mc_model):
     fam_arr = F.array(*[F.lit(f) for f in families])
     K = len(families)
 
+    db = mongo_db()            # driver-side client, reused by every micro-batch
+
+    # Each Spark action is a separate job with its own scheduling and task-shipping cost
+    # (the task closure carries the RF models), which dominated batch time when the batch ran
+    # six of them. Now every micro-batch runs exactly two jobs:
+    #   1. one pass over the scored rows that writes alerts and uploaded rows to MongoDB
+    #   2. one small aggregation from which all window counters, per-type / per-label counts
+    #      and upload-job progress are derived on the driver
+    # and the multiclass RF only scores rows that raised an alert (attack type is only shown
+    # for alerts), instead of every flow.
     def process(batch_df, batch_id):
         t_start = time.time()
-        db = mongo_db()
         cfg = db.config.find_one({"_id": "runtime"}) or DEFAULT_CONFIG
         thr = float(cfg.get("threshold", 0.5))
+        now_ms = int(time.time() * 1000)
 
-        scored = bin_model.transform(batch_df)
-        p = vector_to_array(F.col("bin_prob"))[1]
-        if mc_model is not None:
-            scored = mc_model.transform(scored)
-            # attack type = most probable *attack* family (ignore the Benign column)
-            sl = F.slice(vector_to_array(F.col("mc_prob")), 2, K - 1)
-            atype = F.element_at(fam_arr, F.array_position(sl, F.array_max(sl)).cast("int") + 1)
-        else:
-            atype = F.lit("Attack")
         lab = F.lower(F.trim(F.col("label")))
         truth = F.when(F.col("label").isNull() | (lab == ""), F.lit(None)) \
                  .otherwise(lab != "benign")
-        now_ms = int(time.time() * 1000)
-        out = (scored.select(
-                    "uid", "src", "job", "row", "day", "ts", "label", "kafka_ts", "f",
-                    p.alias("p_attack"), atype.alias("pred_type"))
-               .withColumn("alert", F.col("p_attack") >= F.lit(thr))
+        p = vector_to_array(F.col("bin_prob"))[1]
+        scored = (bin_model.transform(batch_df)
+                  .withColumn("p_attack", p)
+                  .withColumn("alert", F.col("p_attack") >= F.lit(thr))
+                  .persist())
+        cols = ["uid", "src", "job", "row", "day", "ts", "label", "kafka_ts", "f", "p_attack",
+                "alert"]
+        flagged = scored.filter("alert")
+        if mc_model is not None:
+            # attack type = most probable *attack* family (ignore the Benign column)
+            sl = F.slice(vector_to_array(F.col("mc_prob")), 2, K - 1)
+            atype = F.element_at(fam_arr, F.array_position(sl, F.array_max(sl)).cast("int") + 1)
+            flagged = mc_model.transform(flagged).select(*cols, atype.alias("attack_type"))
+        else:
+            flagged = flagged.select(*cols, F.lit("Attack").alias("attack_type"))
+        rest = scored.filter(~F.col("alert")).select(*cols, F.lit(None).cast("string")
+                                                     .alias("attack_type"))
+        out = (flagged.unionByName(rest)
+               .coalesce(OUT_PARTITIONS)
                .withColumn("y_true", truth)
                .withColumn("threshold", F.lit(thr))
                .withColumn("scored_at", F.lit(now_ms))
                .persist())
 
-        # 1) alerts
-        (out.filter("alert")
-            .select("uid", "src", "job", "row", "day", "ts", "label", "p_attack", "threshold",
-                    "scored_at", F.col("pred_type").alias("attack_type"), "y_true", "f")
-            .foreachPartition(_write_alerts))
+        # job 1: write alerts and uploaded rows in one pass
+        out.foreachPartition(_write_rows)
+        t_write = time.time()
 
-        # 2) every row of uploaded files (so the upload page can show full results)
-        (out.filter(F.col("src") == "upload")
-            .select("job", "row", "uid", "p_attack", "alert", "label",
-                    F.when(F.col("alert"), F.col("pred_type")).alias("attack_type"), "scored_at")
-            .foreachPartition(_write_upload_results))
-
-        # 3) windowed counters (driver side, tiny)
+        # job 2: one aggregation, everything else derived on the driver (result is tiny)
         w = F.window("kafka_ts", WINDOW)
-        a, y = F.col("alert"), F.col("y_true")
-        agg = (out.groupBy(w.alias("w"), "src")
-               .agg(F.count("*").alias("n"),
-                    F.sum(a.cast("long")).alias("alerts"),
-                    F.sum((a & y).cast("long")).alias("tp"),
-                    F.sum((a & ~y).cast("long")).alias("fp"),
-                    F.sum((~a & y).cast("long")).alias("fn"),
-                    F.sum((~a & ~y).cast("long")).alias("tn"),
-                    F.sum(y.isNotNull().cast("long")).alias("labeled"),
-                    F.sum("ts").alias("ts_sum"))
-               .collect())
-        by_type = (out.filter("alert").groupBy(w.alias("w"), "src", "pred_type").count().collect())
-        by_true = (out.filter(y).groupBy(w.alias("w"), "src", "label").count().collect())
+        y = F.col("y_true")
+        groups = (out.groupBy(w.alias("w"), "src", "job", "alert", "y_true",
+                              F.col("attack_type"),
+                              F.when(y, F.col("label")).alias("true_label"))
+                  .agg(F.count("*").alias("n"), F.sum("ts").alias("ts_sum"))
+                  .collect())
         # Latency is taken *after* the batch has been scored and its alerts written (Spark is
         # lazy: nothing ran before the first action above). end-to-end = done - sent;
         # queue = batch start - sent (time spent waiting in Kafka for the micro-batch).
         done_ms = int(time.time() * 1000)
         start_ms = int(t_start * 1000)
         from pymongo import UpdateOne
-        ops = {}
+        ops, jobs = {}, {}
+        for r in groups:
+            key = (r["w"]["start"], r["src"])
+            o = ops.setdefault(key, {"$inc": {}, "$set": {"window_end": r["w"]["end"]}})
+            inc = o["$inc"]
+            n_g, ts_sum, a, yt = int(r["n"]), int(r["ts_sum"] or 0), bool(r["alert"]), r["y_true"]
 
-        def op(row):
-            key = (row["w"]["start"], row["src"])
-            return ops.setdefault(key, {"$inc": {}, "$set": {"window_end": row["w"]["end"]}})
-
-        for r in agg:
-            o = op(r)
-            for k in ("n", "alerts", "tp", "fp", "fn", "tn", "labeled"):
-                o["$inc"][k] = int(r[k] or 0)
-            n_w, ts_sum = int(r["n"] or 0), int(r["ts_sum"] or 0)
-            o["$inc"]["latency_ms_sum"] = n_w * done_ms - ts_sum
-            o["$inc"]["queue_ms_sum"] = n_w * start_ms - ts_sum
-            o["$inc"]["batch_ms_sum"] = n_w * (done_ms - start_ms)
-        for r in by_type:
-            op(r)["$inc"][f"by_type.{r['pred_type']}"] = int(r["count"])
-        for r in by_true:
-            op(r)["$inc"][f"by_label.{r['label'].replace('.', '_')}"] = int(r["count"])
+            def add(k, v):
+                inc[k] = inc.get(k, 0) + v
+            add("n", n_g)
+            add("alerts", n_g if a else 0)
+            if yt is not None:
+                add("labeled", n_g)
+                add({(True, True): "tp", (True, False): "fp",
+                     (False, True): "fn", (False, False): "tn"}[(a, bool(yt))], n_g)
+            add("latency_ms_sum", n_g * done_ms - ts_sum)
+            add("queue_ms_sum", n_g * start_ms - ts_sum)
+            add("batch_ms_sum", n_g * (done_ms - start_ms))
+            if a:
+                add(f"by_type.{r['attack_type']}", n_g)
+            if r["true_label"]:
+                add(f"by_label.{r['true_label'].replace('.', '_')}", n_g)
+            if r["src"] == "upload" and r["job"]:
+                j = jobs.setdefault(r["job"], [0, 0])
+                j[0] += n_g
+                j[1] += n_g if a else 0
+        for o in ops.values():     # keep the counter fields present even when zero
+            for k in ("alerts", "tp", "fp", "fn", "tn", "labeled"):
+                o["$inc"].setdefault(k, 0)
         if ops:
             db.metrics.bulk_write([UpdateOne({"window_start": k[0], "src": k[1]}, v, upsert=True)
                                    for k, v in ops.items()], ordered=False)
-
-        # 4) upload job progress
-        jobs = (out.filter(F.col("src") == "upload").groupBy("job")
-                .agg(F.count("*").alias("n"), F.sum(a.cast("long")).alias("alerts")).collect())
-        for j in jobs:
-            db.upload_jobs.update_one({"_id": j["job"]},
-                                      {"$inc": {"scored": int(j["n"]), "alerts": int(j["alerts"])},
+        for job, (n_j, a_j) in jobs.items():
+            db.upload_jobs.update_one({"_id": job},
+                                      {"$inc": {"scored": n_j, "alerts": a_j},
                                        "$set": {"updated_at": now_ms}})
-        n = sum(int(r["n"]) for r in agg)
+        n = sum(int(r["n"]) for r in groups)
         db.scorer_status.update_one({"_id": "scorer"}, {"$set": {
             "last_batch": batch_id, "last_batch_rows": n, "last_batch_at": now_ms,
             "last_batch_s": round(time.time() - t_start, 3), "threshold": thr,
             "model": deploy.get("binary_algorithm_name")},
             "$inc": {"total_rows": n}}, upsert=True)
         out.unpersist()
+        scored.unpersist()
         if n:
             print(f"[scorer] batch {batch_id}: {n} rows, thr={thr:.3f}, "
-                  f"{time.time() - t_start:.2f}s", flush=True)
+                  f"{time.time() - t_start:.2f}s (write {t_write - t_start:.2f}s)", flush=True)
 
     return process
 

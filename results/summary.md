@@ -358,6 +358,11 @@ Random Forest (cấu hình `full`) huấn luyện trên 9 ngày còn lại, nên
 
 | Lần chạy | Mô hình | Luồng | Tốc độ gửi | thr | Recall | FPR | Độ trễ TB (s) | Chờ trong Kafka (s) | Xử lý batch (s) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 02/03, 400 luồng/s | RF ngày giữ lại 02/03, chỉ nhị phân | 40,000 | 400/s | 0.134 | 0.965 | 0.726 | 10.9 | 4.7 | 6.2 |
-| 02/03, 1000 luồng/s | RF ngày giữ lại 02/03, chỉ nhị phân | 40,000 | 1000/s | 0.134 | 0.965 | 0.726 | 9.8 | 3.8 | 6.0 |
-| 02/03, 400 luồng/s | RF triển khai (Colab, đã thấy 70% ngày này) + RF đa lớp | 20,000 | 400/s | 0.130 | 1.000 | 0.404 | 18.3 | 6.8 | 11.4 |
+| 02/03, 400 luồng/s, trước tối ưu | RF ngày giữ lại 02/03, chỉ nhị phân | 40,000 | 400/s | 0.134 | 0.965 | 0.726 | 10.9 | 4.7 | 6.2 |
+| 02/03, 1000 luồng/s, trước tối ưu | RF ngày giữ lại 02/03, chỉ nhị phân | 40,000 | 1000/s | 0.134 | 0.965 | 0.726 | 9.8 | 3.8 | 6.0 |
+| 02/03, 400 luồng/s, sau tối ưu | RF ngày giữ lại 02/03, chỉ nhị phân | 40,000 | 400/s | 0.134 | 0.965 | 0.726 | 5.4 | 2.1 | 3.3 |
+| 02/03, 1000 luồng/s, sau tối ưu | RF ngày giữ lại 02/03, chỉ nhị phân | 40,000 | 1000/s | 0.134 | 0.965 | 0.726 | 5.5 | 2.1 | 3.4 |
+| 02/03, 400 luồng/s, trước tối ưu | RF triển khai (Colab, đã thấy 70% ngày này) + RF đa lớp | 20,000 | 400/s | 0.130 | 1.000 | 0.404 | 18.7 | 7.0 | 11.6 |
+| 02/03, 1000 luồng/s, trước tối ưu | RF triển khai (Colab, đã thấy 70% ngày này) + RF đa lớp | 20,000 | 1000/s | 0.130 | 1.000 | 0.404 | 20.6 | 8.4 | 12.2 |
+| 02/03, 400 luồng/s, sau tối ưu | RF triển khai (Colab, đã thấy 70% ngày này) + RF đa lớp | 20,000 | 400/s | 0.130 | 1.000 | 0.404 | 9.8 | 3.6 | 6.2 |
+| 02/03, 1000 luồng/s, sau tối ưu | RF triển khai (Colab, đã thấy 70% ngày này) + RF đa lớp | 20,000 | 1000/s | 0.130 | 1.000 | 0.404 | 11.1 | 4.0 | 7.1 |
