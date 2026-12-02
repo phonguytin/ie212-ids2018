@@ -245,6 +245,53 @@ def main():
             ax.legend(fontsize=7)
         save("scalability.png")
 
+    # ---------------- held-out day (independent speed-layer evaluation) + threshold selection
+    ho = _load(res, "holdout")
+    if ho and ho.get("days"):
+        md += ["## 6. Ngày giữ lại: đánh giá độc lập cho speed layer\n",
+               "Random Forest (cấu hình `full`) huấn luyện trên 9 ngày còn lại, nên ngày giữ lại hoàn "
+               "toàn chưa thấy. Cùng một mô hình, ngưỡng được chọn trên validation theo hai cách: "
+               "**theo vector** (mỗi vector đặc trưng khác nhau tính một lần, như kịch bản 1 và 2) và "
+               "**theo tần suất** (mỗi vector tính bằng số lần nó xuất hiện trong dữ liệu thô). Kết quả "
+               "đo trên **toàn bộ dòng thô** của ngày giữ lại, đúng như khi phát lại vào Kafka; cột "
+               "FPR (vector) đo trên các vector khác nhau của ngày đó. Dòng cuối là mô hình đang triển "
+               "khai, **không độc lập** vì đã thấy khoảng 70% dữ liệu của ngày này khi huấn luyện.\n"]
+        for day, d in sorted(ho["days"].items()):
+            sz = d["sizes"]
+            md += [f"**{day}** — {sz['test_rows_raw']:,} dòng thô / {sz['test_unique']:,} vector khác nhau; "
+                   f"{d['test_seen_in_train_days']['raw_ratio']:.1%} dòng thô có vector trùng với 9 ngày "
+                   f"huấn luyện; nhãn: "
+                   + ", ".join(f"{k} {v:,}" for k, v in sorted(d["test_labels_raw"].items())) + "\n",
+                   "| Ngưỡng chọn theo | Tỷ lệ | thr | Recall | FPR (thô) | FPR (vector) | FPR trên validation "
+                   "| Cảnh báo/1k luồng | Chi phí (thô) |",
+                   "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
+            for sel, name in (("unique", "vector"), ("freq", "tần suất")):
+                for r, m in d["selection"][sel].items():
+                    tr = m["test_raw"]
+                    md.append(f"| {name} | 1:{r} | {m['threshold']:.3f} | {tr['recall']:.3f} | {tr['fpr']:.3f} | "
+                              f"{m['test_unique']['fpr']:.3f} | {m['val']['fpr']:.3f} | "
+                              f"{tr['alerts_per_1k_flows']:,.0f} | {tr['cost'][r]:,} |")
+            dm = d.get("deployed_model")
+            if dm:
+                tr = dm["test_raw"]
+                md.append(f"| *mô hình triển khai (đã thấy ngày này)* | 1:50 | {dm['threshold']:.3f} | "
+                          f"{tr['recall']:.3f} | {tr['fpr']:.3f} | {dm['test_unique']['fpr']:.3f} | – | "
+                          f"{tr['alerts_per_1k_flows']:,.0f} | {tr['cost']['50']:,} |")
+            md.append("")
+        st = _load(res, "stream_eval")
+        if st and st.get("runs"):
+            md += ["**Đo trực tiếp trên speed layer** (Kafka → Spark Structured Streaming → MongoDB, "
+                   "mô hình ngày giữ lại; độ trễ = từ lúc gửi vào Kafka đến khi batch đã chấm điểm và "
+                   "ghi xong cảnh báo):\n",
+                   "| Lần chạy | Luồng | Tốc độ gửi | thr | Recall | FPR | Độ trễ TB (s) | Chờ trong Kafka (s) "
+                   "| Xử lý batch (s) |",
+                   "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+            for run in st["runs"]:
+                md.append(f"| {run['name']} | {run['flows']:,} | {run['rate']}/s | {run['threshold']:.3f} | "
+                          f"{run['recall']:.3f} | {run['fpr']:.3f} | {run['avg_latency_s']:.1f} | "
+                          f"{run['avg_queue_s']:.1f} | {run['avg_batch_s']:.1f} |")
+            md.append("")
+
     (res / "summary.md").write_text("\n".join(md), encoding="utf-8")
     print(f"[ids] wrote {res / 'summary.md'}")
 

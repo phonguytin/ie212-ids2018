@@ -69,6 +69,8 @@ Màu tím là các bước batch, màu xanh lá là các thành phần thời gi
 | `src/ids/bench.py` | Benchmark khả năng mở rộng Spark vs pandas/scikit-learn |
 | `src/ids/figures.py` | Biểu đồ PNG + `results/summary.md` cho báo cáo |
 | `src/ids/stream_scorer.py` | Job Spark Structured Streaming: Kafka → chấm điểm → MongoDB |
+| `src/ids/holdout.py` | Đánh giá độc lập cho speed layer: RF không thấy một ngày, so sánh 2 cách chọn ngưỡng, lưu mô hình để phát lại |
+| `scripts/stream_report.py` | Tổng hợp recall, FPR, độ trễ của một lần phát lại từ MongoDB |
 | `web/app/` | FastAPI (`main.py`), producer Kafka (`producer.py`), giao diện (`static/`) |
 | `notebooks/colab_batch.ipynb` | Chạy toàn bộ batch layer trên Google Colab |
 | `docker-compose.yml`, `docker/spark/Dockerfile`, `web/Dockerfile` | Hạ tầng speed layer và serving layer bằng Docker |
@@ -150,6 +152,28 @@ Phát lại bằng dòng lệnh (không qua web):
 docker compose exec api python -m app.producer --file /data/Wednesday-14-02-2018_TrafficForML_CICFlowMeter.csv --rate 1000 --start-pct 25
 ```
 
+### Phát lại với mô hình chưa thấy ngày đó (đánh giá độc lập)
+
+Mô hình trong `models/` đã thấy khoảng 70% dữ liệu của **mọi** ngày khi huấn luyện, nên phát lại bất kỳ ngày nào cũng là chấm lại dữ liệu nó đã học. Để đo speed layer một cách độc lập, huấn luyện một Random Forest không có ngày cần phát lại (cần Parquet ở `work/parquet`; trên Docker Desktop 16 GB dùng `--train-frac 0.5`):
+
+```powershell
+$env:SPARK_DRIVER_MEMORY="11g"; docker compose --profile batch run --rm batch python3 -m ids.holdout --days 2018-03-02 --preset full --train-frac 0.5
+```
+
+Lệnh này ghi `results/holdout.json` và mô hình vào `work/models_holdout/<ngày>/`. Chạy stack với mô hình đó:
+
+```powershell
+$env:IDS_MODELS="./work/models_holdout/2018-03-02"; docker compose up -d; docker compose up -d --force-recreate scorer api
+```
+
+Tổng hợp một lần phát lại từ MongoDB (recall, FPR, độ trễ tách thành chờ trong Kafka và xử lý batch); `--since` là giờ UTC lúc bắt đầu phát lại:
+
+```powershell
+Get-Content scripts/stream_report.py | docker compose exec -T api python - --since 2026-12-02T04:25:10
+```
+
+Bỏ biến `IDS_MODELS` (`Remove-Item Env:IDS_MODELS`) rồi `docker compose up -d --force-recreate scorer api` để quay lại mô hình triển khai.
+
 ## Phương pháp
 
 **Làm sạch** (`ids.etl`)
@@ -167,6 +191,10 @@ docker compose exec api python -m app.producer --file /data/Wednesday-14-02-2018
 * Chỉ số: precision, recall, F1, PR-AUC, ROC-AUC, chi phí và recall/chi phí bỏ sót của từng loại tấn công.
 
 **Tối ưu chi phí**: mỗi tập dự đoán được thu gọn trên Spark thành histogram P(tấn công) 1000 bin theo nhãn, từ đó tính FP/FN cho mọi ngưỡng `k/1000` cùng lúc. Ngưỡng tối ưu được chọn trên **validation** cho các tỷ lệ c_FP:c_FN = 1:10, 1:50, 1:100 rồi áp lên test và so với ngưỡng 0,5. Mô hình triển khai là mô hình có chi phí validation nhỏ nhất ở tỷ lệ 1:50 (kịch bản 1, dữ liệu khử trùng lặp).
+
+**Ngày giữ lại** (`ids.holdout`): Random Forest huấn luyện trên 9 ngày, chấm trên **toàn bộ dòng thô** của ngày còn lại (đúng như khi phát lại vào Kafka). Cùng một mô hình, ngưỡng được chọn trên validation theo hai cách: mỗi vector đặc trưng tính một lần, hoặc tính theo số lần vector đó xuất hiện trong dữ liệu thô. Mô hình được lưu kèm `deploy.json` để chạy trên speed layer.
+
+**Độ trễ streaming**: đo từ lúc gửi vào Kafka đến khi micro-batch đã chấm điểm và ghi xong cảnh báo, tách thành thời gian chờ trong Kafka và thời gian xử lý batch (`results/stream_eval.json`).
 
 **Khả năng mở rộng**: dữ liệu thật lấy mẫu lồng nhau 25% ⊂ 50% ⊂ 100% (không nhân bản dữ liệu giả). Mỗi lần đo chạy trong một tiến trình riêng, ghi thời gian và RAM đỉnh của cả cây tiến trình (gồm JVM). Lần chạy bị hệ điều hành kill được ghi `oom`, lần chạy quá giờ ghi `timeout`.
 

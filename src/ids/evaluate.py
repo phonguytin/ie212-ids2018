@@ -16,15 +16,21 @@ COST_RATIOS = [10, 50, 100]          # c_FP : c_FN = 1 : r
 DEFAULT_RATIO = 50
 
 
-def score_histograms(pred_df, prob_col: str = "bin_prob", label_col: str = "label") -> dict:
-    """Spark DataFrame with a probability vector -> {label: np.array(B) of counts}."""
+def score_histograms(pred_df, prob_col: str = "bin_prob", label_col: str = "label",
+                     weight_col: str | None = None) -> dict:
+    """Spark DataFrame with a probability vector -> {label: np.array(B) of counts}.
+
+    With `weight_col` (e.g. `freq`, how often a de-duplicated vector occurs in the raw data)
+    each row counts that many times, so the histogram reflects real traffic frequencies.
+    """
     from pyspark.ml.functions import vector_to_array
     from pyspark.sql import functions as F
 
     p = vector_to_array(F.col(prob_col))[1]
     b = F.least(F.floor(p * B).cast("int"), F.lit(B - 1))
-    rows = pred_df.select(F.col(label_col).alias("label"), b.alias("b")) \
-                  .groupBy("label", "b").count().collect()
+    w = F.col(weight_col).cast("long") if weight_col else F.lit(1).cast("long")
+    rows = pred_df.select(F.col(label_col).alias("label"), b.alias("b"), w.alias("w")) \
+                  .groupBy("label", "b").agg(F.sum("w").alias("count")).collect()
     hist: dict[str, np.ndarray] = {}
     for r in rows:
         hist.setdefault(r["label"], np.zeros(B, dtype=np.int64))[r["b"]] += r["count"]

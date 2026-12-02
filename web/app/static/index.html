@@ -69,7 +69,8 @@ async function refresh() {
     kpi("Bỏ sót (FN)", fmt(t.fn), `chi phí ${fmt(o.config.c_fn)} / FN`, "bad"),
     kpi("Precision", pct(o.precision)), kpi("Recall", pct(o.recall)),
     kpi("Chi phí cộng dồn", fmt(o.cost), `tỷ lệ 1:${fmt(o.config.c_fn / o.config.c_fp)}`, "bad"),
-    kpi("Độ trễ trung bình", o.avg_latency_ms ? fmt(o.avg_latency_ms / 1000, 2) + " s" : "–", "gửi Kafka → ghi MongoDB"),
+    kpi("Độ trễ trung bình", o.avg_latency_ms ? fmt(o.avg_latency_ms / 1000, 2) + " s" : "–",
+      o.avg_queue_ms != null ? `chờ ${fmt(o.avg_queue_ms / 1000, 1)} s + xử lý ${fmt(o.avg_batch_ms / 1000, 1)} s` : "gửi Kafka → ghi MongoDB"),
     kpi("Ngưỡng đang áp dụng", fmt(o.config.threshold, 3), `<a href="/config">thay đổi</a>`),
   ].join("");
 

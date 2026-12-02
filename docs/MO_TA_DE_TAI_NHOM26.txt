@@ -98,16 +98,20 @@ b. Kết quả thực nghiệm (làm sạch và đánh giá trên toàn bộ d�
 - Mô hình triển khai: Random Forest, ngưỡng 0,13 (tỷ lệ 1:50), recall 0,973, precision 0,470, FPR 15,4% trên tập test.
 - Đa lớp: weighted-F1 0,983 nhưng macro-F1 chỉ 0,772; Infiltration (F1 0,21, 13.857/16.982 dòng bị đoán là Benign) và WebAttack (F1 0,22, precision 0,126) gần như không phân biệt được với lưu lượng bình thường.
 - Hệ thống thời gian thực Kafka → Spark Structured Streaming → MongoDB và trang web 5 trang đã chạy được.
+- Đánh giá độc lập cho speed layer: mô hình triển khai đã thấy khoảng 70% dữ liệu của mọi ngày, nên nhóm huấn luyện thêm Random Forest (cấu hình đầy đủ, 50% train) trên 9 ngày và chấm toàn bộ dòng thô của ngày còn lại. Ngày 02/03 (Bot): recall 0,984, FPR 0,48 ở tỷ lệ 1:50 (mô hình triển khai: recall 1,0). Ngày 14/02 (BruteForce): recall 0,754 (FTP-BruteForce 1,0, SSH-Bruteforce 0,50), FPR 0,35, trong khi mô hình triển khai báo recall 1,0, tức là phát lại bằng mô hình đã học ngày đó thổi phồng recall.
+- FPR cao khi phát lại chủ yếu do lưu lượng bình thường thay đổi theo ngày: cùng ngưỡng 1:50, FPR trên validation (cùng phân bố với train) chỉ 0,16, sang ngày chưa thấy lên 0,19–0,38 tính theo vector và 0,35–0,48 tính theo dòng thô (trùng lặp làm tăng thêm). Chọn ngưỡng theo tần suất xuất hiện của vector giảm FPR (02/03: 0,48 → 0,22; 14/02: 0,35 → 0,07) nhưng làm mất phần lớn tấn công mới (recall Bot 0,98 → 0,20; SSH-Bruteforce 0,50 → 0), chi phí tăng 2–20 lần, nên không dùng làm mặc định.
+- Độ trễ đầu-cuối (gửi vào Kafka → chấm điểm và ghi xong cảnh báo) đo trên cụm Spark 2 worker × 2 core: trung bình 9,8–10,9 giây, gồm khoảng 4 giây chờ micro-batch và 6 giây xử lý; thời gian xử lý gần như cố định dù batch có 2.700 hay 7.000 luồng.
 c. Định hướng tiếp theo (đến báo cáo cuối kỳ):
 - Chạy kịch bản 2 với nhiều seed; phân tích độ quan trọng đặc trưng cho các trường hợp GBT ngày 14/02 và 02/03.
-- Đo lại độ trễ đầu-cuối và thông lượng của luồng streaming; đánh giá speed layer chỉ trên các dòng không dùng để huấn luyện.
+- Giảm thời gian xử lý cố định mỗi micro-batch (gộp các phép tổng hợp, dùng lại kết nối MongoDB); chạy đánh giá ngày giữ lại cho ngày 28/02.
 - Kiểm chứng dấu hiệu file bị cắt; phân tích phân bố thời lượng luồng; phân tích nguyên nhân các trường hợp bỏ sót (Infiltration).
 
 6. KẾT LUẬN VÀ PHÁT TRIỂN TƯƠNG LAI
 Kết luận (sơ bộ):
 - Con số "trên 99%" thường thấy trên CSE-CIC-IDS2018 phần lớn đến từ trùng lặp và cách chia ngẫu nhiên; đánh giá chặt chẽ hơn (khử trùng lặp, chia theo ngày) cho kết quả thấp hơn nhưng phản ánh đúng thực tế hơn.
 - Mô hình có giám sát nhận lại tốt các tấn công đã biết, nhưng khả năng phát hiện tấn công ở ngày chưa thấy không ổn định: cùng một họ tấn công có mô hình bắt trọn, có mô hình bỏ sót gần hết, và ở một số ngày mô hình chỉ đạt recall cao bằng cách báo động gần như mọi luồng. Vì vậy mô hình có giám sát chỉ nên là một lớp bổ sung cho các phương pháp khác.
-- Chọn ngưỡng theo chi phí mang lại lợi ích rõ khi chi phí bỏ sót cao (giảm tới 54,5%), và ngưỡng chọn trên validation tổng quát tốt sang tập test.
+- Chọn ngưỡng theo chi phí mang lại lợi ích rõ khi chi phí bỏ sót cao (giảm tới 54,5%), và ngưỡng chọn trên validation tổng quát tốt sang tập test cùng phân bố; sang ngày chưa thấy, FPR tăng mạnh vì lưu lượng bình thường thay đổi, và không cách chọn ngưỡng nào giảm được báo động nhầm mà không bỏ sót tấn công mới.
+- Muốn đánh giá trung thực một hệ thống thời gian thực, dữ liệu phát lại phải chưa từng dùng để huấn luyện; nếu không, recall bị thổi phồng (ngày 14/02: 1,0 so với 0,75).
 - Spark xử lý được toàn bộ dữ liệu thật; cùng một PipelineModel dùng chung cho batch và streaming. Trên một máy với 16 triệu dòng, Spark chưa nhanh hơn pandas/scikit-learn rõ rệt; lợi thế của Spark nằm ở giới hạn bộ nhớ và khả năng mở rộng ra nhiều máy.
 Phát triển tương lai:
 - Áp dụng pipeline trên bản sửa lỗi BCCC-CSE-CIC-IDS2018 (khoảng 46 triệu bản ghi) để so sánh ảnh hưởng của chất lượng nhãn.

@@ -148,10 +148,15 @@ def make_processor(deploy, bin_model, mc_model):
                     F.sum((~a & y).cast("long")).alias("fn"),
                     F.sum((~a & ~y).cast("long")).alias("tn"),
                     F.sum(y.isNotNull().cast("long")).alias("labeled"),
-                    F.sum(F.lit(now_ms) - F.col("ts")).alias("latency_ms_sum"))
+                    F.sum("ts").alias("ts_sum"))
                .collect())
         by_type = (out.filter("alert").groupBy(w.alias("w"), "src", "pred_type").count().collect())
         by_true = (out.filter(y).groupBy(w.alias("w"), "src", "label").count().collect())
+        # Latency is taken *after* the batch has been scored and its alerts written (Spark is
+        # lazy: nothing ran before the first action above). end-to-end = done - sent;
+        # queue = batch start - sent (time spent waiting in Kafka for the micro-batch).
+        done_ms = int(time.time() * 1000)
+        start_ms = int(t_start * 1000)
         from pymongo import UpdateOne
         ops = {}
 
@@ -161,8 +166,12 @@ def make_processor(deploy, bin_model, mc_model):
 
         for r in agg:
             o = op(r)
-            for k in ("n", "alerts", "tp", "fp", "fn", "tn", "labeled", "latency_ms_sum"):
+            for k in ("n", "alerts", "tp", "fp", "fn", "tn", "labeled"):
                 o["$inc"][k] = int(r[k] or 0)
+            n_w, ts_sum = int(r["n"] or 0), int(r["ts_sum"] or 0)
+            o["$inc"]["latency_ms_sum"] = n_w * done_ms - ts_sum
+            o["$inc"]["queue_ms_sum"] = n_w * start_ms - ts_sum
+            o["$inc"]["batch_ms_sum"] = n_w * (done_ms - start_ms)
         for r in by_type:
             op(r)["$inc"][f"by_type.{r['pred_type']}"] = int(r["count"])
         for r in by_true:

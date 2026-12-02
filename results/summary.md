@@ -154,3 +154,37 @@ Macro-F1 = 0.7718, weighted-F1 = 0.9833
 | sklearn | train | 100% | 2 | ok | 569.9 | 548.0 | 20585.2 |
 | sklearn | train | 100% | 4 | ok | 301.8 | 284.0 | 20585.5 |
 | sklearn | train | 100% | 8 | ok | 232.7 | 215.0 | 20599.1 |
+## 6. Ngày giữ lại: đánh giá độc lập cho speed layer
+
+Random Forest (cấu hình `full`) huấn luyện trên 9 ngày còn lại, nên ngày giữ lại hoàn toàn chưa thấy. Cùng một mô hình, ngưỡng được chọn trên validation theo hai cách: **theo vector** (mỗi vector đặc trưng khác nhau tính một lần, như kịch bản 1 và 2) và **theo tần suất** (mỗi vector tính bằng số lần nó xuất hiện trong dữ liệu thô). Kết quả đo trên **toàn bộ dòng thô** của ngày giữ lại, đúng như khi phát lại vào Kafka; cột FPR (vector) đo trên các vector khác nhau của ngày đó. Dòng cuối là mô hình đang triển khai, **không độc lập** vì đã thấy khoảng 70% dữ liệu của ngày này khi huấn luyện.
+
+**2018-02-14** — 1,044,751 dòng thô / 619,346 vector khác nhau; 20.8% dòng thô có vector trùng với 9 ngày huấn luyện; nhãn: Benign 663,808, FTP-BruteForce 193,354, SSH-Bruteforce 187,589
+
+| Ngưỡng chọn theo | Tỷ lệ | thr | Recall | FPR (thô) | FPR (vector) | FPR trên validation | Cảnh báo/1k luồng | Chi phí (thô) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| vector | 1:10 | 0.361 | 0.508 | 0.119 | 0.032 | 0.024 | 260 | 1,954,233 |
+| vector | 1:50 | 0.124 | 0.754 | 0.350 | 0.193 | 0.164 | 498 | 4,909,342 |
+| vector | 1:100 | 0.083 | 0.883 | 0.446 | 0.309 | 0.320 | 605 | 4,769,116 |
+| tần suất | 1:10 | 0.479 | 0.508 | 0.054 | 0.021 | 0.033 | 219 | 1,911,460 |
+| tần suất | 1:50 | 0.376 | 0.508 | 0.072 | 0.027 | 0.056 | 231 | 9,425,732 |
+| tần suất | 1:100 | 0.083 | 0.883 | 0.446 | 0.309 | 0.496 | 605 | 4,769,116 |
+| *mô hình triển khai (đã thấy ngày này)* | 1:50 | 0.130 | 1.000 | 0.349 | 0.189 | – | 586 | 231,640 |
+
+**2018-03-02** — 1,044,525 dòng thô / 771,587 vector khác nhau; 11.0% dòng thô có vector trùng với 9 ngày huấn luyện; nhãn: Benign 758,334, Bot 286,191
+
+| Ngưỡng chọn theo | Tỷ lệ | thr | Recall | FPR (thô) | FPR (vector) | FPR trên validation | Cảnh báo/1k luồng | Chi phí (thô) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| vector | 1:10 | 0.367 | 0.396 | 0.255 | 0.212 | 0.020 | 294 | 1,922,539 |
+| vector | 1:50 | 0.134 | 0.984 | 0.480 | 0.377 | 0.155 | 618 | 592,207 |
+| vector | 1:100 | 0.081 | 0.990 | 0.584 | 0.500 | 0.357 | 696 | 722,664 |
+| tần suất | 1:10 | 0.429 | 0.059 | 0.210 | 0.203 | 0.035 | 169 | 2,853,127 |
+| tần suất | 1:50 | 0.386 | 0.202 | 0.219 | 0.207 | 0.039 | 214 | 11,591,637 |
+| tần suất | 1:100 | 0.081 | 0.990 | 0.584 | 0.500 | 0.538 | 696 | 722,664 |
+| *mô hình triển khai (đã thấy ngày này)* | 1:50 | 0.130 | 1.000 | 0.440 | 0.328 | – | 594 | 333,883 |
+
+**Đo trực tiếp trên speed layer** (Kafka → Spark Structured Streaming → MongoDB, mô hình ngày giữ lại; độ trễ = từ lúc gửi vào Kafka đến khi batch đã chấm điểm và ghi xong cảnh báo):
+
+| Lần chạy | Luồng | Tốc độ gửi | thr | Recall | FPR | Độ trễ TB (s) | Chờ trong Kafka (s) | Xử lý batch (s) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 02/03, 400 luồng/s | 40,000 | 400/s | 0.134 | 0.965 | 0.726 | 10.9 | 4.7 | 6.2 |
+| 02/03, 1000 luồng/s | 40,000 | 1000/s | 0.134 | 0.965 | 0.726 | 9.8 | 3.8 | 6.0 |

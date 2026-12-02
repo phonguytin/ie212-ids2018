@@ -152,7 +152,8 @@ def overview(src: str = "replay", windows: int = 90):
     q = {} if src == "all" else {"src": src}
     docs = list(DB.metrics.find(q, {"_id": 0}).sort("window_start", DESCENDING).limit(windows))
     docs.reverse()
-    keys = ("n", "alerts", "tp", "fp", "fn", "tn", "labeled", "latency_ms_sum")
+    keys = ("n", "alerts", "tp", "fp", "fn", "tn", "labeled", "latency_ms_sum", "queue_ms_sum",
+            "batch_ms_sum")
     tot = {k: 0 for k in keys}
     by_type, by_label = {}, {}
     for d in DB.metrics.find(q, {"_id": 0}):
@@ -179,6 +180,8 @@ def overview(src: str = "replay", windows: int = 90):
             "recall": tp / (tp + fn) if tp + fn else None,
             "cost": c_fp * fp + c_fn * fn,
             "avg_latency_ms": tot["latency_ms_sum"] / tot["n"] if tot["n"] else None,
+            "avg_queue_ms": tot["queue_ms_sum"] / tot["n"] if tot["n"] else None,
+            "avg_batch_ms": tot["batch_ms_sum"] / tot["n"] if tot["n"] else None,
             "by_type": by_type, "by_label": by_label, "windows": win,
             "replay": replayer.state}
 
