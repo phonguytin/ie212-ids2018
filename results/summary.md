@@ -170,6 +170,18 @@ Random Forest (cấu hình `full`) huấn luyện trên 9 ngày còn lại, nên
 | tần suất | 1:100 | 0.083 | 0.883 | 0.446 | 0.309 | 0.496 | 605 | 4,769,116 |
 | *mô hình triển khai (đã thấy ngày này)* | 1:50 | 0.130 | 1.000 | 0.349 | 0.189 | – | 586 | 231,640 |
 
+**2018-02-28** — 606,902 dòng thô / 458,133 vector khác nhau; 30.6% dòng thô có vector trùng với 9 ngày huấn luyện; nhãn: Benign 538,666, Infilteration 68,236
+
+| Ngưỡng chọn theo | Tỷ lệ | thr | Recall | FPR (thô) | FPR (vector) | FPR trên validation | Cảnh báo/1k luồng | Chi phí (thô) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| vector | 1:10 | 0.475 | 0.165 | 0.138 | 0.043 | 0.011 | 141 | 644,176 |
+| vector | 1:50 | 0.116 | 0.505 | 0.446 | 0.280 | 0.072 | 453 | 1,928,440 |
+| vector | 1:100 | 0.069 | 0.672 | 0.609 | 0.482 | 0.166 | 616 | 2,568,683 |
+| tần suất | 1:10 | 0.573 | 0.122 | 0.100 | 0.031 | 0.006 | 103 | 653,106 |
+| tần suất | 1:50 | 0.408 | 0.182 | 0.153 | 0.050 | 0.046 | 156 | 2,872,624 |
+| tần suất | 1:100 | 0.263 | 0.248 | 0.210 | 0.090 | 0.086 | 214 | 5,243,961 |
+| *mô hình triển khai (đã thấy ngày này)* | 1:50 | 0.130 | 0.755 | 0.644 | 0.526 | – | 656 | 1,183,218 |
+
 **2018-03-02** — 1,044,525 dòng thô / 771,587 vector khác nhau; 11.0% dòng thô có vector trùng với 9 ngày huấn luyện; nhãn: Benign 758,334, Bot 286,191
 
 | Ngưỡng chọn theo | Tỷ lệ | thr | Recall | FPR (thô) | FPR (vector) | FPR trên validation | Cảnh báo/1k luồng | Chi phí (thô) |

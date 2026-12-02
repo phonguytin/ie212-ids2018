@@ -192,7 +192,7 @@ Chuẩn bị trước: chạy `docker compose up -d --build` **trước giờ b�
 | Web demo 5 trang | ✅ Xong |
 | Benchmark Spark so với pandas/scikit-learn | ✅ Xong (39 lần chạy) |
 | Đo độ trễ và thông lượng streaming | ✅ Đã đo độ trễ đầu-cuối (9,8–10,9 giây) với mô hình chưa thấy ngày phát lại |
-| Đánh giá độc lập speed layer (ngày giữ lại) | ✅ 02/03 và 14/02; ⏳ 28/02 |
+| Đánh giá độc lập speed layer (ngày giữ lại) | ✅ 02/03, 14/02, 28/02 |
 | Kiểm chứng dấu hiệu file bị cắt ở 1.048.575 dòng; phân bố thời lượng luồng | ⏳ Chưa làm |
 | Báo cáo cuối kỳ (tuần 10) | ⏳ Chưa làm |
 
@@ -283,14 +283,14 @@ Chuẩn bị trước: chạy `docker compose up -d --build` **trước giờ b�
 | Đa lớp | weighted-F1 0,983, macro-F1 0,772 |
 | Thời gian ETL toàn bộ | khoảng 9,5 phút (Colab Pro, 8 vCPU) |
 | Thời gian huấn luyện RF (7,57 triệu dòng) | khoảng 985 giây |
-| Ngày giữ lại (RF không thấy ngày đó, 1:50, dòng thô) | 02/03: recall 0,984, FPR 0,48 · 14/02: recall 0,754 (FTP 1,0, SSH 0,50), FPR 0,35 |
-| Cùng ngày, mô hình triển khai (đã thấy ngày đó) | recall 1,0 cả hai ngày, tức là bị thổi phồng |
-| FPR: validation → ngày chưa thấy | 0,16 → 0,19–0,38 (theo vector) → 0,35–0,48 (dòng thô) |
-| Chọn ngưỡng theo tần suất | FPR 02/03 0,48 → 0,22 nhưng recall Bot 0,98 → 0,20; không dùng làm mặc định |
+| Ngày giữ lại (RF không thấy ngày đó, 1:50, dòng thô) | 02/03: recall 0,984, FPR 0,48 · 14/02: recall 0,754 (FTP 1,0, SSH 0,50), FPR 0,35 · 28/02: recall 0,505, FPR 0,45 |
+| Cùng ngày, mô hình triển khai (đã thấy ngày đó) | recall 1,0 / 1,0 / 0,755, tức là bị thổi phồng |
+| FPR: validation → ngày chưa thấy | 0,07–0,16 → 0,19–0,38 (theo vector) → 0,35–0,48 (dòng thô) |
+| Chọn ngưỡng theo tần suất | FPR giảm ở cả 3 ngày (02/03 0,48 → 0,22) nhưng recall sụp (Bot 0,98 → 0,20, Infiltration 0,51 → 0,18); không dùng làm mặc định |
 | Độ trễ đầu-cuối streaming | 9,8–10,9 giây = khoảng 4 giây chờ micro-batch + 6 giây xử lý |
 
 **Hỏi: Sao FPR khi chạy thời gian thực cao hơn nhiều so với tập test (15,4%)?**
-> "Có hai lý do, nhóm em đã tách được bằng thí nghiệm ngày giữ lại. Lý do chính là lưu lượng bình thường mỗi ngày một khác: cùng ngưỡng, FPR trên validation chỉ 0,16 nhưng sang ngày chưa thấy lên 0,19–0,38. Lý do phụ là trùng lặp: tập test tính mỗi vector một lần, còn dữ liệu thật lặp lại nhiều lần chính những luồng ngắn bị báo nhầm, nên FPR theo dòng thô lên 0,35–0,48. Nhóm em đã thử chọn ngưỡng theo tần suất: FPR giảm còn 0,07–0,22 nhưng bỏ sót phần lớn tấn công mới, nên không dùng."
+> "Có hai lý do, nhóm em đã tách được bằng thí nghiệm ngày giữ lại. Lý do chính là lưu lượng bình thường mỗi ngày một khác: cùng ngưỡng, FPR trên validation chỉ 0,07–0,16 nhưng sang ngày chưa thấy lên 0,19–0,38. Lý do phụ là trùng lặp: tập test tính mỗi vector một lần, còn dữ liệu thật lặp lại nhiều lần chính những luồng ngắn bị báo nhầm, nên FPR theo dòng thô lên 0,35–0,48. Nhóm em đã thử chọn ngưỡng theo tần suất trên 3 ngày: FPR giảm còn 0,07–0,22 nhưng bỏ sót phần lớn tấn công, nên không dùng."
 
 ---
 
