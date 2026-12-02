@@ -38,7 +38,7 @@ async function load() {
   $("#page").textContent = r.total ? `${fmt(skip + 1)}–${fmt(Math.min(skip + LIMIT, r.total))} / ${fmt(r.total)}` : "";
   $("#t").innerHTML = `<thead><tr><th>Thời điểm chấm</th><th>Loại dự đoán</th><th class="n">P(tấn công)</th><th class="n">Ngưỡng</th><th>Nhãn thật</th><th>Kết quả</th><th>Nguồn</th><th>Ngày</th><th>Flow ID</th></tr></thead><tbody>` +
     (r.items.length ? r.items.map(x => `<tr class="click" data-id="${x.id}"><td>${dtime(x.scored_at)}</td>
-      <td><span class="tag" style="color:${TYPE_COLORS[x.attack_type] || "#ccc"}">${esc(x.attack_type)}</span></td>
+      <td><span class="tag" style="color:${TYPE_COLORS[x.attack_type] || "#57606a"}">${esc(x.attack_type)}</span></td>
       <td class="n">${fmt(x.p_attack, 4)}</td><td class="n">${fmt(x.threshold, 3)}</td><td>${esc(x.label || "–")}</td><td>${outcomeTag(x.y_true)}</td>
       <td>${esc(x.src)}${x.job ? ` <span class="muted mono">${esc(x.job)}</span>` : ""}</td><td>${esc(x.day || "–")}</td><td class="mono">${esc(x.uid)}</td></tr>`).join("")
       : `<tr><td colspan=9 class="empty">Không có cảnh báo phù hợp bộ lọc.</td></tr>`) + "</tbody>";
@@ -53,9 +53,9 @@ async function detail(id) {
   const kv = keys => keys.filter(k => k in f).map(k => `<div>${esc(k)}</div><div>${esc(f[k])}</div>`).join("");
   $("#drawer").innerHTML = `<button class="sec" style="float:right" onclick="closeD()">Đóng ✕</button>
     <h2>Chi tiết cảnh báo</h2>
-    <p><span class="tag" style="color:${TYPE_COLORS[d.attack_type] || "#ccc"}">${esc(d.attack_type)}</span> ${outcomeTag(d.y_true)}</p>
+    <p><span class="tag" style="color:${TYPE_COLORS[d.attack_type] || "#57606a"}">${esc(d.attack_type)}</span> ${outcomeTag(d.y_true)}</p>
     <div class="big">P(tấn công) = ${fmt(d.p_attack, 4)}</div>
-    <div class="bar" style="margin:6px 0 14px"><i style="width:${d.p_attack * 100}%;background:${d.p_attack >= .9 ? "#f85149" : "#d29922"}"></i></div>
+    <div class="bar" style="margin:6px 0 14px"><i style="width:${d.p_attack * 100}%;background:${d.p_attack >= .9 ? "#cf222e" : "#bf8700"}"></i></div>
     <div class="kv"><div>Ngưỡng lúc chấm</div><div>${fmt(d.threshold, 3)}</div><div>Nhãn thật</div><div>${esc(d.label || "không có")}</div>
       <div>Nguồn</div><div>${esc(d.src)} ${esc(d.job || "")}</div><div>Ngày dữ liệu</div><div>${esc(d.day || "–")}</div>
       <div>Gửi vào Kafka</div><div>${dtime(d.ts)}</div><div>Chấm điểm xong</div><div>${dtime(d.scored_at)}</div>

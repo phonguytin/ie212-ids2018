@@ -66,13 +66,13 @@ async function show() {
   } else ks.push(kpi("Nhãn thật", "không có", "file không có cột Label"));
   $("#j-kpis").innerHTML = ks.join("");
   const types = Object.entries(j.by_type).sort((a, b) => b[1] - a[1]);
-  chart("c-type", { type: "bar", data: { labels: types.map(x => x[0]), datasets: [{ label: "cảnh báo", data: types.map(x => x[1]), backgroundColor: types.map(x => TYPE_COLORS[x[0]] || "#4c9aff") }] },
+  chart("c-type", { type: "bar", data: { labels: types.map(x => x[0]), datasets: [{ label: "cảnh báo", data: types.map(x => x[1]), backgroundColor: types.map(x => TYPE_COLORS[x[0]] || "#0969da") }] },
     options: { indexAxis: "y", plugins: { legend: { display: false } } } });
   chart("c-hist", { type: "bar", data: { labels: j.p_hist.map((_, i) => (i / 20).toFixed(2)), datasets: [{ label: "số luồng", data: j.p_hist,
-      backgroundColor: j.p_hist.map((_, i) => i / 20 >= cfg.threshold ? "#f85149" : "#4c9aff") }] },
+      backgroundColor: j.p_hist.map((_, i) => i / 20 >= cfg.threshold ? "#cf222e" : "#0969da") }] },
     options: { plugins: { legend: { display: false } }, scales: { y: { type: "logarithmic" } } } });
   $("#t-top").innerHTML = `<thead><tr><th class="n">Dòng</th><th>Loại dự đoán</th><th class="n">P(tấn công)</th><th>Nhãn trong file</th></tr></thead><tbody>` +
-    (j.top_alerts.length ? j.top_alerts.map(x => `<tr><td class="n">${x.row + 2}</td><td><span class="tag" style="color:${TYPE_COLORS[x.attack_type] || "#ccc"}">${esc(x.attack_type)}</span></td>
+    (j.top_alerts.length ? j.top_alerts.map(x => `<tr><td class="n">${x.row + 2}</td><td><span class="tag" style="color:${TYPE_COLORS[x.attack_type] || "#57606a"}">${esc(x.attack_type)}</span></td>
       <td class="n">${fmt(x.p_attack, 4)}</td><td>${esc(x.label || "–")}</td></tr>`).join("") : `<tr><td colspan=4 class="empty">Chưa có cảnh báo</td></tr>`) + "</tbody>";
   jobs();
 }

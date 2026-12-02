@@ -3,9 +3,9 @@ const PAGES = [
   ["/", "Tổng quan"], ["/alerts", "Cảnh báo"], ["/upload", "Phân tích file"],
   ["/experiments", "Thực nghiệm"], ["/config", "Cấu hình ngưỡng"],
 ];
-const COLORS = ["#4c9aff", "#f85149", "#d29922", "#3fb950", "#a371f7", "#db61a2", "#39c5cf", "#8b98a5"];
-const TYPE_COLORS = { DoS: "#f85149", DDoS: "#db61a2", BruteForce: "#d29922", WebAttack: "#a371f7",
-  Bot: "#39c5cf", Infiltration: "#3fb950", Attack: "#4c9aff", Benign: "#8b98a5" };
+const COLORS = ["#0969da", "#cf222e", "#bf8700", "#1a7f37", "#8250df", "#bf3989", "#1b7c83", "#6e7781"];
+const TYPE_COLORS = { DoS: "#cf222e", DDoS: "#bf3989", BruteForce: "#bf8700", WebAttack: "#8250df",
+  Bot: "#1b7c83", Infiltration: "#1a7f37", Attack: "#0969da", Benign: "#6e7781" };
 
 function header() {
   const here = location.pathname.replace(/\/$/, "") || "/";
@@ -82,7 +82,7 @@ function chart(id, cfg) {
   return charts[id];
 }
 if (window.Chart) {
-  Chart.defaults.color = "#8b98a5"; Chart.defaults.borderColor = "#2a3542";
+  Chart.defaults.color = "#57606a"; Chart.defaults.borderColor = "#d8dee4";
   Chart.defaults.font.family = "system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
 }
 document.addEventListener("DOMContentLoaded", header);

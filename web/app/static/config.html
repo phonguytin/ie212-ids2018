@@ -60,9 +60,9 @@ function draw() {
   const r = ratio(), cfp = +$("#cfp").value || 1, B = curve.B, xs = [], ys = [];
   for (let k = 0; k <= B; k += 5) { xs.push((k / B).toFixed(3)); ys.push(cfp * costAt(curve, k, r)); }
   const kb = bestK(curve, r), kc = Math.min(B, Math.round(thr * B));
-  chart("c", { type: "line", data: { labels: xs, datasets: [{ label: `Chi phí (1:${fmt(r)})`, data: ys, borderColor: "#a371f7", pointRadius: 0 },
-      { label: "Ngưỡng tối ưu", data: xs.map(x => Math.abs(+x - kb / B) < .0026 ? cfp * costAt(curve, kb, r) : null), pointRadius: 6, pointBackgroundColor: "#3fb950", showLine: false },
-      { label: "Ngưỡng đang chọn", data: xs.map(x => Math.abs(+x - kc / B) < .0026 ? cfp * costAt(curve, kc, r) : null), pointRadius: 6, pointBackgroundColor: "#f85149", showLine: false }] },
+  chart("c", { type: "line", data: { labels: xs, datasets: [{ label: `Chi phí (1:${fmt(r)})`, data: ys, borderColor: "#8250df", pointRadius: 0 },
+      { label: "Ngưỡng tối ưu", data: xs.map(x => Math.abs(+x - kb / B) < .0026 ? cfp * costAt(curve, kb, r) : null), pointRadius: 6, pointBackgroundColor: "#1a7f37", showLine: false },
+      { label: "Ngưỡng đang chọn", data: xs.map(x => Math.abs(+x - kc / B) < .0026 ? cfp * costAt(curve, kc, r) : null), pointRadius: 6, pointBackgroundColor: "#cf222e", showLine: false }] },
     options: { scales: { x: { title: { display: true, text: "ngưỡng" }, ticks: { maxTicksLimit: 11 } }, y: { type: "logarithmic", title: { display: true, text: "chi phí" } } } } });
   $("#hint").textContent = `Ngưỡng tối ưu cho tỷ lệ 1:${fmt(r)} là ${fmt(kb / B, 3)} (chi phí ${fmt(cfp * costAt(curve, kb, r))}), so với ${fmt(cfp * costAt(curve, B / 2, r))} ở ngưỡng 0,5.`;
   const m = metricsAt(curve, kc);

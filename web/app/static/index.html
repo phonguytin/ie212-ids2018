@@ -75,13 +75,13 @@ async function refresh() {
 
   const W = o.windows, labels = W.map(w => new Date(w.t).toLocaleTimeString("vi-VN"));
   chart("c-flow", { type: "line", data: { labels, datasets: [
-      { label: "Luồng", data: W.map(w => w.n), borderColor: COLORS[0], backgroundColor: "rgba(76,154,255,.12)", fill: true, pointRadius: 0, tension: .25 },
+      { label: "Luồng", data: W.map(w => w.n), borderColor: COLORS[0], backgroundColor: "rgba(9,105,218,.10)", fill: true, pointRadius: 0, tension: .25 },
       { label: "Cảnh báo", data: W.map(w => w.alerts), borderColor: COLORS[1], pointRadius: 0, tension: .25 }] },
     options: { interaction: { mode: "index", intersect: false }, scales: { x: { ticks: { maxTicksLimit: 8 } }, y: { beginAtZero: true } } } });
   chart("c-cost", { type: "bar", data: { labels, datasets: [
-      { label: "FP", data: W.map(w => w.fp), backgroundColor: "#d29922", stack: "e" },
-      { label: "FN", data: W.map(w => w.fn), backgroundColor: "#f85149", stack: "e" },
-      { label: "Chi phí cộng dồn", type: "line", data: W.map(w => w.cum_cost), borderColor: "#a371f7", pointRadius: 0, yAxisID: "y2" }] },
+      { label: "FP", data: W.map(w => w.fp), backgroundColor: "#bf8700", stack: "e" },
+      { label: "FN", data: W.map(w => w.fn), backgroundColor: "#cf222e", stack: "e" },
+      { label: "Chi phí cộng dồn", type: "line", data: W.map(w => w.cum_cost), borderColor: "#8250df", pointRadius: 0, yAxisID: "y2" }] },
     options: { interaction: { mode: "index", intersect: false }, scales: { x: { stacked: true, ticks: { maxTicksLimit: 8 } }, y: { stacked: true, beginAtZero: true, title: { display: true, text: "số luồng" } },
       y2: { position: "right", beginAtZero: true, grid: { drawOnChartArea: false }, title: { display: true, text: "chi phí" } } } } });
   const types = Object.entries(o.by_type).sort((a, b) => b[1] - a[1]);
@@ -94,7 +94,7 @@ async function refresh() {
 
   const a = await api(`/api/alerts?limit=15${$("#src").value === "all" ? "" : "&src=" + $("#src").value}`);
   $("#t-alerts").innerHTML = `<thead><tr><th>Thời điểm</th><th>Loại dự đoán</th><th class="n">P(tấn công)</th><th>Nhãn thật</th><th>Kết quả</th><th>Nguồn</th><th>Flow</th></tr></thead><tbody>` +
-    (a.items.length ? a.items.map(x => `<tr class="click" onclick="location.href='/alerts#${x.id}'"><td>${time(x.scored_at)}</td><td><span class="tag" style="color:${TYPE_COLORS[x.attack_type] || "#ccc"}">${esc(x.attack_type)}</span></td>
+    (a.items.length ? a.items.map(x => `<tr class="click" onclick="location.href='/alerts#${x.id}'"><td>${time(x.scored_at)}</td><td><span class="tag" style="color:${TYPE_COLORS[x.attack_type] || "#57606a"}">${esc(x.attack_type)}</span></td>
       <td class="n">${fmt(x.p_attack, 3)}</td><td>${esc(x.label || "–")}</td><td>${outcomeTag(x.y_true)}</td><td>${esc(x.src)}</td><td class="mono">${esc(x.uid)}</td></tr>`).join("")
       : `<tr><td colspan=7 class="empty">Chưa có cảnh báo. Bấm “Bắt đầu phát lại” để gửi luồng vào Kafka.</td></tr>`) + "</tbody>";
 }
