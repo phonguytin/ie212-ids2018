@@ -1,56 +1,85 @@
 {
-  "note": "Speed layer replay of Friday-02-03-2018 from start_pct 23.59 (byte offset), 40,000 flows, model = Random Forest trained without 2018-03-02 (work/models_holdout/2018-03-02, python -m ids.holdout), threshold 0.134 (1:50, chosen on validation). Docker Desktop, 12 CPU / 16 GB, Spark standalone 2 workers x 2 cores. Latency = Kafka send -> batch scored and alerts written; queue = send -> micro-batch start.",
-  "measured": "2026-12-02",
-  "runs": [
-    {
-      "windows": 11,
-      "flows": 40000,
-      "alerts": 36674,
-      "tp": 30852,
-      "fp": 5822,
-      "fn": 1132,
-      "tn": 2194,
-      "attack_flows_by_label": {
-        "Bot": 31984
-      },
-      "recall": 0.9646073036518259,
-      "fpr": 0.7262974051896207,
-      "precision": 0.8412499318318154,
-      "avg_latency_s": 10.88306435,
-      "avg_queue_s": 4.7117283500000005,
-      "avg_batch_s": 6.171336,
-      "flows_per_s_observed": 363.6363636363636,
-      "threshold": 0.134,
-      "model": "Random Forest (không thấy ngày 2018-03-02)",
-      "last_batch_s": 6.246,
-      "name": "02/03, 400 luồng/s",
-      "rate": 400,
-      "since_utc": "2026-12-02T04:25:10"
-    },
-    {
-      "windows": 5,
-      "flows": 40000,
-      "alerts": 36674,
-      "tp": 30852,
-      "fp": 5822,
-      "fn": 1132,
-      "tn": 2194,
-      "attack_flows_by_label": {
-        "Bot": 31984
-      },
-      "recall": 0.9646073036518259,
-      "fpr": 0.7262974051896207,
-      "precision": 0.8412499318318154,
-      "avg_latency_s": 9.813344725,
-      "avg_queue_s": 3.846739725,
-      "avg_batch_s": 5.9666049999999995,
-      "flows_per_s_observed": 800.0,
-      "threshold": 0.134,
-      "model": "Random Forest (không thấy ngày 2018-03-02)",
-      "last_batch_s": 6.249,
-      "name": "02/03, 1000 luồng/s",
-      "rate": 1000,
-      "since_utc": "2026-12-02T04:27:50"
-    }
-  ]
+ "note": "Speed layer replay of Friday-02-03-2018 from start_pct 23.59 (byte offset), 40,000 flows, model = Random Forest trained without 2018-03-02 (work/models_holdout/2018-03-02, python -m ids.holdout), threshold 0.134 (1:50, chosen on validation). Docker Desktop, 12 CPU / 16 GB, Spark standalone 2 workers x 2 cores. Latency = Kafka send -> batch scored and alerts written; queue = send -> micro-batch start.",
+ "measured": "2026-12-02",
+ "runs": [
+  {
+   "windows": 11,
+   "flows": 40000,
+   "alerts": 36674,
+   "tp": 30852,
+   "fp": 5822,
+   "fn": 1132,
+   "tn": 2194,
+   "attack_flows_by_label": {
+    "Bot": 31984
+   },
+   "recall": 0.9646073036518259,
+   "fpr": 0.7262974051896207,
+   "precision": 0.8412499318318154,
+   "avg_latency_s": 10.88306435,
+   "avg_queue_s": 4.7117283500000005,
+   "avg_batch_s": 6.171336,
+   "flows_per_s_observed": 363.6363636363636,
+   "threshold": 0.134,
+   "model": "Random Forest (không thấy ngày 2018-03-02)",
+   "last_batch_s": 6.246,
+   "name": "02/03, 400 luồng/s",
+   "rate": 400,
+   "since_utc": "2026-12-02T04:25:10",
+   "models": "RF ngày giữ lại 02/03, chỉ nhị phân"
+  },
+  {
+   "windows": 5,
+   "flows": 40000,
+   "alerts": 36674,
+   "tp": 30852,
+   "fp": 5822,
+   "fn": 1132,
+   "tn": 2194,
+   "attack_flows_by_label": {
+    "Bot": 31984
+   },
+   "recall": 0.9646073036518259,
+   "fpr": 0.7262974051896207,
+   "precision": 0.8412499318318154,
+   "avg_latency_s": 9.813344725,
+   "avg_queue_s": 3.846739725,
+   "avg_batch_s": 5.9666049999999995,
+   "flows_per_s_observed": 800.0,
+   "threshold": 0.134,
+   "model": "Random Forest (không thấy ngày 2018-03-02)",
+   "last_batch_s": 6.249,
+   "name": "02/03, 1000 luồng/s",
+   "rate": 1000,
+   "since_utc": "2026-12-02T04:27:50",
+   "models": "RF ngày giữ lại 02/03, chỉ nhị phân"
+  },
+  {
+   "windows": 6,
+   "flows": 20000,
+   "alerts": 15534,
+   "tp": 12506,
+   "fp": 3028,
+   "fn": 0,
+   "tn": 4466,
+   "attack_flows_by_label": {
+    "Bot": 12506
+   },
+   "recall": 1.0,
+   "fpr": 0.4040565785962103,
+   "precision": 0.8050727436590704,
+   "avg_latency_s": 18.254643499999997,
+   "avg_queue_s": 6.844511499999999,
+   "avg_batch_s": 11.410131999999999,
+   "flows_per_s_observed": 333.3333333333333,
+   "threshold": 0.13,
+   "model": "Random Forest",
+   "last_batch_s": 13.742,
+   "name": "02/03, 400 luồng/s",
+   "rate": 400,
+   "since_utc": "2026-12-02T16:26:30",
+   "models": "RF triển khai (Colab, đã thấy 70% ngày này) + RF đa lớp"
+  }
+ ],
+ "note_deployed": "Run 3 uses the deployed Colab models (models/: binary RF + multiclass RF), threshold 0.13, replayed during the end-to-end check after a cold start. Batch time roughly doubles versus runs 1-2 because every micro-batch also scores the multiclass RF (the held-out model directory has no multiclass model)."
 }

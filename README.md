@@ -71,12 +71,14 @@ Màu tím là các bước batch, màu xanh lá là các thành phần thời gi
 | `src/ids/stream_scorer.py` | Job Spark Structured Streaming: Kafka → chấm điểm → MongoDB |
 | `src/ids/holdout.py` | Đánh giá độc lập cho speed layer: RF không thấy một ngày, so sánh 2 cách chọn ngưỡng, lưu mô hình để phát lại |
 | `scripts/stream_report.py` | Tổng hợp recall, FPR, độ trễ của một lần phát lại từ MongoDB |
+| `src/ids/explain.py` | Giải thích kịch bản 2: độ quan trọng đặc trưng, phân bố điểm theo nhãn, vector tấn công trùng hệt Benign |
+| `scripts/check_truncation.py` | Kiểm chứng CSV gốc: file bị cắt, độ phủ theo giờ so với lịch tấn công, phân bố thời lượng luồng (chỉ dùng thư viện chuẩn) |
 | `web/app/` | FastAPI (`main.py`), producer Kafka (`producer.py`), giao diện (`static/`) |
 | `notebooks/colab_batch.ipynb` | Chạy toàn bộ batch layer trên Google Colab |
 | `docker-compose.yml`, `docker/spark/Dockerfile`, `web/Dockerfile` | Hạ tầng speed layer và serving layer bằng Docker |
 | `data/` | 10 file CSV (không đưa vào git, tải theo `data/README.md`) |
 | `models/` | `binary/`, `multiclass_rf/`, `deploy.json`: mô hình RF huấn luyện trên Colab, đủ để chạy demo ngay |
-| `results/` | Kết quả của lần chạy Colab Pro: JSON, `figures/`, `summary.md` |
+| `results/` | Kết quả: JSON, `figures/`, `summary.md`; `seeds/s<seed>/` là kịch bản 2 lặp lại với seed khác, `data_checks.json`, `explain.json`, `scalability_mem8g.json` chạy trên Docker local |
 | `samples/sample_upload_bot.csv` | File mẫu để thử trang Phân tích file (Benign + Bot, có nhãn) |
 | `scripts/check_skew.py` | Kiểm tra batch và streaming có cho cùng kết quả không (train/serve skew) |
 | `HUONG_DAN_CHAY.md` | **Hướng dẫn chạy lại từng bước**, nên đọc trước |
@@ -115,6 +117,19 @@ Notebook mặc định cấu hình cho Colab Pro High-RAM (8 vCPU, 50 GB RAM, kh
 | Biểu đồ, bảng tổng hợp | 6 | `ids.figures` | < 1 phút |
 
 Tham số chính của `ids.train` (tỷ lệ train và preset đặt bằng biến trong ô thiết lập): `--models lr,dt,rf,gbt`, `--preset full|fast`, `--train-frac`, `--days 2018-02-14,...` (kịch bản 2), `--seed`. Mỗi kịch bản ghi kết quả từng phần sau mỗi mô hình, nên dừng giữa chừng vẫn giữ được phần đã xong (`--resume` cho kịch bản 2).
+
+Các phân tích bổ sung chạy trên Docker local (dịch vụ `batch`, cần Parquet ở `work/parquet`):
+
+```powershell
+# kịch bản 2 lặp lại với seed khác (khoảng 1,5 giờ mỗi seed trên 12 core)
+$env:SPARK_DRIVER_MEMORY="10g"; docker compose --profile batch run --rm batch python3 -m ids.train scenario2 --preset fast --train-frac 0.5 --seed 7 --results results/seeds/s7 --resume
+# giải thích kịch bản 2 (khoảng 20 phút)
+docker compose --profile batch run --rm batch python3 -m ids.explain all
+# benchmark RQ4 trong container giới hạn 8 GB (cần chạy ids.bench prepare trước, khoảng 1 giờ)
+docker run --rm -m 8g --memory-swap 8g --entrypoint python3 -v "${PWD}:/opt/ids" -w /opt/ids ids2018-spark:4.0.1 -m ids.bench all --fracs 0.25,0.5,1.0 --cores 4 --spark-mem 5g --out results/scalability_mem8g.json --note "Docker container -m 8g (no swap), Spark driver 5g"
+# kiểm chứng CSV gốc (chạy được không cần Docker)
+python scripts/check_truncation.py --data data --out results/data_checks.json
+```
 
 ## 3. Speed layer + serving layer
 
@@ -172,7 +187,7 @@ Tổng hợp một lần phát lại từ MongoDB (recall, FPR, độ trễ tác
 Get-Content scripts/stream_report.py | docker compose exec -T api python - --since 2026-12-02T04:25:10
 ```
 
-Bỏ biến `IDS_MODELS` (`Remove-Item Env:IDS_MODELS`) rồi `docker compose up -d --force-recreate scorer api` để quay lại mô hình triển khai.
+Bỏ biến `IDS_MODELS` (`Remove-Item Env:IDS_MODELS`) rồi `docker compose up -d --force-recreate scorer api` để quay lại mô hình triển khai. Ngưỡng đang áp dụng lưu trong MongoDB nên **không tự đổi theo mô hình**: sau khi đổi mô hình, vào trang Cấu hình ngưỡng bấm *Áp dụng ngưỡng tối ưu chi phí* để dùng ngưỡng của mô hình mới.
 
 ## Phương pháp
 
@@ -187,7 +202,7 @@ Bỏ biến `IDS_MODELS` (`Remove-Item Env:IDS_MODELS`) rồi `docker compose up
 
 **Đánh giá**
 * Kịch bản 1: chia train/val/test 70/15/15 theo hash của id dòng (cùng điểm cắt cho mọi nhãn nên phân tầng theo nhãn), chạy trên dữ liệu có trùng lặp và đã khử trùng lặp. Báo cáo thêm tỷ lệ dòng test có bản sao y hệt trong train.
-* Kịch bản 2: leave-one-day-out trên dữ liệu đã khử trùng lặp. Mỗi ngày test được đánh dấu các họ tấn công chưa xuất hiện trong 9 ngày huấn luyện.
+* Kịch bản 2: leave-one-day-out trên dữ liệu đã khử trùng lặp. Mỗi ngày test được đánh dấu các họ tấn công chưa xuất hiện trong 9 ngày huấn luyện. Lặp lại với 3 seed (42 trên Colab, 7 và 2024 trên Docker local); seed đổi cách chia train/validation và nửa tập train được lấy mẫu, ngày test và tham số mô hình giữ nguyên. Vì `rid` phụ thuộc cách Spark chia partition, cách chia còn khác nhau giữa hai máy.
 * Chỉ số: precision, recall, F1, PR-AUC, ROC-AUC, chi phí và recall/chi phí bỏ sót của từng loại tấn công.
 
 **Tối ưu chi phí**: mỗi tập dự đoán được thu gọn trên Spark thành histogram P(tấn công) 1000 bin theo nhãn, từ đó tính FP/FN cho mọi ngưỡng `k/1000` cùng lúc. Ngưỡng tối ưu được chọn trên **validation** cho các tỷ lệ c_FP:c_FN = 1:10, 1:50, 1:100 rồi áp lên test và so với ngưỡng 0,5. Mô hình triển khai là mô hình có chi phí validation nhỏ nhất ở tỷ lệ 1:50 (kịch bản 1, dữ liệu khử trùng lặp).
@@ -205,14 +220,15 @@ Bỏ biến `IDS_MODELS` (`Remove-Item Env:IDS_MODELS`) rồi `docker compose up
 | Pipeline PySpark trên toàn bộ ~16 triệu luồng, làm sạch, khử trùng lặp, Parquet | `ids.etl` → `work/parquet/{clean,dedup}/day=*`, `results/quality_report.json` |
 | So sánh 4 thuật toán MLlib theo chi phí | `ids.train scenario1/scenario2`, `results/scenario*.json`, trang Thực nghiệm |
 | Tác động của chất lượng dữ liệu và cách chia | Kịch bản 1 (có / không trùng lặp), kịch bản 2 (theo ngày), báo cáo chất lượng |
-| Khả năng mở rộng trên dữ liệu thật | `ids.bench`, `results/scalability.json`, `figures/scalability.png` |
+| Khả năng mở rộng trên dữ liệu thật | `ids.bench`, `results/scalability.json`, `figures/scalability.png`; khi giới hạn 8 GB: `results/scalability_mem8g.json` |
 | Kafka + Structured Streaming + MongoDB | `ids.stream_scorer`, `docker-compose.yml` |
 | Web demo cho người vận hành | `web/app` (5 trang) |
 | Tái lập | Notebook Colab cho batch layer, `docker compose up` cho speed layer và serving layer |
 
 ## Hạn chế và hướng phát triển
 
-* Liu et al. (2022) chỉ ra lỗi gán nhãn và lỗi sinh đặc trưng trong CSE-CIC-IDS2018. Nhóm Infiltration có nhiều vector đặc trưng trùng với Benign (được đếm trong `conflicting_label_rows`), nên kết quả trên lớp này bị giới hạn bởi chất lượng nhãn, không phải bởi mô hình.
+* Liu et al. (2022) chỉ ra lỗi gán nhãn và lỗi sinh đặc trưng trong CSE-CIC-IDS2018. 40,9% dòng Infiltration có vector đặc trưng trùng hệt một dòng Benign (`results/explain.json`), nên kết quả trên lớp này bị giới hạn bởi chất lượng nhãn, không phải bởi mô hình.
+* File ngày 16/02 và 21/02 chỉ còn 1–2 giờ dữ liệu (`results/data_checks.json`, mục 1b của `summary.md`); FPR gần 1 ở hai ngày này trong kịch bản 2 phản ánh dữ liệu thiếu hơn là mô hình. Ngày 20/02 có 797 luồng LOIC-UDP bị gán nhãn LOIC-HTTP.
 * Áp dụng cùng pipeline trên phiên bản đã sửa lỗi BCCC-CSE-CIC-IDS2018 (khoảng 46 triệu bản ghi, Shafi et al. 2025) để so sánh ảnh hưởng của chất lượng nhãn; thử nghiệm học sâu.
 
 ## Tài liệu tham khảo

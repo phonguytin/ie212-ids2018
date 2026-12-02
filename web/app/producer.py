@@ -164,3 +164,5 @@ if __name__ == "__main__":
     while r.state["running"]:
         time.sleep(2)
         print(r.state, flush=True)
+    if r.state.get("error"):           # the thread failed early (bad path, Kafka down): say so
+        raise SystemExit(f"replay failed: {r.state['error']}")

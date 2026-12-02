@@ -75,6 +75,76 @@ def main():
         plt.title("Tỷ lệ trùng lặp theo nhãn")
         save("quality_duplicates.png")
 
+    # ---------------- raw file checks (truncation, attack windows, flow duration)
+    dc = _load(res, "data_checks")
+    if dc:
+        def h24(ts):   # CSV giờ kiểu 12 giờ, mất AM/PM; ngày làm việc 08:00-17:59 => 01-07 là buổi chiều
+            if not ts or ts.startswith("1970"):
+                return None
+            hh, mm = int(ts[11:13]), ts[14:16]
+            return f"{hh + 12 if hh < 8 else hh:02d}:{mm}"
+
+        def hours(d, min_rows=100):
+            return sorted({int(k[-2:]) + (12 if int(k[-2:]) < 8 else 0)
+                           for k, v in d.items() if v >= min_rows and not k.startswith("01-0")})
+
+        def window(v):
+            # min/max timestamp chỉ đúng khi nhãn nằm trọn trong buổi sáng hoặc buổi chiều
+            hs = hours(v["rows_per_hour"], 1)
+            if hs and (hs[-1] < 13 or hs[0] >= 13):
+                return f"{h24(v['ts_min'])}–{h24(v['ts_max'])}"
+            return "giờ " + ", ".join(map(str, hs))
+
+        md += ["### 1b. Kiểm chứng file CSV gốc\n",
+               "Timestamp trong CSV ghi theo kiểu 12 giờ nhưng mất AM/PM (giá trị chỉ từ 01:00 đến 12:59), "
+               "nên giờ 01–07 được hiểu là buổi chiều (13–19 giờ). Các dòng không sắp theo thời gian, "
+               "nên không thể kết luận file bị cắt chỉ từ timestamp cuối; thay vào đó so độ phủ theo giờ và "
+               "khoảng thời gian của từng tấn công với lịch chính thức của CIC.\n",
+               "| Ngày | Số dòng | = giới hạn Excel | Giờ có dữ liệu (≥100 dòng) | Tấn công: trong dữ liệu / theo lịch |",
+               "|---|---:|:---:|---|---|"]
+        for f in dc["files"]:
+            att = []
+            for lab, v in f["labels"].items():
+                if lab != "Benign":
+                    att.append(f"{lab} {window(v)} ({v['rows']:,})")
+            sched = "; ".join(f"{n} {s}–{e}" for n, s, e in f["schedule"])
+            hs = hours(f["rows_per_hour"])
+            md.append(f"| {f['day']} | {f['data_rows']:,} | {'có' if f['rows_equal_excel_limit'] else ''} | "
+                      f"{', '.join(map(str, hs))} | {'; '.join(att)} / {sched} |")
+        md += ["", "| Nhãn | Số dòng | <1 ms | 1 ms–0,1 s | 0,1–10 s | 10–119 s | 119–120 s |",
+               "|---|---:|---:|---:|---:|---:|---:|"]
+        agg = {}
+        for f in dc["files"]:
+            for lab, b in f["flow_duration_buckets"].items():
+                a_ = agg.setdefault(lab, {})
+                for k, v in b.items():
+                    a_[k] = a_.get(k, 0) + v
+        groups = [["<0", "<1ms"], ["1-10ms", "10-100ms"], ["0.1-1s", "1-10s"], ["10-60s", "60-119s"],
+                  ["119-120s", ">120s"]]
+        for lab, b in sorted(agg.items(), key=lambda x: -sum(x[1].values())):
+            n = sum(b.values())
+            md.append(f"| {lab} | {n:,} | " + " | ".join(f"{sum(b.get(k, 0) for k in g) / n:.1%}"
+                                                     for g in groups) + " |")
+        md.append("")
+        days = [f["day"][5:] for f in dc["files"]]
+        grid = np.zeros((len(days), 12))
+        for i, f in enumerate(dc["files"]):
+            for k, v in f["rows_per_hour"].items():
+                if k.startswith("01-0"):
+                    continue
+                hh = int(k[-2:]) + (12 if int(k[-2:]) < 8 else 0)
+                if 8 <= hh <= 19:
+                    grid[i, hh - 8] += v
+        grid = grid / grid.sum(axis=1, keepdims=True)
+        plt.figure(figsize=(7, 3.6))
+        plt.imshow(grid, aspect="auto", cmap="Blues")
+        plt.yticks(range(len(days)), days)
+        plt.xticks(range(12), [str(h) for h in range(8, 20)])
+        plt.xlabel("Giờ trong ngày")
+        plt.colorbar(label="Tỷ lệ dòng của ngày")
+        plt.title("Phân bố dòng theo giờ (16/02 và 21/02 chỉ còn 1–2 giờ)")
+        save("quality_rows_per_hour.png")
+
     # ---------------- scenario 1
     s1 = _load(res, "scenario1")
     if s1:
@@ -192,6 +262,94 @@ def main():
         fig.suptitle("Kịch bản 2: recall và FPR trên ngày chưa thấy (ngưỡng tối ưu 1:50)")
         save("s2_lodo_recall.png")
 
+        # ---- stability across seeds (results/seeds/s<seed>/scenario2.json)
+        runs = {str(s2.get("seed", 42)): s2}
+        for p in sorted((res / "seeds").glob("s*/scenario2.json")):
+            o_ = _load(p.parent, "scenario2")
+            if o_ and len(o_.get("folds", {})) == len(days):
+                runs[str(o_.get("seed", p.parent.name[1:]))] = o_
+        if len(runs) > 1:
+            seeds = sorted(runs, key=int)
+            truncated = ["2018-02-16", "2018-02-21"]
+
+            def val(s, d, m, k):
+                o = runs[s]["folds"][d]["models"][m]["optimal"][r]
+                return o["cost_per_1k_flows"][r] if k == "c1k" else o[k]
+
+            md += [f"### 3b. Độ ổn định theo seed ({len(seeds)} seed: {', '.join(seeds)})\n",
+                   "Seed thay đổi cách chia 9 ngày huấn luyện thành train/validation và nửa tập train được "
+                   "lấy mẫu; ngày test và tham số mô hình giữ nguyên. Ô ghi trung bình ± độ lệch chuẩn; "
+                   "**in đậm** khi recall giữa các seed chênh nhau hơn 0,3.\n",
+                   "| Ngày test | " + " | ".join(f"{MN[m]} recall / FPR" for m in mks) + " |",
+                   "|---|" + "---:|" * len(mks)]
+            for d in days:
+                cells = []
+                for m in mks:
+                    rv = [val(s, d, m, "recall") for s in seeds]
+                    fv = [val(s, d, m, "fpr") for s in seeds]
+                    c = f"{np.mean(rv):.2f} ± {np.std(rv):.2f} / {np.mean(fv):.2f} ± {np.std(fv):.2f}"
+                    cells.append(f"**{c}**" if max(rv) - min(rv) > 0.3 else c)
+                md.append(f"| {d} | " + " | ".join(cells) + " |")
+            md += ["", "| Chi phí trung bình /1k luồng | "
+                   + " | ".join(f"seed {s}" for s in seeds) + " | Trung bình ± độ lệch |",
+                   "|---|" + "---:|" * (len(seeds) + 1)]
+            for label, excl in (("10 ngày", []), ("bỏ 16/02 và 21/02 (file thiếu dữ liệu)", truncated)):
+                for m in mks:
+                    per = [np.mean([val(s, d, m, "c1k") for d in days if d not in excl]) for s in seeds]
+                    md.append(f"| {MN[m]}, {label} | " + " | ".join(f"{x:,.0f}" for x in per)
+                              + f" | {np.mean(per):,.0f} ± {np.std(per):,.0f} |")
+            md.append("")
+            fig, axes = plt.subplots(1, len(mks), figsize=(11, 3.8), sharey=True)
+            for ax, m in zip(axes, mks):
+                for k, s in enumerate(seeds):
+                    ax.scatter([val(s, d, m, "recall") for d in days], range(len(days)), s=18,
+                               label=f"seed {s}", alpha=.8, marker="os^"[k % 3])
+                ax.set_title(MN[m], fontsize=9)
+                ax.set_xlim(-.05, 1.05)
+                ax.set_xlabel("recall")
+                ax.grid(axis="y", alpha=.3)
+            axes[0].set_yticks(range(len(days)), days)
+            axes[0].invert_yaxis()
+            fig.suptitle("Kịch bản 2: recall trên ngày chưa thấy theo từng seed (1:50)")
+            plt.tight_layout(rect=(0, 0.06, 1, 1))
+            fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=len(seeds), fontsize=8)
+            plt.savefig(fig_dir / "s2_seed_stability.png")
+            plt.close()
+
+    # ---------------- explanation (ids.explain)
+    ex = _load(res, "explain")
+    if ex:
+        md += ["### 3c. Giải thích kết quả kịch bản 2\n"]
+        lc = ex.get("label_conflicts")
+        if lc:
+            md += ["**Vector trùng hệt vector Benign** (trên dữ liệu sạch, chưa khử trùng lặp): "
+                   "với mỗi nhãn tấn công, tỷ lệ vector / dòng có cùng 69 đặc trưng với ít nhất một dòng "
+                   "Benign; cột cuối là số dòng mà vector đó xuất hiện dưới nhãn Benign nhiều hơn.\n",
+                   "| Nhãn | Vector | Dòng | Vector trùng Benign | Dòng trùng Benign | Dòng mà Benign chiếm đa số |",
+                   "|---|---:|---:|---:|---:|---:|"]
+            for lab, v in sorted(lc.items(), key=lambda x: -x[1]["rows_also_benign_ratio"]):
+                if lab == "Benign":
+                    continue
+                md.append(f"| {lab} | {v['vectors']:,} | {v['rows']:,} | {v['vectors_also_benign_ratio']:.1%} | "
+                          f"{v['rows_also_benign_ratio']:.1%} | {v['rows_benign_majority']:,} |")
+            md.append("")
+        for day, f in ex.get("folds", {}).items():
+            md += [f"**Ngày test {day}** (nhãn chưa thấy khi train: {', '.join(f['unseen_labels']) or 'không'})\n",
+                   "| Mô hình | Ngưỡng 1:50 | 5 đặc trưng quan trọng nhất | Tỷ lệ cảnh báo theo nhãn (xác suất trung vị) |",
+                   "|---|---:|---|---|"]
+            for m, v in f["models"].items():
+                top = ", ".join(f"{n} ({w:.2f})" for n, w in v["importances"][:5])
+                rates = "; ".join(f"{lab} {s['alert_rate_at_1_50']:.3f} ({s['p50']:.2f})"
+                                  for lab, s in sorted(v["test_scores"].items()))
+                md.append(f"| {MN[m]} | {v['threshold_1_50']:.3f} | {top} | {rates} |")
+            fq = f["feature_quantiles"]
+            cols = [c for c in next(iter(fq.values())) if c != "n"]
+            md += ["", "Trung vị đặc trưng (giá trị gốc) theo nhóm:\n",
+                   "| Nhóm | " + " | ".join(cols) + " |", "|---|" + "---:|" * len(cols)]
+            for g, v in fq.items():
+                md.append(f"| {g} | " + " | ".join(f"{v[c]['p50']:.6g}" for c in cols) + " |")
+            md.append("")
+
     # ---------------- multiclass
     mc = _load(res, "multiclass")
     if mc:
@@ -245,6 +403,30 @@ def main():
             ax.legend(fontsize=7)
         save("scalability.png")
 
+    sm = _load(res, "scalability_mem8g")
+    if sm:
+        md += ["\n### 5b. Khi giới hạn bộ nhớ\n",
+               f"Cùng benchmark, chạy trong một container giới hạn bộ nhớ ({sm['config'].get('mem_limit_note', '')}), "
+               "4 core. Mỗi lần đo là một tiến trình riêng; `oom` là tiến trình bị hệ điều hành kill vì hết bộ nhớ.\n",
+               "| Tác vụ | Dữ liệu | Spark: trạng thái / giây / RAM đỉnh (MB) | pandas, scikit-learn: trạng thái / giây / RAM đỉnh (MB) |",
+               "|---|---:|---|---|"]
+        for task in ("etl", "train"):
+            for frac in sorted({x["frac"] for x in sm["runs"]}):
+                cells = []
+                for eng in (("spark",), ("pandas", "sklearn")):
+                    x = next((x for x in sm["runs"] if x["task"] == task and x["frac"] == frac
+                              and x["engine"] in eng), None)
+                    if x is None:
+                        cells.append("–")
+                        continue
+                    t = x.get("wall_s", x["elapsed_s"])
+                    st_ = x["status"].upper() if x["status"] != "ok" else "ok"
+                    cells.append(f"{st_} / {t:,.0f} / {x.get('peak_rss_mb', 0):,.0f}"
+                                 + (f" (PR-AUC {x['pr_auc']:.3f})" if x.get("pr_auc") else ""))
+                md.append(f"| {'CSV → Parquet' if task == 'etl' else 'Huấn luyện RF'} | {frac:.0%} | "
+                          + " | ".join(cells) + " |")
+        md.append("")
+
     # ---------------- held-out day (independent speed-layer evaluation) + threshold selection
     ho = _load(res, "holdout")
     if ho and ho.get("days"):
@@ -281,13 +463,14 @@ def main():
         st = _load(res, "stream_eval")
         if st and st.get("runs"):
             md += ["**Đo trực tiếp trên speed layer** (Kafka → Spark Structured Streaming → MongoDB, "
-                   "mô hình ngày giữ lại; độ trễ = từ lúc gửi vào Kafka đến khi batch đã chấm điểm và "
-                   "ghi xong cảnh báo):\n",
-                   "| Lần chạy | Luồng | Tốc độ gửi | thr | Recall | FPR | Độ trễ TB (s) | Chờ trong Kafka (s) "
-                   "| Xử lý batch (s) |",
-                   "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+                   "độ trễ = từ lúc gửi vào Kafka đến khi batch đã chấm điểm và ghi xong cảnh báo; "
+                   "khi có thêm mô hình đa lớp, mỗi batch chấm hai mô hình nên thời gian xử lý tăng):\n",
+                   "| Lần chạy | Mô hình | Luồng | Tốc độ gửi | thr | Recall | FPR | Độ trễ TB (s) "
+                   "| Chờ trong Kafka (s) | Xử lý batch (s) |",
+                   "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
             for run in st["runs"]:
-                md.append(f"| {run['name']} | {run['flows']:,} | {run['rate']}/s | {run['threshold']:.3f} | "
+                md.append(f"| {run['name']} | {run.get('models', '')} | {run['flows']:,} | {run['rate']}/s | "
+                          f"{run['threshold']:.3f} | "
                           f"{run['recall']:.3f} | {run['fpr']:.3f} | {run['avg_latency_s']:.1f} | "
                           f"{run['avg_queue_s']:.1f} | {run['avg_batch_s']:.1f} |")
             md.append("")
