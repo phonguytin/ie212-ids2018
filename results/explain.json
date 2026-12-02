@@ -1,0 +1,3273 @@
+{
+  "label_conflicts": {
+    "Benign": {
+      "vectors": 9493802,
+      "rows": 13390249,
+      "vectors_multi_label": 21562,
+      "rows_multi_label": 330972,
+      "vectors_also_benign": 0,
+      "rows_also_benign": 0,
+      "rows_benign_majority": 0,
+      "vectors_also_benign_ratio": 0.0,
+      "rows_also_benign_ratio": 0.0
+    },
+    "Bot": {
+      "vectors": 144535,
+      "rows": 286191,
+      "vectors_multi_label": 218,
+      "rows_multi_label": 8290,
+      "vectors_also_benign": 198,
+      "rows_also_benign": 7494,
+      "rows_benign_majority": 33,
+      "vectors_also_benign_ratio": 0.0013699104023246964,
+      "rows_also_benign_ratio": 0.026185309810581047
+    },
+    "Brute Force -Web": {
+      "vectors": 555,
+      "rows": 611,
+      "vectors_multi_label": 8,
+      "rows_multi_label": 20,
+      "vectors_also_benign": 3,
+      "rows_also_benign": 3,
+      "rows_benign_majority": 3,
+      "vectors_also_benign_ratio": 0.005405405405405406,
+      "rows_also_benign_ratio": 0.004909983633387889
+    },
+    "Brute Force -XSS": {
+      "vectors": 228,
+      "rows": 230,
+      "vectors_multi_label": 4,
+      "rows_multi_label": 4,
+      "vectors_also_benign": 3,
+      "rows_also_benign": 3,
+      "rows_benign_majority": 3,
+      "vectors_also_benign_ratio": 0.013157894736842105,
+      "rows_also_benign_ratio": 0.013043478260869565
+    },
+    "DDOS attack-HOIC": {
+      "vectors": 198861,
+      "rows": 686012,
+      "vectors_multi_label": 1,
+      "rows_multi_label": 2,
+      "vectors_also_benign": 1,
+      "rows_also_benign": 2,
+      "rows_benign_majority": 0,
+      "vectors_also_benign_ratio": 5.0286380939450165e-06,
+      "rows_also_benign_ratio": 2.9154008967773157e-06
+    },
+    "DDOS attack-LOIC-UDP": {
+      "vectors": 1730,
+      "rows": 1730,
+      "vectors_multi_label": 0,
+      "rows_multi_label": 0,
+      "vectors_also_benign": 0,
+      "rows_also_benign": 0,
+      "rows_benign_majority": 0,
+      "vectors_also_benign_ratio": 0.0,
+      "rows_also_benign_ratio": 0.0
+    },
+    "DDoS attacks-LOIC-HTTP": {
+      "vectors": 575364,
+      "rows": 576191,
+      "vectors_multi_label": 0,
+      "rows_multi_label": 0,
+      "vectors_also_benign": 0,
+      "rows_also_benign": 0,
+      "rows_benign_majority": 0,
+      "vectors_also_benign_ratio": 0.0,
+      "rows_also_benign_ratio": 0.0
+    },
+    "DoS attacks-GoldenEye": {
+      "vectors": 41406,
+      "rows": 41508,
+      "vectors_multi_label": 0,
+      "rows_multi_label": 0,
+      "vectors_also_benign": 0,
+      "rows_also_benign": 0,
+      "rows_benign_majority": 0,
+      "vectors_also_benign_ratio": 0.0,
+      "rows_also_benign_ratio": 0.0
+    },
+    "DoS attacks-Hulk": {
+      "vectors": 145199,
+      "rows": 461912,
+      "vectors_multi_label": 0,
+      "rows_multi_label": 0,
+      "vectors_also_benign": 0,
+      "rows_also_benign": 0,
+      "rows_benign_majority": 0,
+      "vectors_also_benign_ratio": 0.0,
+      "rows_also_benign_ratio": 0.0
+    },
+    "DoS attacks-SlowHTTPTest": {
+      "vectors": 55,
+      "rows": 139890,
+      "vectors_multi_label": 12,
+      "rows_multi_label": 77277,
+      "vectors_also_benign": 0,
+      "rows_also_benign": 0,
+      "rows_benign_majority": 0,
+      "vectors_also_benign_ratio": 0.0,
+      "rows_also_benign_ratio": 0.0
+    },
+    "DoS attacks-Slowloris": {
+      "vectors": 9908,
+      "rows": 10990,
+      "vectors_multi_label": 52,
+      "rows_multi_label": 117,
+      "vectors_also_benign": 52,
+      "rows_also_benign": 117,
+      "rows_benign_majority": 105,
+      "vectors_also_benign_ratio": 0.005248284214775939,
+      "rows_also_benign_ratio": 0.010646041856232939
+    },
+    "FTP-BruteForce": {
+      "vectors": 53,
+      "rows": 193354,
+      "vectors_multi_label": 14,
+      "rows_multi_label": 175191,
+      "vectors_also_benign": 0,
+      "rows_also_benign": 0,
+      "rows_benign_majority": 0,
+      "vectors_also_benign_ratio": 0.0,
+      "rows_also_benign_ratio": 0.0
+    },
+    "Infilteration": {
+      "vectors": 113819,
+      "rows": 160639,
+      "vectors_multi_label": 21351,
+      "rows_multi_label": 65720,
+      "vectors_also_benign": 21331,
+      "rows_also_benign": 65700,
+      "rows_benign_majority": 47664,
+      "vectors_also_benign_ratio": 0.18741159208919425,
+      "rows_also_benign_ratio": 0.40899158983808415
+    },
+    "SQL Injection": {
+      "vectors": 84,
+      "rows": 87,
+      "vectors_multi_label": 7,
+      "rows_multi_label": 9,
+      "vectors_also_benign": 1,
+      "rows_also_benign": 1,
+      "rows_benign_majority": 1,
+      "vectors_also_benign_ratio": 0.011904761904761904,
+      "rows_also_benign_ratio": 0.011494252873563218
+    },
+    "SSH-Bruteforce": {
+      "vectors": 94048,
+      "rows": 187589,
+      "vectors_multi_label": 7,
+      "rows_multi_label": 30,
+      "vectors_also_benign": 0,
+      "rows_also_benign": 0,
+      "rows_benign_majority": 0,
+      "vectors_also_benign_ratio": 0.0,
+      "rows_also_benign_ratio": 0.0
+    }
+  },
+  "folds_config": {
+    "preset": "fast",
+    "train_frac": 0.5,
+    "seed": 42,
+    "note": "same configuration as scenario 2"
+  },
+  "folds": {
+    "2018-02-14": {
+      "unseen_labels": [
+        "FTP-BruteForce",
+        "SSH-Bruteforce"
+      ],
+      "models": {
+        "rf": {
+          "model_name": "Random Forest",
+          "threshold_1_50": 0.146,
+          "importances": [
+            [
+              "fwd_pkt_len_max",
+              0.08409221025178877
+            ],
+            [
+              "init_bwd_win_byts",
+              0.07090959946312782
+            ],
+            [
+              "tot_fwd_pkts",
+              0.058259916994838734
+            ],
+            [
+              "fwd_pkt_len_mean",
+              0.04866782991422004
+            ],
+            [
+              "init_fwd_win_byts",
+              0.045548016057003496
+            ],
+            [
+              "flow_pkts_s",
+              0.03656200685722502
+            ],
+            [
+              "flow_iat_min",
+              0.036438610590878676
+            ],
+            [
+              "tot_bwd_pkts",
+              0.033335140571194896
+            ],
+            [
+              "totlen_fwd_pkts",
+              0.03186050877002435
+            ],
+            [
+              "fwd_seg_size_avg",
+              0.029015094589485313
+            ],
+            [
+              "pkt_len_min",
+              0.028942202551823143
+            ],
+            [
+              "subflow_fwd_pkts",
+              0.028547901157714488
+            ],
+            [
+              "fwd_iat_max",
+              0.02833145530097052
+            ],
+            [
+              "fwd_iat_std",
+              0.027980259577376244
+            ],
+            [
+              "bwd_seg_size_avg",
+              0.027670805541918364
+            ],
+            [
+              "bwd_iat_max",
+              0.024393512051353435
+            ],
+            [
+              "subflow_bwd_pkts",
+              0.023026900800056604
+            ],
+            [
+              "fwd_header_len",
+              0.02250206362689273
+            ],
+            [
+              "bwd_pkts_s",
+              0.020237438204404507
+            ],
+            [
+              "bwd_pkt_len_max",
+              0.01995038727168872
+            ],
+            [
+              "fwd_seg_size_min",
+              0.01847164139312494
+            ],
+            [
+              "bwd_pkt_len_mean",
+              0.01828871625748899
+            ],
+            [
+              "flow_iat_mean",
+              0.017945152386881404
+            ],
+            [
+              "pkt_len_max",
+              0.016144349143386395
+            ],
+            [
+              "fwd_act_data_pkts",
+              0.0150867700768554
+            ],
+            [
+              "subflow_bwd_byts",
+              0.014970477891865184
+            ],
+            [
+              "fwd_pkt_len_std",
+              0.012701307207633128
+            ],
+            [
+              "bwd_iat_std",
+              0.012112963878087869
+            ],
+            [
+              "bwd_header_len",
+              0.01181089073175025
+            ],
+            [
+              "flow_iat_max",
+              0.011174766432391221
+            ],
+            [
+              "bwd_pkt_len_min",
+              0.010539848503532177
+            ],
+            [
+              "pkt_len_mean",
+              0.010004893815333118
+            ],
+            [
+              "fwd_pkts_s",
+              0.009512634071668191
+            ],
+            [
+              "bwd_pkt_len_std",
+              0.008573701803847582
+            ],
+            [
+              "flow_byts_s",
+              0.008547826832831987
+            ],
+            [
+              "rst_flag_cnt",
+              0.007706900159919245
+            ],
+            [
+              "flow_iat_std",
+              0.00699943867757938
+            ],
+            [
+              "fwd_iat_tot",
+              0.00595146329064015
+            ],
+            [
+              "fwd_iat_mean",
+              0.005364828661703643
+            ],
+            [
+              "pkt_size_avg",
+              0.00499704215603455
+            ],
+            [
+              "pkt_len_std",
+              0.004494594747824088
+            ],
+            [
+              "bwd_iat_tot",
+              0.003907752166972291
+            ],
+            [
+              "totlen_bwd_pkts",
+              0.003643553557648447
+            ],
+            [
+              "pkt_len_var",
+              0.003616423605198118
+            ],
+            [
+              "flow_duration",
+              0.0027188924483731113
+            ],
+            [
+              "bwd_iat_mean",
+              0.0025055860624896504
+            ],
+            [
+              "active_max",
+              0.002152613343025341
+            ],
+            [
+              "subflow_fwd_byts",
+              0.002076096105285361
+            ],
+            [
+              "idle_max",
+              0.0020647334788363564
+            ],
+            [
+              "protocol",
+              0.001958094405053045
+            ],
+            [
+              "ack_flag_cnt",
+              0.0019084790554096318
+            ],
+            [
+              "urg_flag_cnt",
+              0.0018679768196343774
+            ],
+            [
+              "fwd_psh_flags",
+              0.0018564925029558757
+            ],
+            [
+              "bwd_iat_min",
+              0.0018275045367503948
+            ],
+            [
+              "idle_mean",
+              0.0017806722783967614
+            ],
+            [
+              "fwd_iat_min",
+              0.0016806123629521843
+            ],
+            [
+              "syn_flag_cnt",
+              0.0016633681308756483
+            ],
+            [
+              "ece_flag_cnt",
+              0.0010950151921337251
+            ],
+            [
+              "idle_min",
+              0.001066204647548621
+            ],
+            [
+              "active_mean",
+              0.0010075462656916245
+            ],
+            [
+              "active_min",
+              0.0008355221090115269
+            ],
+            [
+              "down_up_ratio",
+              0.0004507854705174693
+            ],
+            [
+              "psh_flag_cnt",
+              0.0003389307425978348
+            ],
+            [
+              "fwd_pkt_len_min",
+              0.0001026275267260435
+            ],
+            [
+              "active_std",
+              0.0001010577228555482
+            ],
+            [
+              "idle_std",
+              8.623812585282128e-05
+            ],
+            [
+              "fin_flag_cnt",
+              1.5153072843403373e-05
+            ],
+            [
+              "fwd_urg_flags",
+              0.0
+            ],
+            [
+              "cwe_flag_count",
+              0.0
+            ]
+          ],
+          "test_scores": {
+            "SSH-Bruteforce": {
+              "n": 94048,
+              "mean_p": 0.0659236189229125,
+              "p10": 0.04901753906311482,
+              "p50": 0.05275160443570826,
+              "p90": 0.09616298744539142,
+              "alert_rate_at_1_50": 0.0044551718271520924
+            },
+            "Benign": {
+              "n": 525245,
+              "mean_p": 0.0989845828445049,
+              "p10": 0.015389534750999096,
+              "p50": 0.054961689647845334,
+              "p90": 0.22025206216997578,
+              "alert_rate_at_1_50": 0.21019904996715819
+            },
+            "FTP-BruteForce": {
+              "n": 53,
+              "mean_p": 0.5683289542393591,
+              "p10": 0.5455700994443978,
+              "p50": 0.5455700994443978,
+              "p90": 0.6191660846139747,
+              "alert_rate_at_1_50": 1.0
+            }
+          },
+          "seconds": 122.9
+        },
+        "gbt": {
+          "model_name": "Gradient-Boosted Trees",
+          "threshold_1_50": 0.154,
+          "importances": [
+            [
+              "tot_fwd_pkts",
+              0.21094172850279236
+            ],
+            [
+              "init_fwd_win_byts",
+              0.15557541678103096
+            ],
+            [
+              "init_bwd_win_byts",
+              0.09569685089788484
+            ],
+            [
+              "fwd_header_len",
+              0.05410840488310412
+            ],
+            [
+              "fwd_seg_size_min",
+              0.04990161090371344
+            ],
+            [
+              "bwd_header_len",
+              0.0422501233797123
+            ],
+            [
+              "bwd_iat_std",
+              0.03819603467727092
+            ],
+            [
+              "fwd_pkts_s",
+              0.03662448469496146
+            ],
+            [
+              "flow_iat_min",
+              0.031286865923048315
+            ],
+            [
+              "fwd_iat_std",
+              0.0300331191591639
+            ],
+            [
+              "bwd_pkt_len_std",
+              0.019428384634541808
+            ],
+            [
+              "idle_mean",
+              0.019060290493593948
+            ],
+            [
+              "rst_flag_cnt",
+              0.018792853031328622
+            ],
+            [
+              "bwd_pkt_len_mean",
+              0.018358188444889085
+            ],
+            [
+              "fwd_pkt_len_max",
+              0.013968479107281299
+            ],
+            [
+              "bwd_pkt_len_max",
+              0.013292869113192175
+            ],
+            [
+              "totlen_fwd_pkts",
+              0.012352233298845225
+            ],
+            [
+              "fwd_iat_tot",
+              0.01187729105375963
+            ],
+            [
+              "totlen_bwd_pkts",
+              0.010408161250244866
+            ],
+            [
+              "fwd_iat_max",
+              0.010017571423195266
+            ],
+            [
+              "pkt_len_max",
+              0.009755866717107762
+            ],
+            [
+              "flow_iat_std",
+              0.009391086721039058
+            ],
+            [
+              "psh_flag_cnt",
+              0.008675658686572541
+            ],
+            [
+              "fwd_pkt_len_std",
+              0.008478511677680867
+            ],
+            [
+              "flow_iat_max",
+              0.008275117219957726
+            ],
+            [
+              "pkt_size_avg",
+              0.006685061348472197
+            ],
+            [
+              "fwd_iat_min",
+              0.006490021389764731
+            ],
+            [
+              "tot_bwd_pkts",
+              0.0062398081984134145
+            ],
+            [
+              "idle_min",
+              0.005470585009453915
+            ],
+            [
+              "flow_duration",
+              0.004985344730399385
+            ],
+            [
+              "fwd_pkt_len_mean",
+              0.00375208941175227
+            ],
+            [
+              "bwd_iat_min",
+              0.003722625684126027
+            ],
+            [
+              "active_mean",
+              0.0035868895378781086
+            ],
+            [
+              "bwd_pkts_s",
+              0.0033455078180866073
+            ],
+            [
+              "idle_max",
+              0.0033079805221835333
+            ],
+            [
+              "flow_iat_mean",
+              0.0028865611217075097
+            ],
+            [
+              "fwd_act_data_pkts",
+              0.0018135700865306113
+            ],
+            [
+              "flow_byts_s",
+              0.0018002078942134024
+            ],
+            [
+              "bwd_iat_tot",
+              0.0017086001381059067
+            ],
+            [
+              "bwd_iat_max",
+              0.0015161862522243958
+            ],
+            [
+              "urg_flag_cnt",
+              0.0012027404406719357
+            ],
+            [
+              "fwd_iat_mean",
+              0.0008479718352503563
+            ],
+            [
+              "ece_flag_cnt",
+              0.0008358624146115538
+            ],
+            [
+              "down_up_ratio",
+              0.0006534115247413569
+            ],
+            [
+              "pkt_len_std",
+              0.0006138676440621304
+            ],
+            [
+              "pkt_len_mean",
+              0.0005013724184523639
+            ],
+            [
+              "fin_flag_cnt",
+              0.0004415491668398239
+            ],
+            [
+              "ack_flag_cnt",
+              0.0002972572386196145
+            ],
+            [
+              "flow_pkts_s",
+              0.0002274623552495976
+            ],
+            [
+              "protocol",
+              0.00017904137935900646
+            ],
+            [
+              "pkt_len_var",
+              9.203292009316816e-05
+            ],
+            [
+              "fwd_pkt_len_min",
+              3.7803336885506644e-05
+            ],
+            [
+              "fwd_psh_flags",
+              8.633844161518487e-06
+            ],
+            [
+              "active_max",
+              2.751661777528561e-06
+            ],
+            [
+              "bwd_pkt_len_min",
+              0.0
+            ],
+            [
+              "bwd_iat_mean",
+              0.0
+            ],
+            [
+              "fwd_urg_flags",
+              0.0
+            ],
+            [
+              "pkt_len_min",
+              0.0
+            ],
+            [
+              "syn_flag_cnt",
+              0.0
+            ],
+            [
+              "cwe_flag_count",
+              0.0
+            ],
+            [
+              "fwd_seg_size_avg",
+              0.0
+            ],
+            [
+              "bwd_seg_size_avg",
+              0.0
+            ],
+            [
+              "subflow_fwd_pkts",
+              0.0
+            ],
+            [
+              "subflow_fwd_byts",
+              0.0
+            ],
+            [
+              "subflow_bwd_pkts",
+              0.0
+            ],
+            [
+              "subflow_bwd_byts",
+              0.0
+            ],
+            [
+              "active_std",
+              0.0
+            ],
+            [
+              "active_min",
+              0.0
+            ],
+            [
+              "idle_std",
+              0.0
+            ]
+          ],
+          "test_scores": {
+            "SSH-Bruteforce": {
+              "n": 94048,
+              "mean_p": 0.8914446094746764,
+              "p10": 0.8928852504610965,
+              "p50": 0.8928852504610965,
+              "p90": 0.8928852504610965,
+              "alert_rate_at_1_50": 0.9999362027900647
+            },
+            "Benign": {
+              "n": 525245,
+              "mean_p": 0.11800321562855658,
+              "p10": 0.054565203787069194,
+              "p50": 0.08841230512289566,
+              "p90": 0.18989483817043495,
+              "alert_rate_at_1_50": 0.1771573265809289
+            },
+            "FTP-BruteForce": {
+              "n": 53,
+              "mean_p": 0.47664521822432515,
+              "p10": 0.47664521822432515,
+              "p50": 0.47664521822432515,
+              "p90": 0.47664521822432515,
+              "alert_rate_at_1_50": 1.0
+            }
+          },
+          "seconds": 142.0
+        }
+      },
+      "feature_quantiles": {
+        "test:Benign": {
+          "n": 525245,
+          "fwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 53.0,
+            "p90": 677.0
+          },
+          "init_bwd_win_byts": {
+            "p10": -1.0,
+            "p50": 55.0,
+            "p90": 62856.0
+          },
+          "tot_fwd_pkts": {
+            "p10": 1.0,
+            "p50": 3.0,
+            "p90": 13.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 42.0,
+            "p90": 142.25
+          },
+          "init_fwd_win_byts": {
+            "p10": -1.0,
+            "p50": 8192.0,
+            "p90": 8192.0
+          },
+          "flow_pkts_s": {
+            "p10": 0.2689570237,
+            "p50": 17.4769413605,
+            "p90": 7821.2290502793
+          },
+          "fwd_header_len": {
+            "p10": 8.0,
+            "p50": 72.0,
+            "p90": 256.0
+          },
+          "fwd_seg_size_min": {
+            "p10": 8.0,
+            "p50": 20.0,
+            "p90": 20.0
+          },
+          "bwd_header_len": {
+            "p10": 0.0,
+            "p50": 32.0,
+            "p90": 276.0
+          }
+        },
+        "test:FTP-BruteForce": {
+          "n": 53,
+          "fwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 0.0,
+            "p90": 0.0
+          },
+          "init_bwd_win_byts": {
+            "p10": 0.0,
+            "p50": 0.0,
+            "p90": 0.0
+          },
+          "tot_fwd_pkts": {
+            "p10": 1.0,
+            "p50": 1.0,
+            "p90": 1.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 0.0,
+            "p90": 0.0
+          },
+          "init_fwd_win_byts": {
+            "p10": 26883.0,
+            "p50": 26883.0,
+            "p90": 26883.0
+          },
+          "flow_pkts_s": {
+            "p10": 41666.6666666667,
+            "p50": 74074.0740740741,
+            "p90": 333333.333333333
+          },
+          "fwd_header_len": {
+            "p10": 40.0,
+            "p50": 40.0,
+            "p90": 40.0
+          },
+          "fwd_seg_size_min": {
+            "p10": 40.0,
+            "p50": 40.0,
+            "p90": 40.0
+          },
+          "bwd_header_len": {
+            "p10": 20.0,
+            "p50": 20.0,
+            "p90": 20.0
+          }
+        },
+        "test:SSH-Bruteforce": {
+          "n": 94048,
+          "fwd_pkt_len_max": {
+            "p10": 640.0,
+            "p50": 640.0,
+            "p90": 640.0
+          },
+          "init_bwd_win_byts": {
+            "p10": 230.0,
+            "p50": 230.0,
+            "p90": 230.0
+          },
+          "tot_fwd_pkts": {
+            "p10": 22.0,
+            "p50": 22.0,
+            "p90": 24.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 80.3333333333,
+            "p50": 87.6363636364,
+            "p90": 90.5454545455
+          },
+          "init_fwd_win_byts": {
+            "p10": 26883.0,
+            "p50": 26883.0,
+            "p90": 26883.0
+          },
+          "flow_pkts_s": {
+            "p10": 108.1568273997,
+            "p50": 117.7749840456,
+            "p90": 135.617878135
+          },
+          "fwd_header_len": {
+            "p10": 712.0,
+            "p50": 712.0,
+            "p90": 776.0
+          },
+          "fwd_seg_size_min": {
+            "p10": 32.0,
+            "p50": 32.0,
+            "p90": 32.0
+          },
+          "bwd_header_len": {
+            "p10": 648.0,
+            "p50": 712.0,
+            "p90": 712.0
+          }
+        },
+        "train:Benign": {
+          "n": 3814773,
+          "fwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 140.0,
+            "p90": 935.0
+          },
+          "init_bwd_win_byts": {
+            "p10": -1.0,
+            "p50": 149.0,
+            "p90": 62856.0
+          },
+          "tot_fwd_pkts": {
+            "p10": 1.0,
+            "p50": 5.0,
+            "p90": 14.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 49.333333333333336,
+            "p90": 187.0
+          },
+          "init_fwd_win_byts": {
+            "p10": -1.0,
+            "p50": 8192.0,
+            "p90": 8192.0
+          },
+          "flow_pkts_s": {
+            "p10": 0.2570999854,
+            "p50": 9.082624636316572,
+            "p90": 5401.234568
+          },
+          "fwd_header_len": {
+            "p10": 8.0,
+            "p50": 96.0,
+            "p90": 292.0
+          },
+          "fwd_seg_size_min": {
+            "p10": 8.0,
+            "p50": 20.0,
+            "p90": 20.0
+          },
+          "bwd_header_len": {
+            "p10": 0.0,
+            "p50": 92.0,
+            "p90": 280.0
+          }
+        },
+        "train:Bot": {
+          "n": 61659,
+          "fwd_pkt_len_max": {
+            "p10": 326.0,
+            "p50": 326.0,
+            "p90": 326.0
+          },
+          "init_bwd_win_byts": {
+            "p10": 219.0,
+            "p50": 219.0,
+            "p90": 219.0
+          },
+          "tot_fwd_pkts": {
+            "p10": 3.0,
+            "p50": 3.0,
+            "p90": 3.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 108.6666667,
+            "p50": 108.6666667,
+            "p90": 108.6666667
+          },
+          "init_fwd_win_byts": {
+            "p10": 8192.0,
+            "p50": 8192.0,
+            "p90": 8192.0
+          },
+          "flow_pkts_s": {
+            "p10": 541.9634562,
+            "p50": 641.6720139,
+            "p90": 722.2451506
+          },
+          "fwd_header_len": {
+            "p10": 72.0,
+            "p50": 72.0,
+            "p90": 72.0
+          },
+          "fwd_seg_size_min": {
+            "p10": 20.0,
+            "p50": 20.0,
+            "p90": 20.0
+          },
+          "bwd_header_len": {
+            "p10": 92.0,
+            "p50": 92.0,
+            "p90": 92.0
+          }
+        },
+        "train:DDoS": {
+          "n": 330450,
+          "fwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 20.0,
+            "p90": 310.0
+          },
+          "init_bwd_win_byts": {
+            "p10": -1.0,
+            "p50": 211.0,
+            "p90": 219.0
+          },
+          "tot_fwd_pkts": {
+            "p10": 2.0,
+            "p50": 3.0,
+            "p90": 3.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 6.666666667,
+            "p90": 103.3333333
+          },
+          "init_fwd_win_byts": {
+            "p10": 2049.0,
+            "p50": 8192.0,
+            "p90": 65535.0
+          },
+          "flow_pkts_s": {
+            "p10": 0.064734726,
+            "p50": 4.951969434,
+            "p90": 736.2995687
+          },
+          "fwd_header_len": {
+            "p10": 40.0,
+            "p50": 72.0,
+            "p90": 72.0
+          },
+          "fwd_seg_size_min": {
+            "p10": 20.0,
+            "p50": 20.0,
+            "p90": 20.0
+          },
+          "bwd_header_len": {
+            "p10": 0.0,
+            "p50": 92.0,
+            "p90": 92.0
+          }
+        },
+        "train:DoS": {
+          "n": 105485,
+          "fwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 0.0,
+            "p90": 417.0
+          },
+          "init_bwd_win_byts": {
+            "p10": -1.0,
+            "p50": -1.0,
+            "p90": 219.0
+          },
+          "tot_fwd_pkts": {
+            "p10": 2.0,
+            "p50": 3.0,
+            "p90": 5.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 0.0,
+            "p90": 122.6666667
+          },
+          "init_fwd_win_byts": {
+            "p10": 225.0,
+            "p50": 225.0,
+            "p90": 26883.0
+          },
+          "flow_pkts_s": {
+            "p10": 0.1683156111,
+            "p50": 34.91416933,
+            "p90": 144.3090688
+          },
+          "fwd_header_len": {
+            "p10": 64.0,
+            "p50": 96.0,
+            "p90": 168.0
+          },
+          "fwd_seg_size_min": {
+            "p10": 32.0,
+            "p50": 32.0,
+            "p90": 32.0
+          },
+          "bwd_header_len": {
+            "p10": 0.0,
+            "p50": 0.0,
+            "p90": 136.0
+          }
+        },
+        "train:Infiltration": {
+          "n": 48083,
+          "fwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 44.0,
+            "p90": 661.0
+          },
+          "init_bwd_win_byts": {
+            "p10": -1.0,
+            "p50": -1.0,
+            "p90": 62852.0
+          },
+          "tot_fwd_pkts": {
+            "p10": 1.0,
+            "p50": 2.0,
+            "p90": 13.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 39.0,
+            "p90": 141.0
+          },
+          "init_fwd_win_byts": {
+            "p10": -1.0,
+            "p50": 255.0,
+            "p90": 8192.0
+          },
+          "flow_pkts_s": {
+            "p10": 0.332457382,
+            "p50": 63.96356635,
+            "p90": 9302.325581
+          },
+          "fwd_header_len": {
+            "p10": 8.0,
+            "p50": 40.0,
+            "p90": 272.0
+          },
+          "fwd_seg_size_min": {
+            "p10": 8.0,
+            "p50": 20.0,
+            "p90": 20.0
+          },
+          "bwd_header_len": {
+            "p10": 0.0,
+            "p50": 16.0,
+            "p90": 272.0
+          }
+        },
+        "train:WebAttack": {
+          "n": 735,
+          "fwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 500.0,
+            "p90": 680.0
+          },
+          "init_bwd_win_byts": {
+            "p10": -1.0,
+            "p50": 219.0,
+            "p90": 1281.0
+          },
+          "tot_fwd_pkts": {
+            "p10": 2.0,
+            "p50": 5.0,
+            "p90": 203.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 161.5,
+            "p90": 500.0
+          },
+          "init_fwd_win_byts": {
+            "p10": -1.0,
+            "p50": 2053.0,
+            "p90": 8192.0
+          },
+          "flow_pkts_s": {
+            "p10": 0.0670543691,
+            "p50": 4.5604252261,
+            "p90": 21978.021978022
+          },
+          "fwd_header_len": {
+            "p10": 40.0,
+            "p50": 60.0,
+            "p90": 4072.0
+          },
+          "fwd_seg_size_min": {
+            "p10": 8.0,
+            "p50": 20.0,
+            "p90": 20.0
+          },
+          "bwd_header_len": {
+            "p10": 0.0,
+            "p50": 20.0,
+            "p90": 2092.0
+          }
+        }
+      }
+    },
+    "2018-03-02": {
+      "unseen_labels": [
+        "Bot"
+      ],
+      "models": {
+        "rf": {
+          "model_name": "Random Forest",
+          "threshold_1_50": 0.119,
+          "importances": [
+            [
+              "fwd_pkt_len_max",
+              0.10904116454256203
+            ],
+            [
+              "init_bwd_win_byts",
+              0.08818805212890779
+            ],
+            [
+              "init_fwd_win_byts",
+              0.06089937670845334
+            ],
+            [
+              "fwd_pkt_len_mean",
+              0.047626225765130856
+            ],
+            [
+              "flow_iat_min",
+              0.038092656548266685
+            ],
+            [
+              "fwd_iat_std",
+              0.03568372639423701
+            ],
+            [
+              "flow_iat_mean",
+              0.032349411651254344
+            ],
+            [
+              "fwd_act_data_pkts",
+              0.03078356595983911
+            ],
+            [
+              "totlen_fwd_pkts",
+              0.030727873712310384
+            ],
+            [
+              "fwd_header_len",
+              0.02881432356031674
+            ],
+            [
+              "tot_bwd_pkts",
+              0.028241833534786986
+            ],
+            [
+              "bwd_pkt_len_max",
+              0.02731452516143013
+            ],
+            [
+              "fwd_iat_mean",
+              0.025451469648515527
+            ],
+            [
+              "fwd_seg_size_min",
+              0.02065705058401586
+            ],
+            [
+              "bwd_pkts_s",
+              0.020119897365826776
+            ],
+            [
+              "bwd_pkt_len_std",
+              0.018698426077981403
+            ],
+            [
+              "tot_fwd_pkts",
+              0.017791689115962187
+            ],
+            [
+              "pkt_len_min",
+              0.017759872580748494
+            ],
+            [
+              "pkt_len_var",
+              0.017755568517960143
+            ],
+            [
+              "fwd_seg_size_avg",
+              0.017409809046896187
+            ],
+            [
+              "flow_iat_max",
+              0.017279544934685954
+            ],
+            [
+              "bwd_header_len",
+              0.017033013959917288
+            ],
+            [
+              "subflow_fwd_pkts",
+              0.01692662986967898
+            ],
+            [
+              "subflow_bwd_byts",
+              0.01685996890409739
+            ],
+            [
+              "pkt_size_avg",
+              0.016781312645543164
+            ],
+            [
+              "fwd_iat_min",
+              0.016443534284436498
+            ],
+            [
+              "flow_pkts_s",
+              0.01595377493967181
+            ],
+            [
+              "fwd_pkts_s",
+              0.015299886346881526
+            ],
+            [
+              "bwd_iat_min",
+              0.014427403942795224
+            ],
+            [
+              "pkt_len_max",
+              0.012776902775827367
+            ],
+            [
+              "subflow_bwd_pkts",
+              0.011829445756608143
+            ],
+            [
+              "bwd_seg_size_avg",
+              0.011227789206650074
+            ],
+            [
+              "fwd_iat_tot",
+              0.009940015461020175
+            ],
+            [
+              "fwd_iat_max",
+              0.008933589391086598
+            ],
+            [
+              "bwd_pkt_len_min",
+              0.00866774331759962
+            ],
+            [
+              "bwd_pkt_len_mean",
+              0.00856941242071645
+            ],
+            [
+              "pkt_len_mean",
+              0.008445233830259198
+            ],
+            [
+              "pkt_len_std",
+              0.008349278806309668
+            ],
+            [
+              "subflow_fwd_byts",
+              0.007859628715788082
+            ],
+            [
+              "totlen_bwd_pkts",
+              0.0067574051009094945
+            ],
+            [
+              "flow_duration",
+              0.0040647761842300435
+            ],
+            [
+              "idle_max",
+              0.003712078033995523
+            ],
+            [
+              "bwd_iat_tot",
+              0.0031811847904297274
+            ],
+            [
+              "active_max",
+              0.003117556016544057
+            ],
+            [
+              "protocol",
+              0.00265382763360154
+            ],
+            [
+              "fwd_pkt_len_std",
+              0.0021844494362026844
+            ],
+            [
+              "flow_iat_std",
+              0.001850878467488221
+            ],
+            [
+              "active_mean",
+              0.0018124491466264506
+            ],
+            [
+              "idle_mean",
+              0.0017936481181595459
+            ],
+            [
+              "ack_flag_cnt",
+              0.0015807524222521726
+            ],
+            [
+              "active_min",
+              0.0013713968007198884
+            ],
+            [
+              "bwd_iat_mean",
+              0.001259579485084797
+            ],
+            [
+              "idle_min",
+              0.0011384805900506363
+            ],
+            [
+              "bwd_iat_max",
+              0.0010943732181605147
+            ],
+            [
+              "ece_flag_cnt",
+              0.0010225069473161884
+            ],
+            [
+              "rst_flag_cnt",
+              0.0009794057917306867
+            ],
+            [
+              "urg_flag_cnt",
+              0.0008915507156970999
+            ],
+            [
+              "syn_flag_cnt",
+              0.0006849653128978912
+            ],
+            [
+              "psh_flag_cnt",
+              0.0004239803243185733
+            ],
+            [
+              "bwd_iat_std",
+              0.0004108253950246647
+            ],
+            [
+              "flow_byts_s",
+              0.00026256392679854573
+            ],
+            [
+              "down_up_ratio",
+              0.00025433701600389844
+            ],
+            [
+              "fwd_pkt_len_min",
+              0.00019362080700947192
+            ],
+            [
+              "fin_flag_cnt",
+              0.00019206037563404066
+            ],
+            [
+              "active_std",
+              3.107714045180939e-05
+            ],
+            [
+              "fwd_urg_flags",
+              2.6648581021557015e-05
+            ],
+            [
+              "idle_std",
+              2.4477950933265077e-05
+            ],
+            [
+              "fwd_psh_flags",
+              1.8506483828150326e-05
+            ],
+            [
+              "cwe_flag_count",
+              9.671903923541302e-09
+            ]
+          ],
+          "test_scores": {
+            "Benign": {
+              "n": 598690,
+              "mean_p": 0.12873646569210323,
+              "p10": 0.023080657590513275,
+              "p50": 0.08957509884532515,
+              "p90": 0.26403594955741405,
+              "alert_rate_at_1_50": 0.3951661126793499
+            },
+            "Bot": {
+              "n": 144535,
+              "mean_p": 0.3410276627901174,
+              "p10": 0.3058845695337372,
+              "p50": 0.3392364027022089,
+              "p90": 0.37500811599144984,
+              "alert_rate_at_1_50": 0.969204690905317
+            }
+          },
+          "seconds": 122.1
+        },
+        "gbt": {
+          "model_name": "Gradient-Boosted Trees",
+          "threshold_1_50": 0.126,
+          "importances": [
+            [
+              "init_fwd_win_byts",
+              0.2366771075475864
+            ],
+            [
+              "bwd_pkt_len_max",
+              0.09860946871584735
+            ],
+            [
+              "fwd_iat_std",
+              0.09609979130741288
+            ],
+            [
+              "totlen_fwd_pkts",
+              0.09219401868788969
+            ],
+            [
+              "init_bwd_win_byts",
+              0.06705084688436874
+            ],
+            [
+              "fwd_seg_size_min",
+              0.06287614274681022
+            ],
+            [
+              "flow_iat_min",
+              0.04193577216037856
+            ],
+            [
+              "bwd_pkts_s",
+              0.04153922498257684
+            ],
+            [
+              "bwd_pkt_len_std",
+              0.02721738003655609
+            ],
+            [
+              "idle_min",
+              0.024186517111687723
+            ],
+            [
+              "flow_iat_mean",
+              0.020483139144368306
+            ],
+            [
+              "fwd_header_len",
+              0.01860389579129627
+            ],
+            [
+              "ece_flag_cnt",
+              0.017858585820915804
+            ],
+            [
+              "fwd_pkt_len_max",
+              0.017086107589931995
+            ],
+            [
+              "bwd_pkt_len_mean",
+              0.015232803220581296
+            ],
+            [
+              "fwd_iat_min",
+              0.01131513090783382
+            ],
+            [
+              "flow_iat_std",
+              0.008816542092722845
+            ],
+            [
+              "fin_flag_cnt",
+              0.008033252911300517
+            ],
+            [
+              "pkt_len_max",
+              0.007712170270014332
+            ],
+            [
+              "psh_flag_cnt",
+              0.007011962574612988
+            ],
+            [
+              "urg_flag_cnt",
+              0.007000054141430814
+            ],
+            [
+              "flow_duration",
+              0.006416418144854043
+            ],
+            [
+              "flow_iat_max",
+              0.005966950944350342
+            ],
+            [
+              "rst_flag_cnt",
+              0.005949813239031074
+            ],
+            [
+              "flow_pkts_s",
+              0.005890746520336777
+            ],
+            [
+              "fwd_iat_max",
+              0.005591887843745563
+            ],
+            [
+              "tot_bwd_pkts",
+              0.005418576764849758
+            ],
+            [
+              "pkt_len_std",
+              0.004685807664546374
+            ],
+            [
+              "idle_max",
+              0.00467761629000324
+            ],
+            [
+              "tot_fwd_pkts",
+              0.004296173516257238
+            ],
+            [
+              "bwd_iat_min",
+              0.004210872581943452
+            ],
+            [
+              "fwd_pkts_s",
+              0.003904053812837453
+            ],
+            [
+              "fwd_pkt_len_std",
+              0.0027652465077020096
+            ],
+            [
+              "fwd_iat_mean",
+              0.0024450235250401
+            ],
+            [
+              "fwd_act_data_pkts",
+              0.002058585275345969
+            ],
+            [
+              "bwd_iat_max",
+              0.0015608805706380045
+            ],
+            [
+              "fwd_iat_tot",
+              0.001427964677206671
+            ],
+            [
+              "totlen_bwd_pkts",
+              0.0012801611991378888
+            ],
+            [
+              "pkt_size_avg",
+              0.0009642797423557096
+            ],
+            [
+              "down_up_ratio",
+              0.0006932426377890371
+            ],
+            [
+              "fwd_pkt_len_mean",
+              0.0005017118627271468
+            ],
+            [
+              "active_min",
+              0.0004833308420086129
+            ],
+            [
+              "pkt_len_var",
+              0.0004536608515037142
+            ],
+            [
+              "active_mean",
+              0.0004240377136769907
+            ],
+            [
+              "fwd_psh_flags",
+              0.0002721843069479171
+            ],
+            [
+              "pkt_len_mean",
+              5.706863350399233e-05
+            ],
+            [
+              "bwd_iat_std",
+              2.0341204680031974e-05
+            ],
+            [
+              "idle_mean",
+              1.6798107882352205e-05
+            ],
+            [
+              "ack_flag_cnt",
+              1.4176413006281455e-05
+            ],
+            [
+              "active_max",
+              1.1737106650006185e-05
+            ],
+            [
+              "flow_byts_s",
+              7.368533186551174e-07
+            ],
+            [
+              "protocol",
+              0.0
+            ],
+            [
+              "fwd_pkt_len_min",
+              0.0
+            ],
+            [
+              "bwd_pkt_len_min",
+              0.0
+            ],
+            [
+              "bwd_iat_tot",
+              0.0
+            ],
+            [
+              "bwd_iat_mean",
+              0.0
+            ],
+            [
+              "fwd_urg_flags",
+              0.0
+            ],
+            [
+              "bwd_header_len",
+              0.0
+            ],
+            [
+              "pkt_len_min",
+              0.0
+            ],
+            [
+              "syn_flag_cnt",
+              0.0
+            ],
+            [
+              "cwe_flag_count",
+              0.0
+            ],
+            [
+              "fwd_seg_size_avg",
+              0.0
+            ],
+            [
+              "bwd_seg_size_avg",
+              0.0
+            ],
+            [
+              "subflow_fwd_pkts",
+              0.0
+            ],
+            [
+              "subflow_fwd_byts",
+              0.0
+            ],
+            [
+              "subflow_bwd_pkts",
+              0.0
+            ],
+            [
+              "subflow_bwd_byts",
+              0.0
+            ],
+            [
+              "active_std",
+              0.0
+            ],
+            [
+              "idle_std",
+              0.0
+            ]
+          ],
+          "test_scores": {
+            "Benign": {
+              "n": 598690,
+              "mean_p": 0.16062437699736634,
+              "p10": 0.05414259443545866,
+              "p50": 0.09119557478649798,
+              "p90": 0.43100264445548153,
+              "alert_rate_at_1_50": 0.3167916617949189
+            },
+            "Bot": {
+              "n": 144535,
+              "mean_p": 0.11334979470795832,
+              "p10": 0.10953135878944043,
+              "p50": 0.10953135878944043,
+              "p90": 0.10953135878944043,
+              "alert_rate_at_1_50": 0.020956861659805582
+            }
+          },
+          "seconds": 149.5
+        }
+      },
+      "feature_quantiles": {
+        "test:Benign": {
+          "n": 598690,
+          "fwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 103.0,
+            "p90": 677.0
+          },
+          "init_bwd_win_byts": {
+            "p10": -1.0,
+            "p50": 141.0,
+            "p90": 62868.0
+          },
+          "init_fwd_win_byts": {
+            "p10": -1.0,
+            "p50": 8192.0,
+            "p90": 8192.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 48.0,
+            "p90": 142.6666667
+          },
+          "flow_iat_min": {
+            "p10": 1.0,
+            "p50": 46.0,
+            "p90": 2151536.0
+          },
+          "fwd_iat_std": {
+            "p10": 0.0,
+            "p50": 35591.64312,
+            "p90": 3848362.896
+          },
+          "bwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 231.0,
+            "p90": 1410.0
+          },
+          "totlen_fwd_pkts": {
+            "p10": 0.0,
+            "p50": 161.0,
+            "p90": 1321.0
+          },
+          "fwd_seg_size_min": {
+            "p10": 8.0,
+            "p50": 20.0,
+            "p90": 20.0
+          }
+        },
+        "test:Bot": {
+          "n": 144535,
+          "fwd_pkt_len_max": {
+            "p10": 326.0,
+            "p50": 326.0,
+            "p90": 326.0
+          },
+          "init_bwd_win_byts": {
+            "p10": 219.0,
+            "p50": 219.0,
+            "p90": 219.0
+          },
+          "init_fwd_win_byts": {
+            "p10": 8192.0,
+            "p50": 8192.0,
+            "p90": 8192.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 108.6666667,
+            "p50": 108.6666667,
+            "p90": 108.6666667
+          },
+          "flow_iat_min": {
+            "p10": 1.0,
+            "p50": 15.0,
+            "p90": 23.0
+          },
+          "fwd_iat_std": {
+            "p10": 253.8513344,
+            "p50": 311.1269837,
+            "p90": 383.2518754
+          },
+          "bwd_pkt_len_max": {
+            "p10": 112.0,
+            "p50": 112.0,
+            "p90": 112.0
+          },
+          "totlen_fwd_pkts": {
+            "p10": 326.0,
+            "p50": 326.0,
+            "p90": 326.0
+          },
+          "fwd_seg_size_min": {
+            "p10": 20.0,
+            "p50": 20.0,
+            "p90": 20.0
+          }
+        },
+        "train:Benign": {
+          "n": 3783184,
+          "fwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 140.0,
+            "p90": 935.0
+          },
+          "init_bwd_win_byts": {
+            "p10": -1.0,
+            "p50": 149.0,
+            "p90": 62856.0
+          },
+          "init_fwd_win_byts": {
+            "p10": -1.0,
+            "p50": 8192.0,
+            "p90": 8192.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 49.3333333333,
+            "p90": 187.0
+          },
+          "flow_iat_min": {
+            "p10": 1.0,
+            "p50": 30.0,
+            "p90": 39837.0
+          },
+          "fwd_iat_std": {
+            "p10": 0.0,
+            "p50": 35477.6139558454,
+            "p90": 4766194.203719101
+          },
+          "bwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 231.0,
+            "p90": 1430.0
+          },
+          "totlen_fwd_pkts": {
+            "p10": 0.0,
+            "p50": 161.0,
+            "p90": 1148.0
+          },
+          "fwd_seg_size_min": {
+            "p10": 8.0,
+            "p50": 20.0,
+            "p90": 20.0
+          }
+        },
+        "train:BruteForce": {
+          "n": 40091,
+          "fwd_pkt_len_max": {
+            "p10": 640.0,
+            "p50": 640.0,
+            "p90": 640.0
+          },
+          "init_bwd_win_byts": {
+            "p10": 230.0,
+            "p50": 230.0,
+            "p90": 230.0
+          },
+          "init_fwd_win_byts": {
+            "p10": 26883.0,
+            "p50": 26883.0,
+            "p90": 26883.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 80.3333333333,
+            "p50": 87.6363636364,
+            "p90": 90.5454545455
+          },
+          "flow_iat_min": {
+            "p10": 2.0,
+            "p50": 4.0,
+            "p90": 6.0
+          },
+          "fwd_iat_std": {
+            "p10": 21218.2654543315,
+            "p50": 28102.762735395,
+            "p90": 36418.8354397896
+          },
+          "bwd_pkt_len_max": {
+            "p10": 976.0,
+            "p50": 976.0,
+            "p90": 976.0
+          },
+          "totlen_fwd_pkts": {
+            "p10": 1912.0,
+            "p50": 1928.0,
+            "p90": 1960.0
+          },
+          "fwd_seg_size_min": {
+            "p10": 32.0,
+            "p50": 32.0,
+            "p90": 32.0
+          }
+        },
+        "train:DDoS": {
+          "n": 330450,
+          "fwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 20.0,
+            "p90": 310.0
+          },
+          "init_bwd_win_byts": {
+            "p10": -1.0,
+            "p50": 211.0,
+            "p90": 219.0
+          },
+          "init_fwd_win_byts": {
+            "p10": 2049.0,
+            "p50": 8192.0,
+            "p90": 65535.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 6.666666667,
+            "p90": 103.3333333
+          },
+          "flow_iat_min": {
+            "p10": 2.0,
+            "p50": 6.0,
+            "p90": 30800000.0
+          },
+          "fwd_iat_std": {
+            "p10": 0.0,
+            "p50": 200.1112191,
+            "p90": 6786.810886
+          },
+          "bwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 935.0,
+            "p90": 964.0
+          },
+          "totlen_fwd_pkts": {
+            "p10": 0.0,
+            "p50": 20.0,
+            "p90": 310.0
+          },
+          "fwd_seg_size_min": {
+            "p10": 20.0,
+            "p50": 20.0,
+            "p90": 20.0
+          }
+        },
+        "train:DoS": {
+          "n": 105485,
+          "fwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 0.0,
+            "p90": 417.0
+          },
+          "init_bwd_win_byts": {
+            "p10": -1.0,
+            "p50": -1.0,
+            "p90": 219.0
+          },
+          "init_fwd_win_byts": {
+            "p10": 225.0,
+            "p50": 225.0,
+            "p90": 26883.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 0.0,
+            "p90": 122.6666667
+          },
+          "flow_iat_min": {
+            "p10": 3.0,
+            "p50": 10526.0,
+            "p90": 1794856.0
+          },
+          "fwd_iat_std": {
+            "p10": 0.0,
+            "p50": 9039.653091,
+            "p90": 3494163.15664599
+          },
+          "bwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 0.0,
+            "p90": 972.0
+          },
+          "totlen_fwd_pkts": {
+            "p10": 0.0,
+            "p50": 0.0,
+            "p90": 481.0
+          },
+          "fwd_seg_size_min": {
+            "p10": 32.0,
+            "p50": 32.0,
+            "p90": 32.0
+          }
+        },
+        "train:Infiltration": {
+          "n": 48083,
+          "fwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 44.0,
+            "p90": 661.0
+          },
+          "init_bwd_win_byts": {
+            "p10": -1.0,
+            "p50": -1.0,
+            "p90": 62852.0
+          },
+          "init_fwd_win_byts": {
+            "p10": -1.0,
+            "p50": 255.0,
+            "p90": 8192.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 39.0,
+            "p90": 141.0
+          },
+          "flow_iat_min": {
+            "p10": 1.0,
+            "p50": 53.0,
+            "p90": 19072.0
+          },
+          "fwd_iat_std": {
+            "p10": 0.0,
+            "p50": 0.0,
+            "p90": 4618351.512
+          },
+          "bwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 102.0,
+            "p90": 1460.0
+          },
+          "totlen_fwd_pkts": {
+            "p10": 0.0,
+            "p50": 51.0,
+            "p90": 1148.0
+          },
+          "fwd_seg_size_min": {
+            "p10": 8.0,
+            "p50": 20.0,
+            "p90": 20.0
+          }
+        },
+        "train:WebAttack": {
+          "n": 735,
+          "fwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 500.0,
+            "p90": 680.0
+          },
+          "init_bwd_win_byts": {
+            "p10": -1.0,
+            "p50": 219.0,
+            "p90": 1281.0
+          },
+          "init_fwd_win_byts": {
+            "p10": -1.0,
+            "p50": 2053.0,
+            "p90": 8192.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 161.5,
+            "p90": 500.0
+          },
+          "flow_iat_min": {
+            "p10": 5.0,
+            "p50": 20.0,
+            "p90": 4000287.0
+          },
+          "fwd_iat_std": {
+            "p10": 0.0,
+            "p50": 415726.250807478,
+            "p90": 15345132.89402
+          },
+          "bwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 0.0,
+            "p90": 1935.0
+          },
+          "totlen_fwd_pkts": {
+            "p10": 0.0,
+            "p50": 646.0,
+            "p90": 56083.0
+          },
+          "fwd_seg_size_min": {
+            "p10": 8.0,
+            "p50": 20.0,
+            "p90": 20.0
+          }
+        }
+      }
+    },
+    "2018-02-28": {
+      "unseen_labels": [],
+      "models": {
+        "rf": {
+          "model_name": "Random Forest",
+          "threshold_1_50": 0.097,
+          "importances": [
+            [
+              "init_bwd_win_byts",
+              0.12978349271213221
+            ],
+            [
+              "fwd_pkt_len_max",
+              0.09858935037840104
+            ],
+            [
+              "init_fwd_win_byts",
+              0.05986311248342282
+            ],
+            [
+              "fwd_pkt_len_mean",
+              0.04679774937475482
+            ],
+            [
+              "flow_iat_mean",
+              0.03819849901888184
+            ],
+            [
+              "fwd_seg_size_avg",
+              0.03126325346495033
+            ],
+            [
+              "fwd_iat_std",
+              0.02998718274916361
+            ],
+            [
+              "fwd_header_len",
+              0.028742124535545154
+            ],
+            [
+              "bwd_pkt_len_max",
+              0.028390929154633784
+            ],
+            [
+              "pkt_len_min",
+              0.024942876247032696
+            ],
+            [
+              "flow_iat_min",
+              0.02443776543774415
+            ],
+            [
+              "flow_pkts_s",
+              0.024188598528215453
+            ],
+            [
+              "bwd_pkt_len_mean",
+              0.023294319791862916
+            ],
+            [
+              "totlen_fwd_pkts",
+              0.022970481344988632
+            ],
+            [
+              "fwd_iat_tot",
+              0.02163588182608936
+            ],
+            [
+              "fwd_pkt_len_std",
+              0.02107515711804456
+            ],
+            [
+              "fwd_pkts_s",
+              0.02050105099606899
+            ],
+            [
+              "flow_iat_max",
+              0.01828896462639751
+            ],
+            [
+              "tot_bwd_pkts",
+              0.01791125051563314
+            ],
+            [
+              "subflow_fwd_pkts",
+              0.01686983888479905
+            ],
+            [
+              "pkt_len_max",
+              0.016017433107190306
+            ],
+            [
+              "fwd_iat_mean",
+              0.015978503156943477
+            ],
+            [
+              "bwd_iat_min",
+              0.015534361394768315
+            ],
+            [
+              "tot_fwd_pkts",
+              0.015296094829487485
+            ],
+            [
+              "pkt_size_avg",
+              0.014410321120961694
+            ],
+            [
+              "fwd_seg_size_min",
+              0.014232414366383343
+            ],
+            [
+              "bwd_pkts_s",
+              0.013127409765102308
+            ],
+            [
+              "bwd_header_len",
+              0.012475390781052432
+            ],
+            [
+              "fwd_iat_max",
+              0.012279238671824908
+            ],
+            [
+              "subflow_bwd_byts",
+              0.011183638406763645
+            ],
+            [
+              "flow_byts_s",
+              0.010813955430005184
+            ],
+            [
+              "fwd_act_data_pkts",
+              0.009653934795604354
+            ],
+            [
+              "bwd_pkt_len_min",
+              0.009600696454157814
+            ],
+            [
+              "pkt_len_std",
+              0.00932610387322255
+            ],
+            [
+              "subflow_fwd_byts",
+              0.008994700470335206
+            ],
+            [
+              "fwd_iat_min",
+              0.008663877590207888
+            ],
+            [
+              "flow_duration",
+              0.006483973683374307
+            ],
+            [
+              "flow_iat_std",
+              0.005393809678580316
+            ],
+            [
+              "active_max",
+              0.0051948732571766515
+            ],
+            [
+              "totlen_bwd_pkts",
+              0.004871840924865649
+            ],
+            [
+              "bwd_iat_tot",
+              0.004583875892539965
+            ],
+            [
+              "psh_flag_cnt",
+              0.004283529484916529
+            ],
+            [
+              "bwd_seg_size_avg",
+              0.004092257606788005
+            ],
+            [
+              "idle_std",
+              0.004047813910651241
+            ],
+            [
+              "subflow_bwd_pkts",
+              0.0034914136454266376
+            ],
+            [
+              "pkt_len_var",
+              0.0034109943282197536
+            ],
+            [
+              "pkt_len_mean",
+              0.003311798810498875
+            ],
+            [
+              "bwd_iat_max",
+              0.0031293749433817433
+            ],
+            [
+              "bwd_iat_std",
+              0.0030534038982431956
+            ],
+            [
+              "urg_flag_cnt",
+              0.002757714532120619
+            ],
+            [
+              "ack_flag_cnt",
+              0.002213649444165559
+            ],
+            [
+              "active_min",
+              0.002167958440339738
+            ],
+            [
+              "fwd_psh_flags",
+              0.00214711176944763
+            ],
+            [
+              "bwd_pkt_len_std",
+              0.0019778522634229354
+            ],
+            [
+              "bwd_iat_mean",
+              0.0019181864301217027
+            ],
+            [
+              "active_mean",
+              0.0012635292257672064
+            ],
+            [
+              "down_up_ratio",
+              0.0011689430656480237
+            ],
+            [
+              "idle_max",
+              0.0008595354407975154
+            ],
+            [
+              "ece_flag_cnt",
+              0.0006653185584641511
+            ],
+            [
+              "idle_min",
+              0.0005439441025552724
+            ],
+            [
+              "syn_flag_cnt",
+              0.00041527820637019637
+            ],
+            [
+              "protocol",
+              0.0002879962223410278
+            ],
+            [
+              "idle_mean",
+              0.0002868980593957051
+            ],
+            [
+              "rst_flag_cnt",
+              0.00027933492344113693
+            ],
+            [
+              "fwd_pkt_len_min",
+              0.0001833952910544381
+            ],
+            [
+              "fin_flag_cnt",
+              0.00013024712370535195
+            ],
+            [
+              "fwd_urg_flags",
+              5.09662814590699e-05
+            ],
+            [
+              "active_std",
+              1.2840777375252356e-05
+            ],
+            [
+              "cwe_flag_count",
+              3.8637457144606475e-07
+            ]
+          ],
+          "test_scores": {
+            "Infilteration": {
+              "n": 56449,
+              "mean_p": 0.14654276051547513,
+              "p10": 0.038285140122278044,
+              "p50": 0.07466343786123218,
+              "p90": 0.41662264965283713,
+              "alert_rate_at_1_50": 0.33152048751970803
+            },
+            "Benign": {
+              "n": 357215,
+              "mean_p": 0.10727550429271479,
+              "p10": 0.032387490808088074,
+              "p50": 0.05499570673084924,
+              "p90": 0.1984521914963942,
+              "alert_rate_at_1_50": 0.20580602718250912
+            }
+          },
+          "seconds": 120.3
+        },
+        "gbt": {
+          "model_name": "Gradient-Boosted Trees",
+          "threshold_1_50": 0.155,
+          "importances": [
+            [
+              "init_bwd_win_byts",
+              0.23649302583704226
+            ],
+            [
+              "init_fwd_win_byts",
+              0.14597918594364845
+            ],
+            [
+              "fwd_iat_std",
+              0.11988889649175627
+            ],
+            [
+              "pkt_len_mean",
+              0.08006140221180645
+            ],
+            [
+              "bwd_pkt_len_max",
+              0.04752729305320645
+            ],
+            [
+              "fwd_pkt_len_max",
+              0.04499652819642551
+            ],
+            [
+              "fwd_pkts_s",
+              0.03828787229954382
+            ],
+            [
+              "bwd_iat_min",
+              0.03392771913749591
+            ],
+            [
+              "fwd_seg_size_min",
+              0.03159708921832753
+            ],
+            [
+              "idle_min",
+              0.024570041506558445
+            ],
+            [
+              "flow_iat_min",
+              0.020922789095388698
+            ],
+            [
+              "pkt_len_std",
+              0.019567307321537934
+            ],
+            [
+              "bwd_pkt_len_mean",
+              0.019245852415650817
+            ],
+            [
+              "fwd_iat_max",
+              0.01755670267587364
+            ],
+            [
+              "flow_iat_mean",
+              0.011058801166110476
+            ],
+            [
+              "flow_duration",
+              0.00995606391146316
+            ],
+            [
+              "fwd_header_len",
+              0.009351963965970897
+            ],
+            [
+              "flow_pkts_s",
+              0.009136169940269874
+            ],
+            [
+              "bwd_pkt_len_std",
+              0.008245987370977098
+            ],
+            [
+              "fwd_iat_mean",
+              0.008057825916216121
+            ],
+            [
+              "fwd_iat_tot",
+              0.006640552981628531
+            ],
+            [
+              "fwd_pkt_len_mean",
+              0.0055493760836954655
+            ],
+            [
+              "flow_iat_std",
+              0.005323248399951473
+            ],
+            [
+              "totlen_fwd_pkts",
+              0.00498237650327613
+            ],
+            [
+              "ack_flag_cnt",
+              0.004972547635890649
+            ],
+            [
+              "bwd_header_len",
+              0.0047843340529144214
+            ],
+            [
+              "totlen_bwd_pkts",
+              0.0042850034761766536
+            ],
+            [
+              "idle_mean",
+              0.003938908802849018
+            ],
+            [
+              "rst_flag_cnt",
+              0.003048890006329228
+            ],
+            [
+              "urg_flag_cnt",
+              0.002837372082963053
+            ],
+            [
+              "pkt_size_avg",
+              0.0027711628793038443
+            ],
+            [
+              "pkt_len_var",
+              0.002770727704501273
+            ],
+            [
+              "pkt_len_max",
+              0.002560513532216772
+            ],
+            [
+              "fwd_act_data_pkts",
+              0.002355388717451663
+            ],
+            [
+              "psh_flag_cnt",
+              0.0012938114083009757
+            ],
+            [
+              "flow_iat_max",
+              0.0012805320143928585
+            ],
+            [
+              "bwd_pkts_s",
+              0.000985080797576204
+            ],
+            [
+              "tot_bwd_pkts",
+              0.0009307253922768397
+            ],
+            [
+              "down_up_ratio",
+              0.0006467599609506737
+            ],
+            [
+              "fwd_iat_min",
+              0.0006080143705993434
+            ],
+            [
+              "fin_flag_cnt",
+              0.00046241496265396123
+            ],
+            [
+              "active_min",
+              0.00019053610074588092
+            ],
+            [
+              "bwd_iat_mean",
+              0.0001439336265985255
+            ],
+            [
+              "flow_byts_s",
+              7.114413662366969e-05
+            ],
+            [
+              "ece_flag_cnt",
+              6.033647794047532e-05
+            ],
+            [
+              "bwd_iat_std",
+              4.800380566942752e-05
+            ],
+            [
+              "fwd_psh_flags",
+              1.1321633824402494e-05
+            ],
+            [
+              "idle_max",
+              6.140619593887726e-06
+            ],
+            [
+              "fwd_pkt_len_std",
+              4.880402785974537e-06
+            ],
+            [
+              "bwd_iat_max",
+              4.567732633779798e-06
+            ],
+            [
+              "bwd_iat_tot",
+              2.8760224153049346e-06
+            ],
+            [
+              "protocol",
+              0.0
+            ],
+            [
+              "tot_fwd_pkts",
+              0.0
+            ],
+            [
+              "fwd_pkt_len_min",
+              0.0
+            ],
+            [
+              "bwd_pkt_len_min",
+              0.0
+            ],
+            [
+              "fwd_urg_flags",
+              0.0
+            ],
+            [
+              "pkt_len_min",
+              0.0
+            ],
+            [
+              "syn_flag_cnt",
+              0.0
+            ],
+            [
+              "cwe_flag_count",
+              0.0
+            ],
+            [
+              "fwd_seg_size_avg",
+              0.0
+            ],
+            [
+              "bwd_seg_size_avg",
+              0.0
+            ],
+            [
+              "subflow_fwd_pkts",
+              0.0
+            ],
+            [
+              "subflow_fwd_byts",
+              0.0
+            ],
+            [
+              "subflow_bwd_pkts",
+              0.0
+            ],
+            [
+              "subflow_bwd_byts",
+              0.0
+            ],
+            [
+              "active_mean",
+              0.0
+            ],
+            [
+              "active_std",
+              0.0
+            ],
+            [
+              "active_max",
+              0.0
+            ],
+            [
+              "idle_std",
+              0.0
+            ]
+          ],
+          "test_scores": {
+            "Infilteration": {
+              "n": 56449,
+              "mean_p": 0.13337287661590178,
+              "p10": 0.05517918338981409,
+              "p50": 0.08770369970552261,
+              "p90": 0.2530544350178482,
+              "alert_rate_at_1_50": 0.21422877287463019
+            },
+            "Benign": {
+              "n": 357215,
+              "mean_p": 0.11847011354590879,
+              "p10": 0.049610190149571576,
+              "p50": 0.07026195993150197,
+              "p90": 0.1911860326994025,
+              "alert_rate_at_1_50": 0.15330823173718908
+            }
+          },
+          "seconds": 145.3
+        }
+      },
+      "feature_quantiles": {
+        "test:Benign": {
+          "n": 357215,
+          "init_bwd_win_byts": {
+            "p10": -1.0,
+            "p50": 0.0,
+            "p90": 62856.0
+          },
+          "fwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 46.0,
+            "p90": 677.0
+          },
+          "init_fwd_win_byts": {
+            "p10": -1.0,
+            "p50": 1024.0,
+            "p90": 8192.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 41.0,
+            "p90": 143.0
+          },
+          "flow_iat_mean": {
+            "p10": 272.3333333333,
+            "p50": 48103.66667,
+            "p90": 3505955.16666667
+          },
+          "fwd_seg_size_avg": {
+            "p10": 0.0,
+            "p50": 41.0,
+            "p90": 143.0
+          },
+          "fwd_iat_std": {
+            "p10": 0.0,
+            "p50": 1013.2840174403,
+            "p90": 4938363.358
+          },
+          "pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 65.4,
+            "p90": 268.7916667
+          },
+          "bwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 131.0,
+            "p90": 1460.0
+          }
+        },
+        "test:Infilteration": {
+          "n": 56449,
+          "init_bwd_win_byts": {
+            "p10": -1.0,
+            "p50": -1.0,
+            "p90": 9811.0
+          },
+          "fwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 43.0,
+            "p90": 661.0
+          },
+          "init_fwd_win_byts": {
+            "p10": -1.0,
+            "p50": 253.0,
+            "p90": 8192.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 39.0,
+            "p90": 135.75
+          },
+          "flow_iat_mean": {
+            "p10": 130.0,
+            "p50": 13508.66667,
+            "p90": 3035023.788
+          },
+          "fwd_seg_size_avg": {
+            "p10": 0.0,
+            "p50": 39.0,
+            "p90": 135.75
+          },
+          "fwd_iat_std": {
+            "p10": 0.0,
+            "p50": 0.0,
+            "p90": 4632207.858
+          },
+          "pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 56.6,
+            "p90": 254.7058824
+          },
+          "bwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 100.0,
+            "p90": 1460.0
+          }
+        },
+        "train:Benign": {
+          "n": 3886362,
+          "init_bwd_win_byts": {
+            "p10": -1.0,
+            "p50": 149.0,
+            "p90": 62856.0
+          },
+          "fwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 140.0,
+            "p90": 935.0
+          },
+          "init_fwd_win_byts": {
+            "p10": -1.0,
+            "p50": 8192.0,
+            "p90": 8192.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 49.333333333333336,
+            "p90": 187.0
+          },
+          "flow_iat_mean": {
+            "p10": 241.9,
+            "p50": 119450.4545,
+            "p90": 4364260.037037036
+          },
+          "fwd_seg_size_avg": {
+            "p10": 0.0,
+            "p50": 49.333333333333336,
+            "p90": 187.0
+          },
+          "fwd_iat_std": {
+            "p10": 0.0,
+            "p50": 35553.2580551113,
+            "p90": 4705744.298900349
+          },
+          "pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 79.33333333333333,
+            "p90": 199.41666666666669
+          },
+          "bwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 232.0,
+            "p90": 1430.0
+          }
+        },
+        "train:Bot": {
+          "n": 61659,
+          "init_bwd_win_byts": {
+            "p10": 219.0,
+            "p50": 219.0,
+            "p90": 219.0
+          },
+          "fwd_pkt_len_max": {
+            "p10": 326.0,
+            "p50": 326.0,
+            "p90": 326.0
+          },
+          "init_fwd_win_byts": {
+            "p10": 8192.0,
+            "p50": 8192.0,
+            "p90": 8192.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 108.6666667,
+            "p50": 108.6666667,
+            "p90": 108.6666667
+          },
+          "flow_iat_mean": {
+            "p10": 1614.666667,
+            "p50": 1817.833333,
+            "p90": 2146.666667
+          },
+          "fwd_seg_size_avg": {
+            "p10": 108.6666667,
+            "p50": 108.6666667,
+            "p90": 108.6666667
+          },
+          "fwd_iat_std": {
+            "p10": 253.1442277,
+            "p50": 311.1269837,
+            "p90": 382.5447686
+          },
+          "pkt_len_mean": {
+            "p10": 56.875,
+            "p50": 56.875,
+            "p90": 56.875
+          },
+          "bwd_pkt_len_max": {
+            "p10": 112.0,
+            "p50": 112.0,
+            "p90": 112.0
+          }
+        },
+        "train:BruteForce": {
+          "n": 40091,
+          "init_bwd_win_byts": {
+            "p10": 230.0,
+            "p50": 230.0,
+            "p90": 230.0
+          },
+          "fwd_pkt_len_max": {
+            "p10": 640.0,
+            "p50": 640.0,
+            "p90": 640.0
+          },
+          "init_fwd_win_byts": {
+            "p10": 26883.0,
+            "p50": 26883.0,
+            "p90": 26883.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 80.3333333333,
+            "p50": 87.6363636364,
+            "p90": 90.5454545455
+          },
+          "flow_iat_mean": {
+            "p10": 7539.7906976744,
+            "p50": 8684.4418604651,
+            "p90": 9467.5581395349
+          },
+          "fwd_seg_size_avg": {
+            "p10": 80.3333333333,
+            "p50": 87.6363636364,
+            "p90": 90.5454545455
+          },
+          "fwd_iat_std": {
+            "p10": 21183.6526892116,
+            "p50": 28100.4367686781,
+            "p90": 36420.861883646
+          },
+          "pkt_len_mean": {
+            "p10": 99.5,
+            "p50": 102.4222222222,
+            "p90": 106.8139534884
+          },
+          "bwd_pkt_len_max": {
+            "p10": 976.0,
+            "p50": 976.0,
+            "p90": 976.0
+          }
+        },
+        "train:DDoS": {
+          "n": 330450,
+          "init_bwd_win_byts": {
+            "p10": -1.0,
+            "p50": 211.0,
+            "p90": 219.0
+          },
+          "fwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 20.0,
+            "p90": 310.0
+          },
+          "init_fwd_win_byts": {
+            "p10": 2049.0,
+            "p50": 8192.0,
+            "p90": 65535.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 6.666666667,
+            "p90": 103.3333333
+          },
+          "flow_iat_mean": {
+            "p10": 1594.0,
+            "p50": 235595.8333,
+            "p90": 30800000.0
+          },
+          "fwd_seg_size_avg": {
+            "p10": 0.0,
+            "p50": 6.666666667,
+            "p90": 103.3333333
+          },
+          "fwd_iat_std": {
+            "p10": 0.0,
+            "p50": 200.8183259,
+            "p90": 6788.225099
+          },
+          "pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 123.0,
+            "p90": 155.625
+          },
+          "bwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 935.0,
+            "p90": 964.0
+          }
+        },
+        "train:DoS": {
+          "n": 105485,
+          "init_bwd_win_byts": {
+            "p10": -1.0,
+            "p50": -1.0,
+            "p90": 219.0
+          },
+          "fwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 0.0,
+            "p90": 417.0
+          },
+          "init_fwd_win_byts": {
+            "p10": 225.0,
+            "p50": 225.0,
+            "p90": 26883.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 0.0,
+            "p90": 122.6666667
+          },
+          "flow_iat_mean": {
+            "p10": 10319.0,
+            "p50": 48753.0,
+            "p90": 6362229.0
+          },
+          "fwd_seg_size_avg": {
+            "p10": 0.0,
+            "p50": 0.0,
+            "p90": 122.6666667
+          },
+          "fwd_iat_std": {
+            "p10": 0.0,
+            "p50": 9039.653091,
+            "p90": 3494163.15664599
+          },
+          "pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 0.0,
+            "p90": 157.3333333333
+          },
+          "bwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 0.0,
+            "p90": 972.0
+          }
+        },
+        "train:Infiltration": {
+          "n": 24244,
+          "init_bwd_win_byts": {
+            "p10": -1.0,
+            "p50": 0.0,
+            "p90": 62856.0
+          },
+          "fwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 44.0,
+            "p90": 661.0
+          },
+          "init_fwd_win_byts": {
+            "p10": -1.0,
+            "p50": 258.0,
+            "p90": 8192.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 39.0,
+            "p90": 141.5
+          },
+          "flow_iat_mean": {
+            "p10": 261.0,
+            "p50": 37436.0,
+            "p90": 3717260.969
+          },
+          "fwd_seg_size_avg": {
+            "p10": 0.0,
+            "p50": 39.0,
+            "p90": 141.5
+          },
+          "fwd_iat_std": {
+            "p10": 0.0,
+            "p50": 41.01219331,
+            "p90": 4633042.17
+          },
+          "pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 58.0,
+            "p90": 190.1333333
+          },
+          "bwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 104.0,
+            "p90": 1430.0
+          }
+        },
+        "train:WebAttack": {
+          "n": 735,
+          "init_bwd_win_byts": {
+            "p10": -1.0,
+            "p50": 219.0,
+            "p90": 1281.0
+          },
+          "fwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 500.0,
+            "p90": 680.0
+          },
+          "init_fwd_win_byts": {
+            "p10": -1.0,
+            "p50": 2053.0,
+            "p90": 8192.0
+          },
+          "fwd_pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 161.5,
+            "p90": 500.0
+          },
+          "flow_iat_mean": {
+            "p10": 76.0,
+            "p50": 220129.484375,
+            "p90": 17895924.4
+          },
+          "fwd_seg_size_avg": {
+            "p10": 0.0,
+            "p50": 161.5,
+            "p90": 500.0
+          },
+          "fwd_iat_std": {
+            "p10": 0.0,
+            "p50": 415726.250807478,
+            "p90": 15345132.89402
+          },
+          "pkt_len_mean": {
+            "p10": 0.0,
+            "p50": 112.2222222222,
+            "p90": 798.6331168831
+          },
+          "bwd_pkt_len_max": {
+            "p10": 0.0,
+            "p50": 0.0,
+            "p90": 1935.0
+          }
+        }
+      }
+    }
+  }
+}
