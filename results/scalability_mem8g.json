@@ -1,0 +1,159 @@
+{
+  "runs": [
+    {
+      "engine": "spark",
+      "task": "etl",
+      "frac": 0.25,
+      "cores": 4,
+      "elapsed_s": 183.55,
+      "peak_rss_mb": 5456.8,
+      "rows_out": 2953274,
+      "input_bytes": 1721325988,
+      "wall_s": 182.61367501900077,
+      "status": "ok"
+    },
+    {
+      "engine": "spark",
+      "task": "etl",
+      "frac": 0.5,
+      "cores": 4,
+      "elapsed_s": 316.14,
+      "peak_rss_mb": 5577.7,
+      "rows_out": 5645166,
+      "input_bytes": 3442275951,
+      "wall_s": 315.15261977299997,
+      "status": "ok"
+    },
+    {
+      "engine": "spark",
+      "task": "etl",
+      "frac": 1.0,
+      "cores": 4,
+      "elapsed_s": 589.3,
+      "peak_rss_mb": 6166.8,
+      "rows_out": 10819647,
+      "input_bytes": 6886649507,
+      "wall_s": 588.1540468969997,
+      "status": "ok"
+    },
+    {
+      "engine": "pandas",
+      "task": "etl",
+      "frac": 0.25,
+      "cores": 1,
+      "elapsed_s": 99.37,
+      "peak_rss_mb": 5607.6,
+      "rows_out": 2952999,
+      "input_bytes": 1721325988,
+      "wall_s": 99.16795644500053,
+      "status": "ok"
+    },
+    {
+      "engine": "pandas",
+      "task": "etl",
+      "frac": 0.5,
+      "cores": 1,
+      "elapsed_s": 49.42,
+      "peak_rss_mb": 8171.3,
+      "status": "oom",
+      "error": -9
+    },
+    {
+      "engine": "pandas",
+      "task": "etl",
+      "frac": 1.0,
+      "cores": 1,
+      "elapsed_s": 97.84,
+      "peak_rss_mb": 8195.8,
+      "status": "oom",
+      "error": -9
+    },
+    {
+      "engine": "spark",
+      "task": "train",
+      "frac": 0.25,
+      "cores": 4,
+      "elapsed_s": 67.83,
+      "peak_rss_mb": 5981.4,
+      "rows_train": 2162097,
+      "rows_test": 541113,
+      "fit_s": 38.55376431500008,
+      "predict_s": 2.1033537549992616,
+      "pr_auc": 0.9572687239752387,
+      "wall_s": 66.70653900900106,
+      "status": "ok"
+    },
+    {
+      "engine": "spark",
+      "task": "train",
+      "frac": 0.5,
+      "cores": 4,
+      "elapsed_s": 125.44,
+      "peak_rss_mb": 6168.7,
+      "rows_train": 4326315,
+      "rows_test": 1082705,
+      "fit_s": 81.28408936600135,
+      "predict_s": 3.5235953419996804,
+      "pr_auc": 0.9580237075285309,
+      "wall_s": 124.18467707700074,
+      "status": "ok"
+    },
+    {
+      "engine": "spark",
+      "task": "train",
+      "frac": 1.0,
+      "cores": 4,
+      "elapsed_s": 219.19,
+      "peak_rss_mb": 6210.0,
+      "rows_train": 8655132,
+      "rows_test": 2164515,
+      "fit_s": 156.8892258020005,
+      "predict_s": 6.16921017399909,
+      "pr_auc": 0.957112412402836,
+      "wall_s": 218.02064987700032,
+      "status": "ok"
+    },
+    {
+      "engine": "sklearn",
+      "task": "train",
+      "frac": 0.25,
+      "cores": 4,
+      "elapsed_s": 47.22,
+      "peak_rss_mb": 6351.6,
+      "rows_train": 2162943,
+      "rows_test": 540267,
+      "fit_s": 41.12217005400089,
+      "predict_s": 0.46673238599942124,
+      "pr_auc": 0.9590184070057737,
+      "wall_s": 46.63860586699957,
+      "status": "ok"
+    },
+    {
+      "engine": "sklearn",
+      "task": "train",
+      "frac": 0.5,
+      "cores": 4,
+      "elapsed_s": 6.05,
+      "peak_rss_mb": 8170.8,
+      "status": "oom",
+      "error": -9
+    },
+    {
+      "engine": "sklearn",
+      "task": "train",
+      "frac": 1.0,
+      "cores": 4,
+      "elapsed_s": 6.05,
+      "peak_rss_mb": 8012.9,
+      "status": "oom",
+      "error": -9
+    }
+  ],
+  "config": {
+    "rf_trees": 20,
+    "rf_depth": 10,
+    "cpu_count": 12,
+    "timeout_s": 3600,
+    "mem_limit_note": "Docker container -m 8g (no swap), Spark driver 5g"
+  }
+}
