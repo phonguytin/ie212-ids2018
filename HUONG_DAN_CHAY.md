@@ -1,6 +1,6 @@
 # Hướng dẫn vận hành
 
-Tài liệu mô tả cách dựng lại toàn bộ hệ thống: batch layer trên Google Colab, speed layer và serving layer trên Docker. Kiến trúc và phương pháp xem tại [README.md](README.md).
+Tài liệu mô tả cách dựng lại toàn bộ hệ thống: batch layer trên Google Colab, speed layer và serving layer trên Docker. Kiến trúc xem tại [README.md](README.md), phương pháp chi tiết xem tại [docs/PHUONG_PHAP.md](docs/PHUONG_PHAP.md).
 
 ## Yêu cầu
 

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Kiến trúc hệ thống - IE212 Nhóm 26</title>
+<!-- Nguồn của docs/images/kien_truc_he_thong.png. Sửa nội dung trong file này, mở bằng trình duyệt rồi chụp lại ảnh. -->
+<style>
+  :root {
+    --ink: #1f2328;
+    --pink: #f9cfc6; --pink-b: #e9a091;
+    --blue: #d7e5fb; --blue-b: #9fbdea;
+    --green: #d6ead3; --green-b: #98c793;
+    --yellow: #fcecc4; --yellow-b: #e6cd84;
+    --purple: #e6e0f7; --purple-b: #b3a6e0;
+    --orange-b: #f0a04b;
+    --group: #f5f5f5; --group-b: #d4d4d4;
+    --area: #eef4fd; --area-b: #c3d3ec;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+  #canvas { position: relative; width: 1560px; padding: 24px 28px 30px; background: #fff; }
+  svg#wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; overflow: visible; }
+
+  .panel { position: relative; border: 2px dashed #c9c9c9; border-radius: 44px; padding: 18px 34px 34px; margin-bottom: 34px; }
+  .panel > h1 { text-align: center; font-size: 34px; font-weight: 800; letter-spacing: .5px; margin: 4px 0 2px; }
+  .panel > .tag { text-align: center; font-size: 17px; color: #57606a; margin-bottom: 18px; }
+
+  .row { display: flex; gap: 44px; align-items: flex-start; }
+  .area { flex: 1; background: var(--area); border: 1.5px solid var(--area-b); padding: 18px 22px 24px; }
+  .orch { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 auto 64px; width: max-content; padding: 8px 18px; }
+  .orch img { height: 58px; }
+  .orch .t { font-size: 25px; font-weight: 700; line-height: 1.1; }
+  .orch .s { font-size: 15px; color: #57606a; font-family: Consolas, monospace; }
+
+  .cols { display: flex; gap: 58px; align-items: flex-start; }
+  .col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; }
+  .col > h2 { text-align: center; font-size: 21px; font-weight: 800; margin: 0; line-height: 1.2; }
+  .col > .code { text-align: center; font-family: Consolas, monospace; font-size: 14px; color: #57606a; margin: 2px 0 12px; }
+
+  .group { background: var(--group); border: 1.5px solid var(--group-b); padding: 16px 16px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+  .gap-big { height: 58px; flex: none; }
+  .logo { height: 54px; display: block; margin: 0 auto; }
+  .logo.sm { height: 40px; }
+  .brand { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .brand img { height: 54px; }
+  .brand span { font-size: 34px; font-weight: 700; line-height: .9; color: #3c3a3e; font-style: italic; }
+  .brand span small { display: block; font-size: 12px; letter-spacing: 2px; font-style: normal; font-weight: 600; text-transform: uppercase; }
+  .logos { display: flex; align-items: center; justify-content: center; gap: 12px; }
+
+  .box { width: 100%; border-radius: 12px; border: 1.5px solid; padding: 9px 10px; text-align: center; font-size: 15px; line-height: 1.3; font-weight: 500; position: relative; z-index: 6; }
+  .box small { display: block; font-size: 13px; font-weight: 400; color: #444c56; margin-top: 2px; }
+  .pink { background: var(--pink); border-color: var(--pink-b); }
+  .blue { background: var(--blue); border-color: var(--blue-b); }
+  .green { background: var(--green); border-color: var(--green-b); }
+  .yellow { background: var(--yellow); border-color: var(--yellow-b); }
+  .purple { background: var(--purple); border-color: var(--purple-b); }
+  .white { background: #fff; border-color: #d0d7de; }
+  .stream { background: #fff; border: 2.5px solid var(--orange-b); border-radius: 14px; }
+
+  .inner { width: 100%; border-radius: 10px; border: 1.5px solid; padding: 8px 10px 12px; display: flex; flex-direction: column; gap: 9px; align-items: stretch; position: relative; z-index: 6; }
+  .inner > .h { text-align: center; font-weight: 700; font-size: 15px; }
+  .inner .box { font-size: 14px; padding: 6px 8px; border-radius: 10px; }
+  .inner.blue { background: #c5d8f7; }
+  .inner.green { background: #c3e0bf; }
+  .inner.yellow { background: #f6e1a8; }
+  .duo { display: flex; gap: 10px; width: 100%; }
+  .duo > .box { flex: 1; }
+
+  .cyl { position: relative; width: 100%; text-align: center; padding: 38px 10px 14px; font-size: 15px; line-height: 1.3; z-index: 6; }
+  .cyl::before, .cyl::after { content: ""; position: absolute; left: 0; right: 0; border: 1.8px solid #6e7781; z-index: -1; }
+  .cyl::before { top: 0; bottom: 0; border-radius: 50% / 16px; background: #fff; }
+  .cyl::after { top: 0; height: 32px; border-radius: 50%; background: #fff; }
+  .cyl b { font-size: 17px; }
+  .cyl small { display: block; font-size: 13px; color: #444c56; }
+
+  .outs { display: flex; gap: 58px; margin-top: 56px; }
+  .outs > div { flex: 1; }
+
+  .src { width: 230px; flex: none; margin-top: 330px; }
+  .src > h2 { text-align: center; font-size: 21px; font-weight: 800; margin: 0 0 12px; }
+  .dbicon { width: 64px; height: 64px; margin: 0 auto; display: block; }
+
+  .legend { display: flex; justify-content: center; gap: 34px; font-size: 15px; color: #444c56; margin-top: 4px; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .lbl { font-size: 13.5px; font-weight: 600; fill: #3a4048; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<div id="canvas">
+<svg id="wires">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker>
+    <marker id="ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6e7781"/></marker>
+    <marker id="ahb" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="26" markerHeight="26" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker>
+  </defs>
+</svg>
+
+<!-- ============================ BATCH LAYER ============================ -->
+<section class="panel" id="offline">
+  <h1>BATCH LAYER</h1>
+  <div class="tag">Xử lý theo lô: làm sạch, huấn luyện và đánh giá mô hình trên toàn bộ 16 triệu luồng</div>
+  <div class="row">
+    <div class="src" id="src">
+      <h2>Dữ liệu nguồn</h2>
+      <div class="group">
+        <svg class="dbicon" viewBox="0 0 64 64"><ellipse cx="32" cy="12" rx="24" ry="8" fill="#e6cd84" stroke="#8a6d1d" stroke-width="2"/><path d="M8 12v40c0 4.4 10.7 8 24 8s24-3.6 24-8V12" fill="#fcecc4" stroke="#8a6d1d" stroke-width="2"/><path d="M8 25c0 4.4 10.7 8 24 8s24-3.6 24-8M8 38c0 4.4 10.7 8 24 8s24-3.6 24-8" fill="none" stroke="#8a6d1d" stroke-width="2"/></svg>
+        <div class="box yellow"><b>CSE-CIC-IDS2018</b><small>AWS Open Data</small></div>
+        <div class="box yellow" id="srcCsv">10 file CSV<small>16,23 triệu luồng · 6,9 GB</small></div>
+        <div class="box yellow">69 đặc trưng CICFlowMeter<small>15 nhãn → 7 họ tấn công</small></div>
+      </div>
+    </div>
+
+    <div class="area" id="offArea">
+      <div class="orch" id="colab">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/googlecolab/googlecolab-original.svg" alt="Colab">
+        <div><div class="t">Google Colab</div><div class="s">notebooks/colab_batch.ipynb</div></div>
+      </div>
+      <div class="cols">
+        <!-- Cột 1: làm sạch -->
+        <div class="col">
+          <h2 id="h1">Làm sạch dữ liệu</h2><div class="code">ids.etl</div>
+          <div class="group" id="g1">
+            <div class="box pink" id="e1">Đọc CSV, chuẩn hoá tên cột</div>
+            <div class="box pink" id="e2">Loại dòng tiêu đề lặp, NaN, Infinity</div>
+            <div class="box pink" id="e3">Loại cột định danh (IP, cổng, thời gian) và cột hằng số</div>
+            <div class="box pink" id="e4">Khử trùng lặp<small>loại 5,3 triệu bản ghi (32,95%)</small></div>
+          </div>
+          <div class="gap-big"></div>
+          <div class="group" id="g1b">
+            <div class="box pink" id="pq1">Parquet <b>clean</b><small>16,1 triệu dòng</small></div>
+            <div class="box pink" id="pq2">Parquet <b>dedup</b><small>10,8 triệu dòng</small></div>
+          </div>
+        </div>
+
+        <!-- Cột 2: huấn luyện -->
+        <div class="col">
+          <h2 id="h2">Huấn luyện mô hình</h2><div class="code">ids.train</div>
+          <div class="group" id="g2">
+            <div class="brand"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/apachespark/apachespark-original.svg" alt="Apache Spark"><span><small>Apache</small>Spark</span></div>
+            <div class="inner blue" id="t0">
+              <div class="h">Chia dữ liệu</div>
+              <div class="box white">Kịch bản 1: ngẫu nhiên 70/15/15<small>có / không trùng lặp</small></div>
+              <div class="box white">Kịch bản 2: leave-one-day-out<small>giữ lại 1 ngày, 3 seed</small></div>
+            </div>
+            <div class="inner blue" id="t1">
+              <div class="h">Spark MLlib PipelineModel</div>
+              <div class="box white" id="t1a">SQLTransformer<small>điền 0, log có dấu</small></div>
+              <div class="box white" id="t1b">VectorAssembler<small>69 đặc trưng</small></div>
+              <div class="box white" id="t1c">StandardScaler<small>chỉ cho LR</small></div>
+            </div>
+            <div class="inner blue" id="t2">
+              <div class="h">Bộ phân lớp</div>
+              <div class="box white">Nhị phân: LR · DT · RF · GBT</div>
+              <div class="box white">Đa lớp: Random Forest<small>7 họ tấn công</small></div>
+            </div>
+            <div class="box blue" id="t3">Mô hình đã huấn luyện</div>
+          </div>
+        </div>
+
+        <!-- Cột 3: đánh giá -->
+        <div class="col">
+          <h2 id="h3">Đánh giá theo chi phí</h2><div class="code">ids.evaluate</div>
+          <div class="group" id="g3">
+            <div class="box green" id="v1">Áp mô hình lên tập validation và test</div>
+            <div class="box green" id="v2">Histogram P(tấn công)<small>1000 khoảng, quét mọi ngưỡng</small></div>
+            <div class="inner green" id="v3">
+              <div class="h">Đánh giá</div>
+              <div class="box white">PR-AUC · ROC-AUC</div>
+              <div class="box white">Precision · Recall · F1</div>
+              <div class="box white">Chi phí = c<sub>FP</sub>·FP + c<sub>FN</sub>·FN</div>
+            </div>
+            <div class="box green" id="v4">Ngưỡng tối ưu chọn trên validation<small>tỷ lệ 1:10 · 1:50 · 1:100</small></div>
+            <div class="box green" id="v5"><b>Mô hình tốt nhất</b><small>Random Forest, ngưỡng 0,130 (1:50)</small></div>
+          </div>
+        </div>
+
+        <!-- Cột 4: mở rộng + báo cáo -->
+        <div class="col">
+          <h2 id="h4">Khả năng mở rộng</h2><div class="code">ids.bench · ids.figures</div>
+          <div class="group" id="g4">
+            <div class="box purple" id="b1">Lấy mẫu dữ liệu thật<small>25% · 50% · 100%</small></div>
+            <div class="inner" id="b2" style="border-color:var(--purple-b);background:#d9d1f2">
+              <div class="h">So sánh</div>
+              <div class="box white logos"><img class="logo sm" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/apachespark/apachespark-original.svg" alt="Spark"> Spark MLlib</div>
+              <div class="box white logos"><img class="logo sm" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/scikitlearn/scikitlearn-original.svg" alt="scikit-learn"> pandas + scikit-learn</div>
+            </div>
+            <div class="box purple" id="b3">Đo thời gian và RAM đỉnh<small>máy 50 GB và container 8 GB</small></div>
+            <div class="box purple" id="b4">Biểu đồ và bảng tổng hợp</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="outs">
+        <div></div><div></div>
+        <div class="cyl" id="models"><b>models/</b><small>binary · multiclass_rf · deploy.json</small></div>
+        <div class="cyl" id="results"><b>results/</b><small>JSON · figures · summary.md</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ SPEED + SERVING LAYER ============================ -->
+<section class="panel" id="online">
+  <h1>SPEED LAYER + SERVING LAYER</h1>
+  <div class="tag">Xử lý thời gian thực: chấm điểm từng luồng mạng mới, mô hình không học thêm</div>
+  <div class="area" id="onArea">
+    <div class="orch" id="docker">
+      <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original-wordmark.svg" alt="Docker" style="height:70px">
+      <div><div class="t">Docker Compose</div><div class="s">docker compose up -d --build</div></div>
+    </div>
+    <div class="cols" style="gap:104px">
+      <!-- Cột 1: nguồn -->
+      <div class="col">
+        <h2 id="o1h">Nguồn dữ liệu</h2><div class="code">web/app/producer.py</div>
+        <div class="group" id="o1">
+          <div class="duo">
+            <div class="box yellow" id="r1">Phát lại CSV<small>chọn ngày, tốc độ</small></div>
+            <div class="box yellow" id="r2">File CSV<small>tải lên từ web</small></div>
+          </div>
+          <div style="height:30px"></div>
+          <div class="box yellow logos" id="r3"><img class="logo sm" style="height:34px" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="Python"><span>Producer<small>gửi từng luồng vào Kafka</small></span></div>
+        </div>
+      </div>
+
+      <!-- Cột 2: truyền dữ liệu -->
+      <div class="col">
+        <h2 id="o2h">Truyền dữ liệu</h2><div class="code">Kafka 3.9.1</div>
+        <div class="group" id="o2">
+          <img class="logo" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/apachekafka/apachekafka-original-wordmark.svg" alt="Apache Kafka" style="height:120px;margin:-26px 0">
+          <div class="cyl" id="kafka"><b>Topic flows</b><small>4 partition</small></div>
+          <div class="gap-big" style="height:46px"></div>
+          <div class="box stream" id="ss">
+            <img class="logo sm" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/apachespark/apachespark-original.svg" alt="Spark">
+            <b>Spark Structured Streaming</b><small>micro-batch 2 giây<br>1 master + 2 worker</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cột 3: chấm điểm -->
+      <div class="col">
+        <h2 id="o3h">Chấm điểm thời gian thực</h2><div class="code">ids.stream_scorer</div>
+        <div class="group" id="o3">
+          <div class="box green" id="s1">Nạp mô hình triển khai<small>models/deploy.json</small></div>
+          <div class="box green" id="s2">Tiền xử lý và chấm điểm<small>P(tấn công) bằng PipelineModel</small></div>
+          <div class="box green" id="s3">So với ngưỡng → cảnh báo</div>
+          <div class="box green" id="s4">Phân loại họ tấn công<small>RF đa lớp, chỉ luồng bị cảnh báo</small></div>
+          <div class="box green" id="s5">Thống kê cửa sổ 10 giây<small>TP · FP · FN · chi phí · độ trễ</small></div>
+        </div>
+      </div>
+
+      <!-- Cột 4: lưu trữ + web -->
+      <div class="col">
+        <h2 id="o4h">Lưu trữ và hiển thị</h2><div class="code">web/app/main.py</div>
+        <div class="group" id="o4">
+          <img class="logo" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original-wordmark.svg" alt="MongoDB" style="height:96px;margin:-18px 0">
+          <div class="cyl" id="mongo" style="display:flex;flex-direction:column;justify-content:center;gap:4px"><b>MongoDB</b><small><b style="font-size:13px">alerts</b>: cảnh báo</small><small><b style="font-size:13px">metrics</b>: thống kê 10 giây</small><small><b style="font-size:13px">config</b>: ngưỡng, c<sub>FP</sub>, c<sub>FN</sub></small></div>
+          <div class="box white logos" id="api"><img class="logo sm" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/fastapi/fastapi-original.svg" alt="FastAPI"> <b>FastAPI</b></div>
+          <div class="inner yellow" id="web">
+            <div class="h">Trang web</div>
+            <div class="box white" id="wOv">Tổng quan</div>
+            <div class="box white" id="wAl">Cảnh báo</div>
+            <div class="box white" id="wUp">Phân tích file</div>
+            <div class="box white" id="wCfg">Cấu hình ngưỡng</div>
+            <div class="box white" id="wExp">Thực nghiệm</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="height:70px"></div>
+  </div>
+</section>
+
+<div class="legend">
+  <span><svg width="46" height="12"><line x1="0" y1="6" x2="38" y2="6" stroke="#1f2328" stroke-width="2"/><path d="M36,1 L46,6 L36,11z" fill="#1f2328"/></svg> luồng dữ liệu</span>
+  <span><svg width="46" height="12"><line x1="0" y1="6" x2="38" y2="6" stroke="#6e7781" stroke-width="2" stroke-dasharray="7 5"/><path d="M36,1 L46,6 L36,11z" fill="#6e7781"/></svg> cấu hình, điều khiển</span>
+  <span>IE212 · Nhóm 26 · Phát hiện xâm nhập mạng nhạy chi phí trên CSE-CIC-IDS2018</span>
+</div>
+</div>
+
+<script>
+const C = document.getElementById('canvas');
+const S = document.getElementById('wires');
+const NS = 'http://www.w3.org/2000/svg';
+
+function R(id) {
+  const e = document.getElementById(id), r = e.getBoundingClientRect(), c = C.getBoundingClientRect();
+  const l = r.left - c.left, t = r.top - c.top;
+  return { l, t, r: l + r.width, b: t + r.height, w: r.width, h: r.height, cx: l + r.width / 2, cy: t + r.height / 2 };
+}
+function dPath(p, rad = 12) {
+  let s = `M${p[0][0]},${p[0][1]}`;
+  for (let i = 1; i < p.length - 1; i++) {
+    const [x0, y0] = p[i - 1], [x1, y1] = p[i], [x2, y2] = p[i + 1];
+    const d1 = Math.hypot(x1 - x0, y1 - y0), d2 = Math.hypot(x2 - x1, y2 - y1);
+    if (!d1 || !d2) continue;
+    const r = Math.min(rad, d1 / 2, d2 / 2);
+    s += ` L${x1 - (x1 - x0) / d1 * r},${y1 - (y1 - y0) / d1 * r} Q${x1},${y1} ${x1 + (x2 - x1) / d2 * r},${y1 + (y2 - y1) / d2 * r}`;
+  }
+  const q = p[p.length - 1];
+  return s + ` L${q[0]},${q[1]}`;
+}
+function draw(p, o = {}) {
+  const e = document.createElementNS(NS, 'path');
+  e.setAttribute('d', dPath(p));
+  e.setAttribute('fill', 'none');
+  e.setAttribute('stroke', o.dash ? '#6e7781' : '#1f2328');
+  e.setAttribute('stroke-width', o.big ? 7 : 2);
+  if (o.dash) e.setAttribute('stroke-dasharray', '8 6');
+  if (o.head !== false) e.setAttribute('marker-end', `url(#${o.big ? 'ahb' : (o.dash ? 'ahd' : 'ah')})`);
+  if (o.both) e.setAttribute('marker-start', 'url(#ah)');
+  S.appendChild(e);
+  if (o.label) {
+    const [x, y, anchor] = o.label.at;
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', x); t.setAttribute('y', y); t.setAttribute('class', 'lbl');
+    t.setAttribute('text-anchor', anchor || 'middle');
+    t.textContent = o.label.text;
+    S.appendChild(t);
+  }
+}
+// a dưới → b trên
+function V(a, b, o) {
+  const A = R(a), B = R(b);
+  if (Math.abs(A.cx - B.cx) < 2) return draw([[A.cx, A.b + (o && o.both ? 1 : 0)], [B.cx, B.t - 1]], o);
+  const my = (A.b + B.t) / 2;
+  draw([[A.cx, A.b], [A.cx, my], [B.cx, my], [B.cx, B.t - 1]], o);
+}
+// a phải → b trái
+function H(a, b, o = {}) {
+  const A = R(a), B = R(b);
+  const ay = o.ay ?? A.cy, by = o.by ?? B.cy;
+  const mx = o.mx ?? (A.r + B.l) / 2;
+  if (Math.abs(ay - by) < 2) return draw([[A.r, ay], [B.l - 1, by]], o);
+  draw([[A.r, ay], [mx, ay], [mx, by], [B.l - 1, by]], o);
+}
+function fan(a, b) {
+  const A = R(a), B = R(b);
+  draw([[A.cx, A.b + 2], [B.cx, B.t - 6]]);
+}
+function big(a, b) {
+  const A = R(a), B = R(b);
+  draw([[A.cx, A.b + 6], [A.cx, B.t - 14]], { big: true });
+}
+function chain(ids) { for (let i = 0; i < ids.length - 1; i++) V(ids[i], ids[i + 1]); }
+
+function alignMongo() {
+  const o4 = document.getElementById('o4'), m = document.getElementById('mongo');
+  o4.style.paddingTop = '16px'; m.style.height = '';
+  const s3 = R('s3'), s5 = R('s5');
+  m.style.height = (s5.cy - s3.cy + 64) + 'px';
+  o4.style.paddingTop = (16 + (s3.cy - 32) - R('mongo').t) + 'px';
+}
+function render() {
+  alignMongo();
+  S.querySelectorAll('path:not(marker path), text').forEach(n => n.remove());
+  const off = R('offline'), on = R('online'), cv = R('canvas');
+
+  // ---------- BATCH LAYER ----------
+  ['h1', 'h2', 'h3', 'h4'].forEach(h => fan('colab', h));
+  // nguồn → làm sạch
+  H('src', 'e1', { ay: R('srcCsv').cy, mx: (R('src').r + R('offArea').l) / 2 });
+  chain(['e1', 'e2', 'e3', 'e4']);
+  big('g1', 'g1b');
+  // Parquet → chia dữ liệu
+  H('g1b', 't0', { mx: (R('g1b').r + R('g2').l) / 2 });
+  chain(['t0', 't1', 't2', 't3']);
+  chain(['t1a', 't1b', 't1c']);
+  // mô hình đã huấn luyện → áp lên validation/test (vòng lên như hình mẫu)
+  {
+    const A = R('t3'), B = R('v1'), x = (R('g2').r + R('g3').l) / 2;
+    draw([[A.r, A.cy], [x, A.cy], [x, B.cy], [B.l - 1, B.cy]]);
+  }
+  chain(['v1', 'v2', 'v3', 'v4', 'v5']);
+  chain(['b1', 'b2', 'b3', 'b4']);
+  // ghi ra models/ và results/
+  {
+    const A = R('v5'), M = R('models');
+    const y = (R('g3').b + M.t) / 2;
+    draw([[A.cx, R('g3').b], [A.cx, M.t + 2]]);
+    const B = R('g4'), Q = R('results');
+    draw([[Q.cx, B.b], [Q.cx, Q.t + 2]]);
+  }
+
+  // ---------- SPEED + SERVING LAYER ----------
+  ['o1h', 'o2h', 'o3h', 'o4h'].forEach(h => fan('docker', h));
+  V('r1', 'r3'); V('r2', 'r3');
+  H('o1', 'kafka', { ay: R('r3').cy, by: R('kafka').cy });
+  big('kafka', 'ss');
+  H('ss', 's2', { ay: R('ss').cy });
+  chain(['s1', 's2', 's3', 's4', 's5']);
+  {
+    // ghi cảnh báo + thống kê → MongoDB
+    const A = R('s5'), M = R('mongo'), mid = (R('o3').r + R('o4').l) / 2 + 14;
+    draw([[A.r, A.cy], [M.l + 1, A.cy]], { label: { text: 'ghi thống kê', at: [mid, A.cy - 9] } });
+    draw([[R('s4').r, R('s4').cy], [M.l + 1, R('s4').cy]], { label: { text: 'ghi cảnh báo', at: [mid, R('s4').cy - 9] } });
+    // MongoDB → ngưỡng (đọc mỗi micro-batch)
+    const T = R('s3');
+    draw([[M.l + 1, T.cy], [T.r + 1, T.cy]], { dash: true, label: { text: 'đọc ngưỡng', at: [mid, T.cy - 9] } });
+  }
+  V('mongo', 'api', { both: true }); V('api', 'web', { both: true });
+  {
+    // web điều khiển phát lại, tải file → producer
+    const Wb = R('web'), P = R('r3'), O = R('o1'), y = Math.max(R('o3').b, Wb.b, R('o2').b) + 36;
+    draw([[Wb.cx, Wb.b], [Wb.cx, y], [P.cx, y], [P.cx, O.b + 1]], { dash: true, label: { text: 'điều khiển phát lại, tải file lên', at: [(Wb.cx + P.cx) / 2, y - 9] } });
+  }
+
+  // ---------- GIỮA HAI KHỐI ----------
+  {
+    const gapY = (off.b + on.t) / 2;
+    // CSV → phát lại
+    const Sg = R('src'), r1 = R('r1'), lx = off.l + 12;
+    draw([[Sg.cx, Sg.b], [Sg.cx, gapY], [lx, gapY], [lx, r1.cy], [r1.l - 1, r1.cy]], { label: { text: 'phát lại', at: [lx + 8, r1.cy - 9, 'start'] } });
+    // models/ → nạp mô hình
+    const M = R('models'), s1 = R('s1'), gx = R('o3').r + 20;
+    draw([[M.cx, M.b], [M.cx, gapY - 8], [gx, gapY - 8], [gx, s1.cy], [s1.r + 1, s1.cy]], { label: { text: 'nạp mô hình', at: [gx + 8, gapY + 18, 'start'] } });
+    // results/ → trang Thực nghiệm
+    const Q = R('results'), E = R('wExp'), rx = on.r - 14;
+    draw([[Q.cx, Q.b], [Q.cx, gapY + 8], [rx, gapY + 8], [rx, E.cy], [E.r + 1, E.cy]], { label: { text: 'kết quả thực nghiệm', at: [rx - 8, gapY + 30, 'end'] } });
+  }
+}
+window.addEventListener('load', () => { render(); document.body.dataset.ready = '1'; });
+</script>
+</body>
+</html>

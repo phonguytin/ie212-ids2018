@@ -1,0 +1,60 @@
+# Phương pháp và chi tiết kỹ thuật
+
+Tài liệu này giữ phần mô tả kỹ thuật chi tiết của đồ án. Phần giới thiệu, kiến trúc và hướng dẫn chạy xem tại [README.md](../README.md); hướng dẫn vận hành và xử lý sự cố xem tại [HUONG_DAN_CHAY.md](../HUONG_DAN_CHAY.md).
+
+## Phương pháp
+
+**Làm sạch** (`ids.etl`)
+* Đọc mọi cột dạng chuỗi, đổi tên về dạng chuẩn (`Flow Byts/s` → `flow_byts_s`), `unionByName` để gộp file ngày 20/02 (84 cột) với 9 file còn lại (80 cột).
+* Đánh dấu và loại các dòng tiêu đề bị lặp giữa file (`Label == "Label"`).
+* Ép kiểu double; dòng chứa NaN, ±Infinity hoặc chuỗi không phải số bị loại (thống kê theo cột trong báo cáo).
+* Loại các cột định danh `flow_id, src_ip, src_port, dst_ip, dst_port, timestamp` để mô hình không học thuộc IP/cổng/khung giờ tấn công của mạng thí nghiệm. Loại thêm các cột hằng số.
+* Khử trùng lặp trên toàn bộ đặc trưng + nhãn (`groupBy` có `dup_count`), đồng thời đếm các vector đặc trưng giống hệt nhau nhưng mang nhãn khác nhau (nhiễu nhãn, xem Liu et al. 2022).
+
+**Mô hình** (`ids.train`): Logistic Regression, Decision Tree, Random Forest, GBT cho bài toán nhị phân; Random Forest cho 7 họ tấn công. Mỗi mô hình là một `PipelineModel` gồm `SQLTransformer` (điền 0 cho giá trị lỗi, `sign(x)·log(1+|x|)`), `VectorAssembler`, `StandardScaler` (chỉ cho LR, chỉ fit trên train) và bộ phân lớp. Vì phần tiền xử lý nằm trong mô hình nên batch và streaming dùng cùng một phép biến đổi. Trọng số lớp `N / (K·N_c)` tính trên tập train.
+
+**Đánh giá**
+* Kịch bản 1: chia train/val/test 70/15/15 theo hash của id dòng (cùng điểm cắt cho mọi nhãn nên phân tầng theo nhãn), chạy trên dữ liệu có trùng lặp và đã khử trùng lặp. Báo cáo thêm tỷ lệ dòng test có bản sao y hệt trong train.
+* Kịch bản 2: leave-one-day-out trên dữ liệu đã khử trùng lặp. Mỗi ngày test được đánh dấu các họ tấn công chưa xuất hiện trong 9 ngày huấn luyện. Lặp lại với 3 seed (42 trên Colab, 7 và 2024 trên Docker local); seed đổi cách chia train/validation và nửa tập train được lấy mẫu, ngày test và tham số mô hình giữ nguyên. Vì `rid` phụ thuộc cách Spark chia partition, cách chia còn khác nhau giữa hai máy.
+* Chỉ số: precision, recall, F1, PR-AUC, ROC-AUC, chi phí và recall/chi phí bỏ sót của từng loại tấn công.
+
+**Tối ưu chi phí**: mỗi tập dự đoán được thu gọn trên Spark thành histogram P(tấn công) 1000 bin theo nhãn, từ đó tính FP/FN cho mọi ngưỡng `k/1000` cùng lúc. Ngưỡng tối ưu được chọn trên **validation** cho các tỷ lệ c_FP:c_FN = 1:10, 1:50, 1:100 rồi áp lên test và so với ngưỡng 0,5. Mô hình triển khai là mô hình có chi phí validation nhỏ nhất ở tỷ lệ 1:50 (kịch bản 1, dữ liệu khử trùng lặp).
+
+**Ngày giữ lại** (`ids.holdout`): Random Forest huấn luyện trên 9 ngày, chấm trên **toàn bộ dòng thô** của ngày còn lại (đúng như khi phát lại vào Kafka). Cùng một mô hình, ngưỡng được chọn trên validation theo hai cách: mỗi vector đặc trưng tính một lần, hoặc tính theo số lần vector đó xuất hiện trong dữ liệu thô. Mô hình được lưu kèm `deploy.json` để chạy trên speed layer.
+
+**Độ trễ streaming**: đo từ lúc gửi vào Kafka đến khi micro-batch đã chấm điểm và ghi xong cảnh báo, tách thành thời gian chờ trong Kafka và thời gian xử lý batch (`results/stream_eval.json`). Mỗi micro-batch chạy 2 job Spark: một lượt `foreachPartition` ghi cảnh báo và kết quả upload (mỗi executor dùng lại một kết nối MongoDB), một lượt `groupBy` duy nhất tính mọi bộ đếm (TP/FP/FN/TN, theo loại tấn công, theo nhãn, tiến độ upload); mô hình đa lớp chỉ chấm các luồng bị cảnh báo; đầu ra gộp còn `SCORER_OUT_PARTITIONS` phân vùng (mặc định 4, bằng số core của cụm). So với bản đầu (6 job mỗi batch), thời gian xử lý giảm từ khoảng 12 s xuống 6–7 s với mô hình triển khai và từ 6 s xuống 3,3 s với mô hình nhị phân, kết quả chấm điểm giống hệt. Batch đầu tiên sau khi khởi động scorer chậm hơn (khoảng 16 s, nạp mô hình vào executor), nên trước khi demo hãy phát lại vài nghìn luồng để làm nóng.
+
+**Khả năng mở rộng**: dữ liệu thật lấy mẫu lồng nhau 25% ⊂ 50% ⊂ 100% (không nhân bản dữ liệu giả). Mỗi lần đo chạy trong một tiến trình riêng, ghi thời gian và RAM đỉnh của cả cây tiến trình (gồm JVM). Lần chạy bị hệ điều hành kill được ghi `oom`, lần chạy quá giờ ghi `timeout`.
+
+## Các phân tích bổ sung trên Docker local
+
+Chạy bằng dịch vụ `batch`, cần Parquet ở `work/parquet` (tải bản sao lưu `MyDrive/ie212_parquet` của notebook về thư mục này).
+
+```powershell
+# kịch bản 2 lặp lại với seed khác (khoảng 1,5 giờ mỗi seed trên 12 core)
+$env:SPARK_DRIVER_MEMORY="10g"; docker compose --profile batch run --rm batch python3 -m ids.train scenario2 --preset fast --train-frac 0.5 --seed 7 --results results/seeds/s7 --resume
+# giải thích kịch bản 2 (khoảng 20 phút)
+docker compose --profile batch run --rm batch python3 -m ids.explain all
+# benchmark RQ4 trong container giới hạn 8 GB (cần chạy ids.bench prepare trước, khoảng 1 giờ)
+docker run --rm -m 8g --memory-swap 8g --entrypoint python3 -v "${PWD}:/opt/ids" -w /opt/ids ids2018-spark:4.0.1 -m ids.bench all --fracs 0.25,0.5,1.0 --cores 4 --spark-mem 5g --out results/scalability_mem8g.json --note "Docker container -m 8g (no swap), Spark driver 5g"
+# kiểm chứng CSV gốc (chạy được không cần Docker)
+python scripts/check_truncation.py --data data --out results/data_checks.json
+```
+
+## Đối chiếu mục tiêu đề cương
+
+| Mục tiêu | Thực hiện |
+|---|---|
+| Pipeline PySpark trên toàn bộ ~16 triệu luồng, làm sạch, khử trùng lặp, Parquet | `ids.etl` → `work/parquet/{clean,dedup}/day=*`, `results/quality_report.json` |
+| So sánh 4 thuật toán MLlib theo chi phí | `ids.train scenario1/scenario2`, `results/scenario*.json`, trang Thực nghiệm |
+| Tác động của chất lượng dữ liệu và cách chia | Kịch bản 1 (có / không trùng lặp), kịch bản 2 (theo ngày), báo cáo chất lượng |
+| Khả năng mở rộng trên dữ liệu thật | `ids.bench`, `results/scalability.json`, `figures/scalability.png`; khi giới hạn 8 GB: `results/scalability_mem8g.json` |
+| Kafka + Structured Streaming + MongoDB | `ids.stream_scorer`, `docker-compose.yml` |
+| Web demo cho người vận hành | `web/app` (5 trang) |
+| Tái lập | Notebook Colab cho batch layer, `docker compose up` cho speed layer và serving layer |
+
+## Hạn chế và hướng phát triển
+
+* Liu et al. (2022) chỉ ra lỗi gán nhãn và lỗi sinh đặc trưng trong CSE-CIC-IDS2018. 40,9% dòng Infiltration có vector đặc trưng trùng hệt một dòng Benign (`results/explain.json`), nên kết quả trên lớp này bị giới hạn bởi chất lượng nhãn, không phải bởi mô hình.
+* File ngày 16/02 và 21/02 chỉ còn 1–2 giờ dữ liệu (`results/data_checks.json`, mục 1b của `summary.md`); FPR gần 1 ở hai ngày này trong kịch bản 2 phản ánh dữ liệu thiếu hơn là mô hình. Ngày 20/02 có 797 luồng LOIC-UDP bị gán nhãn LOIC-HTTP.
+* Áp dụng cùng pipeline trên phiên bản đã sửa lỗi BCCC-CSE-CIC-IDS2018 (khoảng 46 triệu bản ghi, Shafi et al. 2025) để so sánh ảnh hưởng của chất lượng nhãn; thử nghiệm học sâu.
