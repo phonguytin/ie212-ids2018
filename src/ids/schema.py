@@ -1,23 +1,24 @@
-"""Column naming, label mapping and feature lists shared by batch and streaming code.
+"""Quy ước tên cột, ánh xạ nhãn và danh sách đặc trưng dùng chung cho batch và streaming.
 
-All code paths (ETL, training, streaming scorer, web upload) go through these helpers so that
-a flow is always turned into exactly the same feature vector.
+Mọi nhánh xử lý (ETL, huấn luyện, chấm điểm streaming, tải file trên web) đều đi qua
+các hằng số và hàm tại đây để bảo đảm mỗi luồng mạng luôn sinh ra cùng một vector đặc trưng.
 """
 from __future__ import annotations
 
 import re
 
 # --------------------------------------------------------------------------------------
-# Column names
+# Chuẩn hoá tên cột
 # --------------------------------------------------------------------------------------
 
+
 def canon(name: str) -> str:
-    """'Flow Byts/s' -> 'flow_byts_s', 'Fwd Pkt Len Max' -> 'fwd_pkt_len_max'."""
+    """Chuẩn hoá tên cột CSV về dạng snake_case (VD: 'Flow Byts/s' -> 'flow_byts_s')."""
     return re.sub(r"[^0-9a-z]+", "_", name.strip().lower()).strip("_")
 
 
-# The 79 non-label columns of the "Processed Traffic Data for ML Algorithms" CSVs
-# (9 of the 10 days). Thuesday-20-02-2018 has 4 more: Flow ID, Src IP, Src Port, Dst IP.
+# 79 cột đầu vào (không gồm Label) trong bộ CSV "Processed Traffic Data for ML Algorithms"
+# (9/10 ngày). Riêng file Thuesday-20-02-2018 có thêm 4 cột: Flow ID, Src IP, Src Port, Dst IP.
 RAW_COLUMNS = [
     "Dst Port", "Protocol", "Timestamp", "Flow Duration", "Tot Fwd Pkts", "Tot Bwd Pkts",
     "TotLen Fwd Pkts", "TotLen Bwd Pkts", "Fwd Pkt Len Max", "Fwd Pkt Len Min",
@@ -40,25 +41,34 @@ RAW_COLUMNS = [
 EXTRA_ID_COLUMNS = ["Flow ID", "Src IP", "Src Port", "Dst IP"]
 LABEL_RAW = "Label"
 
-# Identifier-like columns: removed from the feature set to avoid leakage (the model would
-# otherwise memorise attacker IPs / ports / attack time windows of the lab network).
+# Các cột định danh bị loại để tránh rò rỉ dữ liệu (tránh mô hình học thuộc IP, cổng
+# hay khung giờ tấn công cố định của mạng thí nghiệm).
 ID_COLUMNS = [canon(c) for c in EXTRA_ID_COLUMNS + ["Dst Port", "Timestamp"]]
 
-NUMERIC_COLUMNS = [canon(c) for c in RAW_COLUMNS if c != "Timestamp"]  # 78, includes dst_port
-# Candidate model inputs: everything numeric except identifiers. Constant columns are removed
-# later, based on the data-quality report (see etl.py -> meta.json).
+# 78 cột số (bao gồm dst_port, không tính timestamp)
+NUMERIC_COLUMNS = [canon(c) for c in RAW_COLUMNS if c != "Timestamp"]
+
+# Tập đặc trưng ứng viên: mọi cột số trừ cột định danh. Các cột hằng số sẽ được loại
+# tiếp ở bước ETL dựa trên báo cáo chất lượng dữ liệu (xem etl.py -> meta.json).
 CANDIDATE_FEATURES = [c for c in NUMERIC_COLUMNS if c not in ID_COLUMNS]
 
 # --------------------------------------------------------------------------------------
-# Labels
+# Ánh xạ nhãn & tên mô hình
 # --------------------------------------------------------------------------------------
 
 FAMILIES = ["Benign", "DoS", "DDoS", "BruteForce", "WebAttack", "Bot", "Infiltration"]
 FAMILY_INDEX = {f: i for i, f in enumerate(FAMILIES)}
 
+MODEL_NAMES = {
+    "lr": "Logistic Regression",
+    "dt": "Decision Tree",
+    "rf": "Random Forest",
+    "gbt": "Gradient-Boosted Trees",
+}
+
 
 def label_family(label: str | None) -> str:
-    """Map the 15 raw labels (with their original typos) to 7 families."""
+    """Ánh xạ 15 nhãn gốc (kể cả lỗi chính tả gốc trong bộ dữ liệu) về 7 họ tấn công."""
     s = (label or "").strip().lower()
     if s in ("", "benign"):
         return "Benign"
@@ -78,15 +88,15 @@ def label_family(label: str | None) -> str:
 
 
 def day_from_filename(path: str) -> str:
-    """'.../Thuesday-20-02-2018_TrafficForML_CICFlowMeter.csv' -> '2018-02-20'."""
+    """Trích chuỗi ngày ISO từ tên file CSV (VD: 'Thuesday-20-02-2018_...csv' -> '2018-02-20')."""
     m = re.search(r"(\d{2})-(\d{2})-(\d{4})", path)
     if not m:
-        raise ValueError(f"cannot find a date in {path}")
+        raise ValueError(f"Không tìm thấy ngày trong tên file: {path}")
     d, mo, y = m.groups()
     return f"{y}-{mo}-{d}"
 
 
-# Features shown first on the alert detail page.
+# Các đặc trưng ưu tiên hiển thị trước trên trang chi tiết cảnh báo.
 KEY_FEATURES = [
     "protocol", "flow_duration", "tot_fwd_pkts", "tot_bwd_pkts", "totlen_fwd_pkts",
     "totlen_bwd_pkts", "flow_byts_s", "flow_pkts_s", "flow_iat_mean", "fwd_pkt_len_max",
