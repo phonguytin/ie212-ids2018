@@ -11,10 +11,12 @@ from pathlib import Path
 from bson import ObjectId
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from pymongo import ASCENDING, DESCENDING, MongoClient
+from pymongo.errors import PyMongoError
 
 from . import producer as P
 
@@ -38,6 +40,7 @@ app = FastAPI(
     description="API phục vụ giám sát thời gian thực (Kafka + Spark Streaming), phân tích file CSV, cấu hình ngưỡng nhạy chi phí và xem kết quả thực nghiệm.",
     version="1.0.0",
 )
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 replayer = P.Replayer()
 
 
@@ -168,6 +171,19 @@ def optimal_threshold(ratio: float) -> float | None:
 # --------------------------------------------------------------------------------------
 # Trạng thái hệ thống & cấu hình ngưỡng
 # --------------------------------------------------------------------------------------
+
+
+@app.exception_handler(PyMongoError)
+async def mongo_error_handler(_request, exc: PyMongoError):
+    """Trả lỗi 503 gọn gàng khi MongoDB tạm thời chưa sẵn sàng."""
+    return JSONResponse(status_code=503, content={"detail": f"MongoDB tạm thời không khả dụng: {exc}"})
+
+
+@app.get("/api/health", tags=["Hệ thống"], summary="Kiểm tra tình trạng API và MongoDB")
+def health():
+    """Kiểm tra nhanh kết nối MongoDB phục vụ giám sát và healthcheck."""
+    DB.command("ping")
+    return {"ok": True, "mongo": True}
 
 
 @app.get("/api/status", tags=["Hệ thống"], summary="Trạng thái scorer, replayer và mô hình")
