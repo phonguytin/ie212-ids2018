@@ -190,7 +190,13 @@ def run(
     if not skip_report:
         with timer(times, "quality_report_s"):
             rep = quality_report(staging, per_file)
-    constant = rep.get("constant_columns", [])
+        constant = rep.get("constant_columns", [])
+    else:
+        valid = staging.filter(~F.col("is_header") & ~F.col("has_invalid"))
+        mm = valid.agg(
+            *[x for c in S.CANDIDATE_FEATURES for x in (F.min(c).alias(f"{c}__min"), F.max(c).alias(f"{c}__max"))]
+        ).collect()[0].asDict()
+        constant = [c for c in S.CANDIDATE_FEATURES if mm[f"{c}__min"] == mm[f"{c}__max"]]
     features = [c for c in S.CANDIDATE_FEATURES if c not in constant]
 
     keep = ["day", "label", "family", "y"] + S.CANDIDATE_FEATURES

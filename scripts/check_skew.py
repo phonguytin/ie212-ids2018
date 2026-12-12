@@ -80,9 +80,30 @@ def main():
         raise SystemExit(f"Không tìm thấy CSV của ngày {a.day} trong {a.data}/")
 
     raw = spark.read.option("header", True).csv(csv_files[0])
-    raw = raw.toDF(*[S.canon(c) for c in raw.columns]).filter(F.col("label") != "Label")
-    raw = raw.select("label", *[F.col(c).cast("double").alias(c) for c in deploy["features"]])
-    alert_rate(model, raw, thr, f"CSV gốc ngày {a.day} (chuỗi -> double, giống streaming)")
+    raw = raw.toDF(*[S.canon(c) for c in raw.columns]).filter(F.trim(F.col("label")) != "Label")
+    casted = raw.select(
+        F.trim(F.col("label")).alias("label"),
+        *[F.col(c).cast("double").alias(c) for c in deploy["features"]],
+    )
+    bad_any = F.lit(False)
+    for c in deploy["features"]:
+        v = F.col(c)
+        bad_any = bad_any | v.isNull() | F.isnan(v) | (F.abs(v) == float("inf"))
+    n_bad = casted.filter(bad_any).count()
+    print(f"\n[check_skew] CSV gốc có {n_bad:,} dòng chứa NULL/NaN/Infinity (đã bị loại ở Parquet clean)")
+    alert_rate(
+        model,
+        casted.filter(~bad_any),
+        thr,
+        f"CSV gốc ngày {a.day} (cùng tập dòng hợp lệ như Parquet)",
+    )
+    if n_bad:
+        alert_rate(
+            model,
+            casted,
+            thr,
+            f"CSV gốc ngày {a.day} (gồm cả {n_bad:,} dòng NaN/Inf điền 0 như streaming)",
+        )
 
 
 if __name__ == "__main__":

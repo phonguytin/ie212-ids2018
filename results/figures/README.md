@@ -62,6 +62,6 @@ Mỗi hàng là loại thật, mỗi cột là loại mô hình dự đoán; đ�
 
 ### `scalability.png`
 
-Thời gian chạy theo lượng dữ liệu và số core, trên máy 50 GB RAM. Nét liền là Spark, nét đứt là pandas/scikit-learn. Hình bên phải chỉ tính thời gian khớp mô hình (fit); tổng thời gian gồm cả đọc dữ liệu và dự đoán nằm ở mục 5 của [summary.md](../summary.md).
+Thời gian chạy tổng (`wall_s`) theo lượng dữ liệu và số core, trên máy 50 GB RAM. Nét liền là Spark, nét đứt là pandas/scikit-learn; khớp với bảng tổng thời gian ở mục 5a của [summary.md](../summary.md).
 
 ![Khả năng mở rộng](scalability.png)

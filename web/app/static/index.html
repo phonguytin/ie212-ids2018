@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IDS2018 · Tổng quan</title>
 <link rel="stylesheet" href="/static/app.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="/static/chart.umd.min.js"></script>
 <script src="/static/common.js"></script>
 </head>
 <body>
@@ -61,7 +61,17 @@ $("#src").onchange = () => refresh();
 
 function kpi(l, v, s = "", cls = "") { return `<div class="kpi ${cls}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`; }
 
+let refreshInFlight = false;
 async function refresh() {
+  if (refreshInFlight) return;
+  refreshInFlight = true;
+  try {
+    await _refreshInner();
+  } finally {
+    refreshInFlight = false;
+  }
+}
+async function _refreshInner() {
   let o;
   try { o = await api(`/api/overview?src=${$("#src").value}`); } catch (e) { $("#kpis").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
   const t = o.totals, r = o.replay || {};

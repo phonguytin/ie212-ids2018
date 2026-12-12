@@ -27,7 +27,7 @@ Phát hiện xâm nhập mạng (IDS) là lớp phòng thủ quan trọng của 
 Nhóm xây dựng hệ thống theo kiến trúc Lambda, gồm 3 thành phần chính.
 
 * Thành phần xử lý theo lô (Batch layer): chạy trên Google Colab bằng notebook `notebooks/colab_batch.ipynb`. Dữ liệu CSV gốc được làm sạch, khử trùng lặp và lưu thành Parquet (`ids.etl`). Sau đó nhóm huấn luyện 4 mô hình Spark MLlib (Logistic Regression, Decision Tree, Random Forest, Gradient-Boosted Trees) cho bài toán nhị phân và Random Forest đa lớp (`ids.train`), chọn ngưỡng tối ưu chi phí cho các tỷ lệ 1:10, 1:50, 1:100 (`ids.evaluate`), đo khả năng mở rộng so với pandas/scikit-learn (`ids.bench`) và xuất biểu đồ (`ids.figures`). Mô hình tốt nhất được lưu vào `models/`, kết quả lưu vào `results/`.
-* Thành phần thời gian thực (Speed layer): chạy trên Docker. Producer phát lại các file CSV (hoặc file người dùng tải lên) vào topic `flows` của Kafka. Job Spark Structured Streaming (1 master + 2 worker, micro-batch 2 giây) nạp mô hình từ `models/`, chấm điểm từng luồng và ghi cảnh báo cùng thống kê vào MongoDB. Toàn bộ bước tiền xử lý nằm bên trong `PipelineModel` nên batch và streaming dùng cùng một phép biến đổi.
+* Thành phần thời gian thực (Speed layer): chạy trên Docker. Producer phát lại các file CSV (hoặc file người dùng tải lên) vào topic `flows` của Kafka. Job Spark Structured Streaming (1 master + 2 worker, chu kỳ kích hoạt 2 giây, thời gian xử lý thực tế 3–7 giây tuỳ mô hình) nạp mô hình từ `models/`, chấm điểm từng luồng và ghi cảnh báo cùng thống kê vào MongoDB. Toàn bộ bước tiền xử lý nằm bên trong `PipelineModel` nên batch và streaming dùng cùng một phép biến đổi.
 * Thành phần phục vụ (Serving layer): MongoDB lưu cảnh báo, thống kê và cấu hình ngưỡng; FastAPI cung cấp trang web 5 trang (Tổng quan, Cảnh báo, Phân tích file, Thực nghiệm, Cấu hình ngưỡng). Ngưỡng đổi trên web có hiệu lực ngay ở micro-batch tiếp theo.
 
 ![Kiến trúc hệ thống](docs/images/kien_truc_he_thong.png)
@@ -183,10 +183,10 @@ docker compose down
 
 | Câu hỏi | Kết quả chính |
 |---|---|
-| RQ1 | 32,95% bản ghi bị trùng lặp. Khi giữ trùng lặp và chia ngẫu nhiên, 35,72% dòng test có bản sao y hệt trong train; sau khi khử trùng lặp, PR-AUC giảm ở cả 4 mô hình (Random Forest 0,9835 → 0,9678; Decision Tree 0,9764 → 0,8886). |
-| RQ2 | Khả năng phát hiện họ tấn công chưa thấy không ổn định và phụ thuộc thuật toán: ngày 14/02 (BruteForce) chỉ GBT phát hiện được ở cả 3 seed, ngày 02/03 (Bot) thì Random Forest và Logistic Regression đạt recall 0,97–0,99 còn GBT gần như bỏ sót. Ở tỷ lệ 1:50, Random Forest có chi phí trung bình thấp nhất ở cả 3 seed. |
-| RQ3 | Random Forest triển khai (ngưỡng 0,130 ở tỷ lệ 1:50) giảm chi phí 2,6% / 34,3% / 54,5% ở tỷ lệ 1:10 / 1:50 / 1:100 so với ngưỡng 0,5. |
-| RQ4 | Trên máy 50 GB RAM, scikit-learn huấn luyện nhanh hơn Spark khi dùng 4 hoặc 8 core (100% dữ liệu, 8 core: 233 so với 299 giây). Trong container giới hạn 8 GB RAM, pandas/scikit-learn bị tràn bộ nhớ từ mốc 50% dữ liệu, còn Spark chạy hết 100% dữ liệu. |
+| RQ1 | 32,95% bản ghi bị trùng lặp. Khi giữ trùng lặp và chia ngẫu nhiên, 35,72% dòng test có bản sao y hệt trong train; sau khi khử trùng lặp, PR-AUC giảm ở cả 4 mô hình (Random Forest 0,9835 → 0,9678; Decision Tree 0,9764 → 0,8886). Mức giảm này phản ánh đồng thời hai yếu tố: loại bỏ rò rỉ train/test và thay đổi thành phần lớp test (tỷ lệ tấn công giảm từ 17,1% xuống 12,3%). |
+| RQ2 | Khả năng phát hiện họ tấn công chưa thấy không ổn định và phụ thuộc thuật toán: ngày 14/02 (BruteForce) chỉ GBT phát hiện ổn định qua cả 3 seed, ngày 02/03 (Bot) thì Random Forest và Logistic Regression đạt recall 0,97–0,99 còn GBT gần như bỏ sót. Trong 4 mô hình, Random Forest có chi phí trung bình thấp nhất ở tỷ lệ 1:10 và 1:50 (2.571–2.670/1k luồng), còn GBT thấp nhất ở 1:100 (2.818–3.514/1k luồng); tuy nhiên trên ngày chưa thấy chưa mô hình nào thấp hơn mốc tầm thường "luôn cảnh báo" (849/1k luồng) khi hàm chi phí chưa giới hạn số cảnh báo. |
+| RQ3 | Random Forest triển khai (ngưỡng 0,130 ở tỷ lệ 1:50) giảm chi phí 2,6% / 34,3% / 54,5% ở tỷ lệ 1:10 / 1:50 / 1:100 so với ngưỡng 0,5 (lưu ý: do mô hình dùng trọng số lớp $w_1/w_0 \approx 7{,}16$, ngưỡng 0,5 tương đương tỷ lệ chi phí khoảng 1:7 và ngưỡng Bayes có trọng số là 0,417 / 0,125 / 0,067, khá sát ngưỡng thực nghiệm 0,399 / 0,130 / 0,080). |
+| RQ4 | Trên máy 50 GB RAM, scikit-learn huấn luyện nhanh hơn Spark theo tổng thời gian khi dùng 4 hoặc 8 core (100% dữ liệu, 8 core: 233 so với 299 giây), còn Spark nhanh hơn ở 1–2 core (838 so với 1.101 giây ở 1 core). Trong container giới hạn 8 GB RAM, pandas/scikit-learn bị tràn bộ nhớ từ mốc 50% dữ liệu, còn Spark chạy hết 100% dữ liệu với RAM đỉnh ~6,2 GB. |
 | Streaming | Độ trễ đầu-cuối 9,8–11,1 giây với mô hình nhị phân + đa lớp, 5,4–5,5 giây với mô hình nhị phân (đo trên máy 12 CPU, 16 GB RAM cho Docker; máy yếu hơn hoặc đang bận có thể lâu gấp vài lần). |
 
 ### So sánh 4 mô hình (kịch bản 1, tập test 1.623.938 luồng, tỷ lệ chi phí 1:50)
@@ -224,7 +224,7 @@ Weighted-F1 = 0,9833, macro-F1 = 0,7718. Hai lớp yếu là WebAttack (chỉ 13
 
 ![Recall và FPR trên từng ngày chưa thấy](results/figures/s2_lodo_recall.png)
 
-Cần đọc cả hai bên: recall cao mà FPR gần 1 nghĩa là mô hình báo động gần như mọi luồng bình thường (cả 4 mô hình ở ngày 16/02; Random Forest và GBT ở ngày 21/02).
+Cần đọc cả hai bên: recall cao mà FPR gần 1 nghĩa là mô hình báo động gần như mọi luồng bình thường (LR, RF và GBT ở ngày 16/02; RF và GBT ở ngày 21/02; riêng Decision Tree ở ngày 16/02 có FPR 0,974 nhưng recall chỉ 0,153).
 
 ### Khả năng mở rộng (100% dữ liệu, tổng thời gian, máy 8 vCPU / 50 GB RAM)
 

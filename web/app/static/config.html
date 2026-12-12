@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IDS2018 · Cấu hình ngưỡng</title>
 <link rel="stylesheet" href="/static/app.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="/static/chart.umd.min.js"></script>
 <script src="/static/common.js"></script>
 </head>
 <body>
@@ -53,11 +53,16 @@ async function load() {
     <div>Cập nhật lúc</div><div>${dtime(cfg.updated_at)}</div>`;
   draw();
 }
-function ratio() { return (+$("#cfn").value) / (+$("#cfp").value || 1); }
+function ratio() {
+  const cfp = +$("#cfp").value, cfn = +$("#cfn").value;
+  return (cfp > 0 && cfn > 0) ? cfn / cfp : null;
+}
 function draw() {
   const thr = +$("#thr").value; $("#thr-v").textContent = fmt(thr, 3);
   if (!curve) { $("#hint").textContent = "Chưa có models/deploy.json (chạy huấn luyện kịch bản 1 trước)."; return; }
-  const r = ratio(), cfp = +$("#cfp").value || 1, B = curve.B, xs = [], ys = [];
+  const r = ratio();
+  if (r === null) { $("#hint").textContent = "Nhập c_FP và c_FN lớn hơn 0 để xem đường cong chi phí."; return; }
+  const cfp = +$("#cfp").value, B = curve.B, xs = [], ys = [];
   for (let k = 0; k <= B; k += 5) { xs.push((k / B).toFixed(3)); ys.push(cfp * costAt(curve, k, r)); }
   const kb = bestK(curve, r), kc = Math.min(B, Math.round(thr * B));
   chart("c", { type: "line", data: { labels: xs, datasets: [{ label: `Chi phí (1:${fmt(r)})`, data: ys, borderColor: "#8250df", pointRadius: 0 },

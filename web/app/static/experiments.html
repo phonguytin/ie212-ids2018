@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IDS2018 · Thực nghiệm</title>
 <link rel="stylesheet" href="/static/app.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="/static/chart.umd.min.js"></script>
 <script src="/static/common.js"></script>
 </head>
 <body>
@@ -26,7 +26,7 @@
       <div class="note">thr* = ngưỡng có chi phí nhỏ nhất trên <b>validation</b>; mọi chỉ số còn lại đo trên <b>test</b>. “Giảm” = mức giảm chi phí test của thr* so với ngưỡng 0,5.</div></div>
     <div class="grid g2" style="margin-top:14px">
       <div class="card"><h3>PR-AUC: có trùng lặp vs đã khử trùng lặp</h3><div class="chart"><canvas id="c-s1auc"></canvas></div>
-        <div class="note">Chênh lệch giữa hai cột là mức “lạc quan giả” do bản ghi trùng lặp xuất hiện ở cả train lẫn test.</div></div>
+        <div class="note">Chênh lệch phản ánh tác động kết hợp của rò rỉ train/test và sự thay đổi phân phối lớp sau khi khử trùng lặp.</div></div>
       <div class="card"><h3>Chi phí test theo ngưỡng (dữ liệu đã khử trùng lặp)</h3><div class="chart"><canvas id="c-s1cost"></canvas></div></div>
     </div>
     <div class="card" style="margin-top:14px"><h3>Recall từng loại tấn công (khử trùng lặp, tại thr*)</h3><div class="scroll"><table id="t-s1att"></table></div></div>
@@ -95,7 +95,7 @@ function renderQuality(q) {
 function renderCost() {
   const r = R(); $("#r-v").textContent = fmt(r);
   const s1 = X.scenario1, s2 = X.scenario2;
-  if (!s1) $("#t-s1").outerHTML = missing("kịch bản 1 (python -m ids.train scenario1)");
+  if (!s1) $("#t-s1").innerHTML = `<tbody><tr><td>${missing("kịch bản 1 (python -m ids.train scenario1)")}</td></tr></tbody>`;
   else {
     let rows = "";
     const best = {};
@@ -142,9 +142,15 @@ function renderCost() {
           return `<td class="n">${pct(e.at.recall, 1)}</td><td class="n" style="color:${fpr > .5 ? "#cf222e" : fpr > .2 ? "#bf8700" : "inherit"}">${pct(fpr, 1)}</td><td class="n">${fmt(c1k, 0)}</td>`; }).join("") + "</tr>";
     }
     const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+    const always1k = days.map(d => {
+      const e0 = s2.folds[d].models[mks[0]]._e;
+      const n = e0.tc.P + e0.tc.N;
+      return n ? 1000 * e0.tc.N / n : 0;
+    });
     $("#t-s2").innerHTML = `<thead><tr><th rowspan=2>Ngày test</th><th rowspan=2>Tấn công trong ngày</th><th rowspan=2>Tấn công chưa thấy khi train</th>${mks.map(mk => `<th colspan=3 class="n">${MN[mk]}</th>`).join("")}</tr>
       <tr>${mks.map(() => `<th class="n">Recall</th><th class="n">FPR</th><th class="n">Chi phí/1k luồng</th>`).join("")}</tr></thead><tbody>${rows}
       <tr><td><b>Trung bình 10 ngày</b></td><td></td><td></td>${mks.map(mk => `<td></td><td></td><td class="n"><b>${fmt(avg(per1k[mk]), 0)}</b></td>`).join("")}</tr>
+      <tr><td><i>Mốc tầm thường: luôn cảnh báo</i></td><td></td><td></td>${mks.map(() => `<td class="n">100,0%</td><td class="n">100,0%</td><td class="n"><i>${fmt(avg(always1k), 0)}</i></td>`).join("")}</tr>
       <tr><td><b>Tổng chi phí</b></td><td></td><td></td>${mks.map(mk => `<td></td><td></td><td class="n"><b>${fmt(tot[mk])}</b></td>`).join("")}</tr></tbody>`;
     chart("c-s2", { type: "bar", data: { labels: mks.map(m => MN[m]), datasets: [{ label: `Tổng chi phí (1:${r})`, data: mks.map(m => tot[m]), backgroundColor: mks.map((_, i) => COLORS[i]) }] },
       options: { plugins: { legend: { display: false } } } });
@@ -168,7 +174,7 @@ function renderS1Auc(s1) {
 }
 
 function renderMC(mc) {
-  if (!mc) { $("#t-cm").outerHTML = missing("đa lớp (python -m ids.train multiclass)"); return; }
+  if (!mc) { $("#t-cm").innerHTML = `<tbody><tr><td>${missing("đa lớp (python -m ids.train multiclass)")}</td></tr></tbody>`; return; }
   const F = mc.families, cm = mc.confusion_matrix;
   $("#t-cm").innerHTML = `<thead><tr><th></th>${F.map(f => `<th>${f}</th>`).join("")}</tr></thead><tbody>` + cm.map((row, i) => {
     const s = row.reduce((a, b) => a + b, 0) || 1;
@@ -181,22 +187,22 @@ function renderMC(mc) {
 
 function renderScale() {
   const sc = X.scalability;
-  if (!sc) { $("#t-sc").outerHTML = missing("benchmark (python -m ids.bench all)"); return; }
+  if (!sc) { $("#t-sc").innerHTML = `<tbody><tr><td>${missing("benchmark (python -m ids.bench all)")}</td></tr></tbody>`; return; }
   const task = $("#sc-task").value, runs = sc.runs.filter(r => r.task === task);
-  const val = r => r.status === "ok" ? (task === "train" ? r.fit_s : r.wall_s) : null;
+  const val = r => r.status === "ok" ? (r.wall_s ?? r.elapsed_s) : null;
   const fracs = [...new Set(runs.map(r => r.frac))].sort((a, b) => a - b);
   const series = {};
   for (const r of runs) { const key = `${r.engine} · ${r.cores} core`; (series[key] = series[key] || {})[r.frac] = val(r); }
   chart("c-sc1", { type: "line", data: { labels: fracs.map(f => f * 100 + "%"), datasets: Object.entries(series).map(([k, s], i) => ({
       label: k, data: fracs.map(f => s[f] ?? null), borderColor: k.startsWith("spark") ? COLORS[i % 4] : ["#cf222e", "#bf8700", "#bf3989", "#1b7c83"][i % 4],
       borderDash: k.startsWith("spark") ? [] : [6, 4], spanGaps: false })) },
-    options: { scales: { y: { beginAtZero: true, title: { display: true, text: task === "train" ? "thời gian fit (s)" : "thời gian (s)" } } } } });
+    options: { scales: { y: { beginAtZero: true, title: { display: true, text: "tổng thời gian (s)" } } } } });
   const sp = runs.filter(r => r.engine === "spark"), cores = [...new Set(sp.map(r => r.cores))].sort((a, b) => a - b);
   chart("c-sc2", { type: "line", data: { labels: cores.map(c => c + " core"), datasets: fracs.map((f, i) => ({ label: f * 100 + "% dữ liệu", borderColor: COLORS[i],
       data: cores.map(c => { const r = sp.find(x => x.cores === c && x.frac === f); return r ? val(r) : null; }) })) },
-    options: { scales: { y: { beginAtZero: true, title: { display: true, text: "giây" } } } } });
+    options: { scales: { y: { beginAtZero: true, title: { display: true, text: "tổng thời gian (s)" } } } } });
   $("#t-sc").innerHTML = `<thead><tr><th>Engine</th><th>Tác vụ</th><th class="n">Dữ liệu</th><th class="n">Core</th><th>Trạng thái</th><th class="n">Tổng (s)</th><th class="n">Fit (s)</th><th class="n">RAM đỉnh (MB)</th><th class="n">Dòng</th><th class="n">PR-AUC</th></tr></thead><tbody>` +
-    sc.runs.map(r => `<tr><td>${r.engine}</td><td>${r.task}</td><td class="n">${r.frac * 100}%</td><td class="n">${r.cores}</td><td>${r.status === "ok" ? "ok" : `<span class="err">${r.status}</span>`}</td>
+    runs.map(r => `<tr><td>${r.engine}</td><td>${r.task}</td><td class="n">${r.frac * 100}%</td><td class="n">${r.cores}</td><td>${r.status === "ok" ? "ok" : `<span class="err">${r.status}</span>`}</td>
       <td class="n">${fmt(r.wall_s ?? r.elapsed_s, 1)}</td><td class="n">${fmt(r.fit_s, 1)}</td><td class="n">${fmt(r.peak_rss_mb)}</td><td class="n">${fmt(r.rows_out ?? r.rows_train)}</td><td class="n">${fmt(r.pr_auc, 4)}</td></tr>`).join("") + "</tbody>";
 }
 $("#sc-task").onchange = renderScale;

@@ -105,6 +105,6 @@ docker compose --profile batch run --rm batch python3 scripts/check_skew.py --da
 | `scorer` khởi động lại rồi dừng hẳn (tối đa 5 lần) | Xem lý do bằng `docker compose logs scorer`. Nếu là `UnknownHostException: spark-master`: các dịch vụ khác đang tắt, chạy lại `docker compose up -d`. Nếu thiếu `models/deploy.json` hoặc `models/binary/`: khôi phục bằng `git checkout models`, hoặc chép lại `colab_out/models/` từ Drive |
 | Web báo scorer đang chờ dữ liệu | Đây là hành vi bình thường: Structured Streaming chỉ chạy micro-batch khi Kafka có bản ghi mới |
 | Trang Phân tích file đứng ở 0 luồng | Job streaming còn đang nạp mô hình (1–3 phút sau khi bật) hoặc máy đang bận. Chờ thêm, hoặc xem `docker compose logs -f scorer` |
-| Trang web không có biểu đồ | Trang tải thư viện Chart.js từ Internet. Kiểm tra kết nối mạng; các bảng số liệu vẫn xem được |
+| Trang web không có biểu đồ | Thử tải lại trang bỏ cache (`Ctrl+Shift+R`); thư viện `chart.umd.min.js` đã được đóng gói sẵn trong `web/app/static/` nên trang chạy được cả khi không có Internet |
 | Muốn reset speed layer | `docker compose down -v`, rồi `docker compose up -d` |
 | Đường dẫn bị đổi khi dùng Git Bash | Đặt `export MSYS_NO_PATHCONV=1` |

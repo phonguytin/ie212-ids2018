@@ -28,8 +28,10 @@ MODELS_DIR = Path(os.environ.get("MODELS_DIR", "/opt/ids/models"))
 RESULTS_DIR = Path(os.environ.get("RESULTS_DIR", "/opt/ids/results"))
 DATA_DIR = Path(os.environ.get("DATA_DIR", "/data"))
 UPLOAD_MAX_ROWS = int(os.environ.get("UPLOAD_MAX_ROWS", "200000"))
+UPLOAD_MAX_BYTES = int(os.environ.get("UPLOAD_MAX_BYTES", str(128 * 1024 * 1024)))
 STATIC = Path(__file__).parent / "static"
 DEFAULT_BINS = 1000
+_JSON_CACHE: dict[Path, tuple[float, object]] = {}
 
 app = FastAPI(
     title="IDS2018 — Phát hiện xâm nhập mạng nhạy chi phí",
@@ -87,11 +89,17 @@ class ReplayStart(BaseModel):
 
 
 def _json(path: Path):
-    """Đọc file JSON UTF-8 nếu tồn tại, ngược lại trả về None."""
-    if path.exists():
-        with open(path, encoding="utf-8") as f:
-            return json.load(f)
-    return None
+    """Đọc file JSON UTF-8 nếu tồn tại (có cache theo mtime), ngược lại trả về None."""
+    if not path.exists():
+        return None
+    mtime = path.stat().st_mtime
+    cached = _JSON_CACHE.get(path)
+    if cached and cached[0] == mtime:
+        return cached[1]
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    _JSON_CACHE[path] = (mtime, data)
+    return data
 
 
 def _clean(doc: dict | None):
@@ -118,13 +126,14 @@ def get_config() -> dict:
     cfg = DB.config.find_one({"_id": "runtime"})
     if not cfg:
         d = deploy_info()
-        cfg = {
+        default_cfg = {
             "_id": "runtime",
             "threshold": d.get("default_threshold", 0.5),
             "c_fp": 1.0,
             "c_fn": float(d.get("default_ratio", 50)),
         }
-        DB.config.insert_one(cfg)
+        DB.config.update_one({"_id": "runtime"}, {"$setOnInsert": default_cfg}, upsert=True)
+        cfg = DB.config.find_one({"_id": "runtime"}) or default_cfg
     cfg.pop("_id", None)
     return cfg
 
@@ -243,6 +252,25 @@ def overview(
 
     cum = 0.0
     win = []
+    # Khi xem `src == "all"`, gộp các bản ghi cùng `window_start` (replay + upload) để không lặp mốc thời gian.
+    if src == "all" and all_docs:
+        merged: list[dict] = []
+        for d in all_docs:
+            if merged and merged[-1]["window_start"] == d["window_start"]:
+                m = merged[-1]
+                for k in keys:
+                    m[k] = m.get(k, 0) + d.get(k, 0)
+                for field in ("by_type", "by_label"):
+                    dst = m.setdefault(field, {})
+                    for t, n in (d.get(field) or {}).items():
+                        dst[t] = dst.get(t, 0) + n
+            else:
+                copy_d = dict(d)
+                copy_d["by_type"] = dict(d.get("by_type") or {})
+                copy_d["by_label"] = dict(d.get("by_label") or {})
+                merged.append(copy_d)
+        all_docs = merged
+
     start_idx = max(0, len(all_docs) - windows)
     for idx, d in enumerate(all_docs):
         for k in keys:
@@ -366,6 +394,9 @@ def reset():
     replayer.stop()
     for coll in ("alerts", "metrics", "upload_jobs", "upload_results"):
         DB[coll].delete_many({})
+    DB.scorer_status.update_one(
+        {"_id": "scorer"}, {"$set": {"total_rows": 0, "last_batch_rows": 0}}
+    )
     return {"ok": True}
 
 
@@ -377,14 +408,29 @@ def reset():
 @app.post("/api/upload", tags=["Phân tích file"], summary="Tải lên file CSV để phân tích")
 async def upload(file: UploadFile = File(...)):
     """Kiểm tra file CSV CICFlowMeter, tạo bản ghi job trước rồi đẩy dữ liệu vào Kafka."""
-    content = await file.read()
+    chunks: list[bytes] = []
+    total_bytes = 0
+    while chunk := await file.read(1024 * 1024):
+        total_bytes += len(chunk)
+        if total_bytes > UPLOAD_MAX_BYTES:
+            raise HTTPException(
+                413,
+                f"File vượt quá giới hạn {UPLOAD_MAX_BYTES // (1024 * 1024)} MB",
+            )
+        chunks.append(chunk)
+    content = b"".join(chunks)
+
+    req_features = deploy_info().get("features")
     try:
-        header, rows, skipped, truncated = P.parse_upload(content, UPLOAD_MAX_ROWS)
+        header, rows, skipped, truncated = P.parse_upload(
+            content, UPLOAD_MAX_ROWS, required_features=req_features
+        )
     except ValueError as e:
         raise HTTPException(400, f"File CSV không hợp lệ: {e}")
 
     job = P.new_job_id()
     total_rows = len(rows)
+    cfg_snapshot = get_config()
     # Ghi bản ghi job vào MongoDB trước khi chạy luồng gửi Kafka để tránh race condition.
     DB.upload_jobs.insert_one(
         {
@@ -397,13 +443,18 @@ async def upload(file: UploadFile = File(...)):
             "has_label": "label" in header,
             "created_at": int(time.time() * 1000),
             "published": False,
+            "error": None,
+            "config": cfg_snapshot,
         }
     )
 
     def mark_published():
         DB.upload_jobs.update_one({"_id": job}, {"$set": {"published": True}})
 
-    P.start_upload_publish(header, rows, job, on_done=mark_published)
+    def mark_error(err: str):
+        DB.upload_jobs.update_one({"_id": job}, {"$set": {"error": err}})
+
+    P.start_upload_publish(header, rows, job, on_done=mark_published, on_error=mark_error)
     return {"job": job, "total": total_rows, "skipped": skipped, "truncated": truncated}
 
 
@@ -441,7 +492,7 @@ def upload_job(job: str, limit: int = Query(100, ge=1, le=1000)):
         if is_alert:
             key = t or "?"
             by_type[key] = by_type.get(key, 0) + n
-        if lab:
+        if lab and lab.strip():
             is_attack = lab.strip().lower() != "benign"
             conf[("tp" if is_attack else "fp") if is_alert else ("fn" if is_attack else "tn")] += n
 
@@ -475,7 +526,7 @@ def upload_job(job: str, limit: int = Query(100, ge=1, le=1000)):
             "confusion": conf if j.get("has_label") else None,
             "p_hist": hist,
             "top_alerts": top,
-            "config": get_config(),
+            "config": j.get("config") or get_config(),
         }
     )
     return j

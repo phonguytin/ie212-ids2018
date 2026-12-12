@@ -134,6 +134,8 @@ Ngưỡng của mỗi fold chọn trên validation (9 ngày còn lại). Recall 
 | **Trung bình chi phí/1k (10 ngày)** | | **4,707** | **5,567** | **2,613** | **3,253** |
 | **Tổng chi phí** | | **32,156,394** | **43,023,382** | **22,364,878** | **31,508,267** |
 
+Mốc so sánh tầm thường (trung bình 10 ngày, tỷ lệ 1:50): **luôn cảnh báo** = 849/1k luồng (recall 1.000, FPR 1.000); **không bao giờ cảnh báo** = 7,559/1k luồng (recall 0.000, FPR 0.000).
+
 ### 3b. Độ ổn định theo seed (3 seed: 7, 42, 2024)
 
 Seed thay đổi cách chia 9 ngày huấn luyện thành train/validation và nửa tập train được lấy mẫu; ngày test và tham số mô hình giữ nguyên. Ô ghi trung bình ± độ lệch chuẩn; **in đậm** khi recall giữa các seed chênh nhau hơn 0,3.
@@ -157,10 +159,29 @@ Seed thay đổi cách chia 9 ngày huấn luyện thành train/validation và n
 | Decision Tree, 10 ngày | 5,515 | 5,567 | 3,599 | 4,894 ± 916 |
 | Random Forest, 10 ngày | 2,670 | 2,613 | 2,571 | 2,618 ± 41 |
 | Gradient-Boosted Trees, 10 ngày | 3,347 | 3,253 | 3,191 | 3,263 ± 64 |
+| *Mốc tầm thường: luôn cảnh báo*, 10 ngày | 849 | 849 | 849 | 849 ± 0 |
 | Logistic Regression, bỏ 16/02 và 21/02 (file thiếu dữ liệu) | 3,546 | 3,595 | 3,365 | 3,502 ± 99 |
 | Decision Tree, bỏ 16/02 và 21/02 (file thiếu dữ liệu) | 3,726 | 3,684 | 3,685 | 3,698 ± 19 |
 | Random Forest, bỏ 16/02 và 21/02 (file thiếu dữ liệu) | 3,220 | 3,094 | 3,039 | 3,118 ± 76 |
 | Gradient-Boosted Trees, bỏ 16/02 và 21/02 (file thiếu dữ liệu) | 3,926 | 3,859 | 3,799 | 3,861 ± 52 |
+| *Mốc tầm thường: luôn cảnh báo*, bỏ 16/02 và 21/02 (file thiếu dữ liệu) | 886 | 886 | 886 | 886 ± 0 |
+
+So sánh chi phí trung bình/1k luồng (10 ngày) qua cả 3 tỷ lệ chi phí (mốc *luôn cảnh báo* = 849):
+
+| Tỷ lệ | Mô hình | seed 7 | seed 42 | seed 2024 | Trung bình ± độ lệch |
+|---|---|---:|---:|---:|---:|
+| 1:10 | Logistic Regression | 1,287 | 1,286 | 1,282 | 1,285 ± 2 |
+| 1:10 | Decision Tree | 1,319 | 1,488 | 1,102 | 1,303 ± 158 |
+| 1:10 | Random Forest | 928 | 964 | 1,017 | 970 ± 36 |
+| 1:10 | Gradient-Boosted Trees | 1,260 | 1,150 | 1,228 | 1,213 ± 46 |
+| 1:50 | Logistic Regression | 4,426 | 4,707 | 4,233 | 4,455 ± 195 |
+| 1:50 | Decision Tree | 5,515 | 5,567 | 3,599 | 4,894 ± 916 |
+| 1:50 | Random Forest | 2,670 | 2,613 | 2,571 | 2,618 ± 41 |
+| 1:50 | Gradient-Boosted Trees | 3,347 | 3,253 | 3,191 | 3,263 ± 64 |
+| 1:100 | Logistic Regression | 4,906 | 5,171 | 4,965 | 5,014 ± 114 |
+| 1:100 | Decision Tree | 5,870 | 7,282 | 4,756 | 5,969 ± 1,034 |
+| 1:100 | Random Forest | 3,939 | 4,155 | 3,971 | 4,022 ± 95 |
+| 1:100 | Gradient-Boosted Trees | 3,514 | 2,818 | 3,444 | 3,259 ± 313 |
 
 ### 3c. Giải thích kết quả kịch bản 2
 
@@ -339,6 +360,8 @@ Random Forest (cấu hình `full`) huấn luyện trên 9 ngày còn lại, nên
 | tần suất | 1:50 | 0.376 | 0.508 | 0.072 | 0.027 | 0.056 | 231 | 9,425,732 |
 | tần suất | 1:100 | 0.083 | 0.883 | 0.446 | 0.309 | 0.496 | 605 | 4,769,116 |
 | *mô hình triển khai (đã thấy ngày này)* | 1:50 | 0.130 | 1.000 | 0.349 | 0.189 | – | 586 | 231,640 |
+| *mốc tầm thường: luôn cảnh báo* | mọi tỷ lệ | 0.000 | 1.000 | 1.000 | 1.000 | – | 1,000 | 663,808 |
+| *mốc tầm thường: không cảnh báo* | 1:50 | 1.000 | 0.000 | 0.000 | 0.000 | – | 0 | 19,047,150 |
 
 **2018-02-28** — 606,902 dòng thô / 458,133 vector khác nhau; 30.6% dòng thô có vector trùng với 9 ngày huấn luyện; nhãn: Benign 538,666, Infilteration 68,236
 
@@ -351,6 +374,8 @@ Random Forest (cấu hình `full`) huấn luyện trên 9 ngày còn lại, nên
 | tần suất | 1:50 | 0.408 | 0.182 | 0.153 | 0.050 | 0.046 | 156 | 2,872,624 |
 | tần suất | 1:100 | 0.263 | 0.248 | 0.210 | 0.090 | 0.086 | 214 | 5,243,961 |
 | *mô hình triển khai (đã thấy ngày này)* | 1:50 | 0.130 | 0.755 | 0.644 | 0.526 | – | 656 | 1,183,218 |
+| *mốc tầm thường: luôn cảnh báo* | mọi tỷ lệ | 0.000 | 1.000 | 1.000 | 1.000 | – | 1,000 | 538,666 |
+| *mốc tầm thường: không cảnh báo* | 1:50 | 1.000 | 0.000 | 0.000 | 0.000 | – | 0 | 3,411,800 |
 
 **2018-03-02** — 1,044,525 dòng thô / 771,587 vector khác nhau; 11.0% dòng thô có vector trùng với 9 ngày huấn luyện; nhãn: Benign 758,334, Bot 286,191
 
@@ -363,6 +388,8 @@ Random Forest (cấu hình `full`) huấn luyện trên 9 ngày còn lại, nên
 | tần suất | 1:50 | 0.386 | 0.202 | 0.219 | 0.207 | 0.039 | 214 | 11,591,637 |
 | tần suất | 1:100 | 0.081 | 0.990 | 0.584 | 0.500 | 0.538 | 696 | 722,664 |
 | *mô hình triển khai (đã thấy ngày này)* | 1:50 | 0.130 | 1.000 | 0.440 | 0.328 | – | 594 | 333,883 |
+| *mốc tầm thường: luôn cảnh báo* | mọi tỷ lệ | 0.000 | 1.000 | 1.000 | 1.000 | – | 1,000 | 758,334 |
+| *mốc tầm thường: không cảnh báo* | 1:50 | 1.000 | 0.000 | 0.000 | 0.000 | – | 0 | 14,309,550 |
 
 **Đo trực tiếp trên speed layer** (Kafka → Spark Structured Streaming → MongoDB, độ trễ = từ lúc gửi vào Kafka đến khi batch đã chấm điểm và ghi xong cảnh báo; khi có thêm mô hình đa lớp, mỗi batch chấm hai mô hình nên thời gian xử lý tăng):
 
