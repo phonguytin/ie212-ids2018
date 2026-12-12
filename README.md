@@ -44,16 +44,34 @@ Nét liền là luồng dữ liệu, nét đứt là cấu hình và điều khi
 * FastAPI 0.164.0, Uvicorn 0.54.0 (Python 3.12).
 * Bộ dữ liệu CSE-CIC-IDS2018 (10 file CSV định dạng CICFlowMeter).
 
+## Chạy nhanh
+
+Chỉ cần Docker Desktop và Git, **không cần tải bộ dữ liệu 6,9 GB**: repo đã kèm mô hình đã huấn luyện, toàn bộ kết quả và một file dữ liệu mẫu.
+
+```
+git clone https://github.com/phonguytin/ie212-ids2018.git
+cd ie212-ids2018
+docker compose up -d --build
+```
+
+1. Lần đầu Docker tải khoảng 1,5 GB (chiếm khoảng 5 GB ổ đĩa) và build image, mất 5–20 phút tuỳ mạng. Các lần sau chỉ mất khoảng 1 phút.
+2. Mở http://localhost:8000/upload, chọn file `samples/sample_upload_bot.csv` rồi bấm **Tải lên và chấm điểm**.
+3. Lần chấm đầu tiên chờ khoảng 2–4 phút vì Spark còn nạp mô hình. Kết quả đúng là **3.495 luồng, 2.097 cảnh báo, TP = 958, FP = 1.139, FN = 0**.
+4. Xem toàn bộ kết quả thực nghiệm dạng biểu đồ tại http://localhost:8000/experiments.
+5. Dừng hệ thống: `docker compose down`.
+
+Muốn phát lại lưu lượng thật của một ngày như trong demo thì làm thêm Bước 3 bên dưới. Gặp lỗi: xem mục *Xử lý sự cố* trong [HUONG_DAN_CHAY.md](HUONG_DAN_CHAY.md).
+
 ## Hướng dẫn cài đặt và thực thi
 
 ### Bước 1. Cài đặt Docker Desktop và Git
 
 * Tải và cài Docker Desktop: https://www.docker.com/products/docker-desktop/ và Git: https://git-scm.com/downloads
-* Cấp cho Docker ít nhất 8 GB RAM (khuyến nghị 16 GB). Với Docker Desktop dùng WSL 2, khai báo trong file `%UserProfile%\.wslconfig` rồi khởi động lại Docker Desktop:
+* Máy nên có 16 GB RAM trở lên; cấp cho Docker ít nhất 8 GB (hệ thống dùng khoảng 6–8 GB khi đang chấm điểm). Với Docker Desktop dùng WSL 2, khai báo trong file `%UserProfile%\.wslconfig` rồi khởi động lại Docker Desktop:
 
 ```
 [wsl2]
-memory=16GB
+memory=12GB
 ```
 
 * Kiểm tra cài đặt:
@@ -70,9 +88,11 @@ git clone https://github.com/phonguytin/ie212-ids2018.git
 cd ie212-ids2018
 ```
 
-### Bước 3. Tải bộ dữ liệu CSE-CIC-IDS2018
+### Bước 3. Tải bộ dữ liệu CSE-CIC-IDS2018 (có thể bỏ qua)
 
-* Tải 10 file CSV (6,9 GB) vào thư mục `data/` bằng AWS CLI. Bộ dữ liệu công khai nên không cần tài khoản AWS:
+* Chỉ cần khi muốn phát lại lưu lượng trên trang Tổng quan hoặc chạy lại batch layer trên máy. Trang Phân tích file và trang Thực nghiệm không cần bước này.
+* Để xem demo, tải **một ngày** là đủ: bấm vào link [Friday-02-03-2018 (Botnet, 336 MB)](https://cse-cic-ids2018.s3.amazonaws.com/Processed%20Traffic%20Data%20for%20ML%20Algorithms/Friday-02-03-2018_TrafficForML_CICFlowMeter.csv) hoặc [Wednesday-14-02-2018 (FTP/SSH brute force, 342 MB)](https://cse-cic-ids2018.s3.amazonaws.com/Processed%20Traffic%20Data%20for%20ML%20Algorithms/Wednesday-14-02-2018_TrafficForML_CICFlowMeter.csv), lưu vào thư mục `data/` và giữ nguyên tên file. Tải lại trang web là thấy file, không cần khởi động lại.
+* Để có đủ 10 file CSV (6,9 GB), dùng [AWS CLI](https://aws.amazon.com/cli/). Bộ dữ liệu công khai nên không cần tài khoản AWS:
 
 ```
 aws s3 cp --no-sign-request "s3://cse-cic-ids2018/Processed Traffic Data for ML Algorithms/" data/ --recursive
@@ -104,7 +124,7 @@ aws s3 cp --no-sign-request "s3://cse-cic-ids2018/Processed Traffic Data for ML 
 docker compose up -d --build
 ```
 
-* Theo dõi log của job streaming, đến khi thấy dòng `[scorer] running` là hệ thống đã sẵn sàng (nhấn `Ctrl+C` để thoát log):
+* Trang web mở được sau khoảng 1 phút, job streaming cần thêm 1–3 phút để nạp mô hình. Theo dõi log, đến khi thấy dòng `[scorer] running` là hệ thống đã sẵn sàng (nhấn `Ctrl+C` để thoát log):
 
 ```
 docker compose logs -f scorer
@@ -136,7 +156,7 @@ docker compose exec api python -m app.producer --file /data/Wednesday-14-02-2018
 
 ### Bước 7. Đánh giá độc lập với mô hình chưa thấy ngày phát lại (tuỳ chọn)
 
-* Mô hình trong `models/` đã thấy khoảng 70% dữ liệu của mọi ngày khi huấn luyện. Để đo speed layer một cách độc lập, huấn luyện một Random Forest không có ngày cần phát lại (cần Parquet ở `work/parquet`):
+* Mô hình trong `models/` đã thấy khoảng 70% dữ liệu của mọi ngày khi huấn luyện. Để đo speed layer một cách độc lập, huấn luyện một Random Forest không có ngày cần phát lại (cần Parquet ở `work/parquet`). Các lệnh ở bước này viết cho PowerShell; trên Linux/macOS thay `$env:TEN="giá trị"; lệnh` bằng `TEN="giá trị" lệnh`:
 
 ```
 $env:SPARK_DRIVER_MEMORY="11g"; docker compose --profile batch run --rm batch python3 -m ids.holdout --days 2018-03-02 --preset full --train-frac 0.5
@@ -156,7 +176,7 @@ $env:IDS_MODELS="./work/models_holdout/2018-03-02"; docker compose up -d; docker
 docker compose down
 ```
 
-* Muốn xoá sạch dữ liệu của speed layer (Kafka, MongoDB): chạy `docker compose down -v`, xoá thư mục `work/checkpoints/`, rồi `docker compose up -d`.
+* Cảnh báo, thống kê và cấu hình ngưỡng được giữ lại cho lần chạy sau. Muốn xoá sạch để chạy lại từ đầu (Kafka, MongoDB, vị trí đọc của Spark): `docker compose down -v`.
 * Xem thêm: [HUONG_DAN_CHAY.md](HUONG_DAN_CHAY.md) (biến môi trường, kiểm tra nhất quán batch/streaming, xử lý sự cố).
 
 ## Kết quả thực nghiệm
@@ -164,14 +184,55 @@ docker compose down
 | Câu hỏi | Kết quả chính |
 |---|---|
 | RQ1 | 32,95% bản ghi bị trùng lặp. Khi giữ trùng lặp và chia ngẫu nhiên, 35,72% dòng test có bản sao y hệt trong train; sau khi khử trùng lặp, PR-AUC giảm ở cả 4 mô hình (Random Forest 0,9835 → 0,9678; Decision Tree 0,9764 → 0,8886). |
-| RQ2 | Khả năng phát hiện họ tấn công chưa thấy không ổn định và phụ thuộc thuật toán: ngày 14/02 (BruteForce) chỉ GBT phát hiện được, ngày 02/03 (Bot) thì Random Forest và Logistic Regression đạt recall 0,97–0,99 còn GBT gần như bỏ sót. Random Forest có chi phí trung bình thấp nhất qua 3 seed. |
+| RQ2 | Khả năng phát hiện họ tấn công chưa thấy không ổn định và phụ thuộc thuật toán: ngày 14/02 (BruteForce) chỉ GBT phát hiện được ở cả 3 seed, ngày 02/03 (Bot) thì Random Forest và Logistic Regression đạt recall 0,97–0,99 còn GBT gần như bỏ sót. Ở tỷ lệ 1:50, Random Forest có chi phí trung bình thấp nhất ở cả 3 seed. |
 | RQ3 | Random Forest triển khai (ngưỡng 0,130 ở tỷ lệ 1:50) giảm chi phí 2,6% / 34,3% / 54,5% ở tỷ lệ 1:10 / 1:50 / 1:100 so với ngưỡng 0,5. |
 | RQ4 | Trên máy 50 GB RAM, scikit-learn huấn luyện nhanh hơn Spark khi dùng 4 hoặc 8 core (100% dữ liệu, 8 core: 233 so với 299 giây). Trong container giới hạn 8 GB RAM, pandas/scikit-learn bị tràn bộ nhớ từ mốc 50% dữ liệu, còn Spark chạy hết 100% dữ liệu. |
-| Streaming | Độ trễ đầu-cuối 9,8–11,1 giây với mô hình nhị phân + đa lớp, 5,4–5,5 giây với mô hình nhị phân. |
+| Streaming | Độ trễ đầu-cuối 9,8–11,1 giây với mô hình nhị phân + đa lớp, 5,4–5,5 giây với mô hình nhị phân (đo trên máy 12 CPU, 16 GB RAM cho Docker; máy yếu hơn hoặc đang bận có thể lâu gấp vài lần). |
+
+### So sánh 4 mô hình (kịch bản 1, tập test 1.623.938 luồng, tỷ lệ chi phí 1:50)
+
+| Mô hình | PR-AUC (còn trùng lặp) | PR-AUC (đã khử) | Ngưỡng tối ưu | Recall | Precision | Chi phí ở ngưỡng 0,5 | Chi phí ở ngưỡng tối ưu | Giảm |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Logistic Regression | 0,8819 | 0,8385 | 0,133 | 0,9609 | 0,2760 | 1.000.895 | 894.193 | 10,7% |
+| Decision Tree | 0,9764 | 0,8886 | 0,129 | 0,9716 | 0,4464 | 661.215 | 524.225 | 20,7% |
+| **Random Forest** | 0,9835 | 0,9678 | 0,130 | 0,9729 | 0,4699 | 745.628 | **489.789** | 34,3% |
+| Gradient-Boosted Trees | 0,9815 | 0,9666 | 0,113 | 0,9754 | 0,4184 | 761.750 | 517.098 | 32,1% |
+
+Trừ cột PR-AUC đầu tiên, mọi số liệu đo trên dữ liệu đã khử trùng lặp. Ngưỡng được chọn trên tập validation, chi phí tính trên tập test: `Cost = FP + 50·FN`.
 
 ![PR-AUC trước và sau khử trùng lặp](results/figures/s1_prauc_dup_vs_dedup.png)
 
 ![Chi phí ở ngưỡng 0,5 và ngưỡng tối ưu](results/figures/s1_cost_threshold_vs_05.png)
+
+### Phân loại 7 lớp (Random Forest)
+
+| Lớp | Số luồng test | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|
+| Benign | 1.424.104 | 0,9900 | 0,9921 | 0,9911 |
+| DoS | 29.438 | 0,9880 | 0,9994 | 0,9937 |
+| DDoS | 116.999 | 0,9895 | 0,9984 | 0,9940 |
+| BruteForce | 14.241 | 0,9985 | 0,9999 | 0,9992 |
+| WebAttack | 139 | 0,1262 | 0,7338 | 0,2154 |
+| Bot | 22.035 | 0,9997 | 0,9943 | 0,9970 |
+| Infiltration | 16.982 | 0,2564 | 0,1814 | 0,2125 |
+
+Weighted-F1 = 0,9833, macro-F1 = 0,7718. Hai lớp yếu là WebAttack (chỉ 139 luồng test) và Infiltration (82% bị nhận nhầm thành bình thường).
+
+![Ma trận nhầm lẫn của mô hình 7 lớp](results/figures/multiclass_confusion.png)
+
+### Ngày tấn công chưa thấy khi huấn luyện (kịch bản 2)
+
+![Recall và FPR trên từng ngày chưa thấy](results/figures/s2_lodo_recall.png)
+
+Cần đọc cả hai bên: recall cao mà FPR gần 1 nghĩa là mô hình báo động gần như mọi luồng bình thường (cả 4 mô hình ở ngày 16/02; Random Forest và GBT ở ngày 21/02).
+
+### Khả năng mở rộng (100% dữ liệu, tổng thời gian, máy 8 vCPU / 50 GB RAM)
+
+| Tác vụ | 1 core | 2 core | 4 core | 8 core |
+|---|---:|---:|---:|---:|
+| Spark: CSV → Parquet | 2.466 giây (×1,00) | 1.364 giây (×1,81) | 806 giây (×3,06) | 681 giây (×3,62) |
+| Spark: huấn luyện Random Forest | 838 giây (×1,00) | 504 giây (×1,66) | 350 giây (×2,40) | 299 giây (×2,80) |
+| scikit-learn: huấn luyện Random Forest | 1.101 giây (×1,00) | 570 giây (×1,93) | 302 giây (×3,65) | 233 giây (×4,73) |
 
 ![Khả năng mở rộng Spark và pandas/scikit-learn](results/figures/scalability.png)
 

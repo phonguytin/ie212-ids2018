@@ -8,7 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 from pymongo import MongoClient
 
@@ -20,7 +20,9 @@ def main():
     ap.add_argument("--src", default="replay", help="Nguồn dữ liệu cần tổng hợp (replay | upload)")
     a = ap.parse_args()
 
-    since = datetime.fromisoformat(a.since).replace(tzinfo=None)
+    since = datetime.fromisoformat(a.since)  # MongoDB trả datetime UTC không kèm múi giờ
+    if since.tzinfo:
+        since = since.astimezone(timezone.utc).replace(tzinfo=None)
     db = MongoClient(os.environ.get("MONGO_URI", "mongodb://mongo:27017"))["ids"]
     docs = list(
         db.metrics.find({"src": a.src, "window_start": {"$gte": since}}).sort("window_start", 1)

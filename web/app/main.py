@@ -66,8 +66,8 @@ async def validation_error_handler(_request, exc: RequestValidationError):
 class ConfigUpdate(BaseModel):
     """Tham số cập nhật cấu hình chi phí và ngưỡng phát hiện thời gian thực."""
 
-    c_fp: float | None = Field(None, gt=0, description="Chi phí một cảnh báo giả (False Positive)")
-    c_fn: float | None = Field(None, gt=0, description="Chi phí bỏ sót một cuộc tấn công (False Negative)")
+    c_fp: float | None = Field(None, ge=0.001, le=1e9, description="Chi phí một cảnh báo giả (False Positive)")
+    c_fn: float | None = Field(None, ge=0.001, le=1e9, description="Chi phí bỏ sót một cuộc tấn công (False Negative)")
     threshold: float | None = Field(None, ge=0.0, le=1.0, description="Ngưỡng xác suất cảnh báo thủ công [0, 1]")
     use_optimal: bool = Field(False, description="Tự động tính ngưỡng tối ưu chi phí từ histogram validation")
 
@@ -379,8 +379,8 @@ async def upload(file: UploadFile = File(...)):
     """Kiểm tra file CSV CICFlowMeter, tạo bản ghi job trước rồi đẩy dữ liệu vào Kafka."""
     content = await file.read()
     try:
-        header, rows = P.parse_upload(content, UPLOAD_MAX_ROWS)
-    except (ValueError, StopIteration) as e:
+        header, rows, skipped, truncated = P.parse_upload(content, UPLOAD_MAX_ROWS)
+    except ValueError as e:
         raise HTTPException(400, f"File CSV không hợp lệ: {e}")
 
     job = P.new_job_id()
@@ -391,6 +391,7 @@ async def upload(file: UploadFile = File(...)):
             "_id": job,
             "filename": file.filename,
             "total": total_rows,
+            "skipped": skipped,
             "scored": 0,
             "alerts": 0,
             "has_label": "label" in header,
@@ -403,7 +404,7 @@ async def upload(file: UploadFile = File(...)):
         DB.upload_jobs.update_one({"_id": job}, {"$set": {"published": True}})
 
     P.start_upload_publish(header, rows, job, on_done=mark_published)
-    return {"job": job, "total": total_rows, "truncated": total_rows >= UPLOAD_MAX_ROWS}
+    return {"job": job, "total": total_rows, "skipped": skipped, "truncated": truncated}
 
 
 @app.get("/api/uploads", tags=["Phân tích file"], summary="Danh sách 20 tác vụ tải file gần nhất")

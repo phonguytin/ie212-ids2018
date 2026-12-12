@@ -82,6 +82,10 @@ def _write_rows(rows):
 
     def flush(coll: str, docs: list[dict]):
         if docs:
+            # Mốc chấm điểm xong lấy lúc ghi, không phải lúc batch bắt đầu, để độ trễ hiển thị đúng.
+            scored_at = int(time.time() * 1000)
+            for doc in docs:
+                doc["scored_at"] = scored_at
             _cached_db()[coll].insert_many(docs, ordered=False)
             docs.clear()
 
@@ -339,7 +343,9 @@ def main():
         spark.readStream.format("kafka")
         .option("kafka.bootstrap.servers", bootstrap)
         .option("subscribe", topic)
-        .option("startingOffsets", os.environ.get("STARTING_OFFSETS", "latest"))
+        # Chỉ áp dụng cho lần chạy đầu (chưa có checkpoint): `earliest` để không bỏ sót luồng được
+        # gửi vào Kafka khi web đã mở nhưng job này còn đang nạp mô hình.
+        .option("startingOffsets", os.environ.get("STARTING_OFFSETS", "earliest"))
         .option("maxOffsetsPerTrigger", os.environ.get("MAX_OFFSETS_PER_TRIGGER", "20000"))
         .option("failOnDataLoss", "false")
         .load()

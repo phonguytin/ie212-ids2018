@@ -38,6 +38,13 @@ def make_producer() -> Producer:
     )
 
 
+def is_data_row(header: list[str], values: list[str]) -> bool:
+    """Dòng dữ liệu hợp lệ: đủ số cột và không phải dòng tiêu đề lặp giữa file CSV."""
+    if len(values) != len(header):
+        return False
+    return "label" not in header or values[header.index("label")].strip() != "Label"
+
+
 def row_message(
     header: list[str],
     values: list[str],
@@ -48,12 +55,10 @@ def row_message(
     job: str | None = None,
 ) -> bytes | None:
     """Đóng gói một dòng CSV thành bản tin JSON bytes để gửi lên Kafka (bỏ qua dòng lỗi/header lặp)."""
-    if len(values) != len(header):
+    if not is_data_row(header, values):
         return None
     d = dict(zip(header, values))
     label = d.get("label")
-    if label is not None and label.strip() == "Label":  # Dòng tiêu đề lặp giữa file CSV
-        return None
     f = {k: v for k, v in d.items() if k in NUMERIC}
     payload = {
         "uid": uid,
@@ -159,30 +164,48 @@ class Replayer:
             self.state["finished_at"] = int(time.time() * 1000)
 
 
-def parse_upload(content: bytes, max_rows: int) -> tuple[list[str], list[list[str]]]:
-    """Đọc và kiểm tra định dạng CSV chuẩn CICFlowMeter, giới hạn tối đa `max_rows` dòng."""
-    text = content.decode("utf-8", errors="replace")
+def parse_upload(
+    content: bytes, max_rows: int
+) -> tuple[list[str], list[tuple[int, list[str]]], int, bool]:
+    """Đọc và kiểm tra định dạng CSV chuẩn CICFlowMeter, giữ tối đa `max_rows` dòng hợp lệ.
+
+    Trả về (tiêu đề, [(vị trí trong file, giá trị)], số dòng bị bỏ qua, có bị cắt bớt không).
+    Dòng trống, dòng sai số cột và dòng tiêu đề lặp bị bỏ qua ngay tại đây, để số dòng báo cho
+    người dùng luôn bằng số dòng thật sự được gửi vào Kafka.
+    """
+    text = content.decode("utf-8-sig", errors="replace")
     reader = csv.reader(io.StringIO(text))
-    header = [S.canon(c) for c in next(reader)]
-    rows = []
-    for i, values in enumerate(reader):
-        if i >= max_rows:
-            break
-        rows.append(values)
-    missing = [c for c in S.CANDIDATE_FEATURES if c not in header]
-    if len(missing) > 10:
-        raise ValueError(f"file thiếu {len(missing)} cột đặc trưng, ví dụ: {missing[:8]}")
-    return header, rows
+    try:
+        header = [S.canon(c) for c in next(reader)]
+        missing = [c for c in S.CANDIDATE_FEATURES if c not in header]
+        if len(missing) > 10:
+            raise ValueError(f"file thiếu {len(missing)} cột đặc trưng, ví dụ: {missing[:8]}")
+        rows, skipped, truncated = [], 0, False
+        for i, values in enumerate(reader):
+            if not is_data_row(header, values):
+                skipped += 1
+            elif len(rows) >= max_rows:
+                truncated = True
+                break
+            else:
+                rows.append((i, values))
+    except StopIteration:
+        raise ValueError("file rỗng") from None
+    except csv.Error as e:
+        raise ValueError(f"không đọc được nội dung CSV ({e})") from None
+    if not rows:
+        raise ValueError("file không có dòng dữ liệu hợp lệ nào")
+    return header, rows, skipped, truncated
 
 
 def start_upload_publish(
-    header: list[str], rows: list[list[str]], job: str, on_done=None
+    header: list[str], rows: list[tuple[int, list[str]]], job: str, on_done=None
 ):
     """Đẩy toàn bộ dòng đã kiểm tra của file tải lên vào Kafka trên một luồng nền."""
 
     def run():
         producer = make_producer()
-        for i, values in enumerate(rows):
+        for i, values in rows:
             msg = row_message(header, values, "upload", f"{job}-{i}", i, None, job)
             if msg:
                 _send(producer, msg)
@@ -191,15 +214,6 @@ def start_upload_publish(
             on_done()
 
     threading.Thread(target=run, daemon=True).start()
-
-
-def publish_upload(
-    content: bytes, job: str, max_rows: int, on_done=None
-) -> tuple[int, list[str]]:
-    """Kiểm tra file CSV tải lên và đẩy dữ liệu vào Kafka trong luồng nền."""
-    header, rows = parse_upload(content, max_rows)
-    start_upload_publish(header, rows, job, on_done=on_done)
-    return len(rows), header
 
 
 def new_job_id() -> str:

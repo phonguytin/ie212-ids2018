@@ -1,6 +1,6 @@
 """Benchmark khả năng mở rộng: Spark (local[k]) so với pandas / scikit-learn trên dữ liệu *thật*.
 
-    python -m ids.bench prepare --input data --parquet work/parquet --out work/bench
+    python -m ids.bench prepare --data data --parquet work/parquet --bench work/bench
     python -m ids.bench all --fracs 0.25,0.5,1.0 --cores 1,2,4,8 --timeout 3600
     python -m ids.bench run --engine spark --task etl --frac 0.5 --cores 4     # chạy đơn lẻ
 

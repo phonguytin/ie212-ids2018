@@ -7,8 +7,8 @@ Tài liệu mô tả cách dựng lại toàn bộ hệ thống: batch layer tr�
 | Thành phần | Yêu cầu |
 |---|---|
 | Google Colab | Batch layer. Cấu hình mặc định dành cho Colab Pro High-RAM (8 vCPU, 50 GB RAM) |
-| Docker Desktop | Speed layer và serving layer. Cấp tối thiểu 8 GB RAM |
-| Dữ liệu | 10 file CSV của CSE-CIC-IDS2018 (6,9 GB) trong `data/`, tải theo [data/README.md](data/README.md) |
+| Docker Desktop | Speed layer và serving layer. Cấp tối thiểu 8 GB RAM (dùng khoảng 6–8 GB khi đang chấm điểm), nên đóng bớt ứng dụng nặng khi demo |
+| Dữ liệu (không bắt buộc) | Chỉ cần để phát lại lưu lượng hoặc chạy lại batch layer: 10 file CSV của CSE-CIC-IDS2018 (6,9 GB) trong `data/`, tải theo [data/README.md](data/README.md) |
 | Phiên bản (cố định trong image) | Spark 4.0.1 · Java 17 · Python 3.10 · Kafka 3.9.1 (KRaft) · MongoDB 8.0 |
 
 Repo kèm sẵn mô hình (`models/`) và kết quả (`results/`) của lần chạy batch trên Colab Pro. Vì vậy speed layer và serving layer chạy được ngay, không cần chạy batch trước.
@@ -16,8 +16,7 @@ Repo kèm sẵn mô hình (`models/`) và kết quả (`results/`) của lần c
 ## Khởi động nhanh
 
 ```bash
-docker compose build
-docker compose up -d
+docker compose up -d --build
 ```
 
 | Địa chỉ | Dịch vụ |
@@ -28,7 +27,11 @@ docker compose up -d
 | `localhost:29092` | Kafka, topic `flows` (4 partition) |
 | `mongodb://localhost:27017` | MongoDB, database `ids` |
 
-Job streaming sẵn sàng khi `docker compose logs scorer` in ra dòng `[scorer] running`.
+Trang web mở được sau khoảng 1 phút. Job streaming cần thêm 1–3 phút để nạp mô hình, và sẵn sàng khi `docker compose logs scorer` in ra dòng `[scorer] running`. File tải lên trước lúc đó vẫn được giữ trong Kafka và chấm điểm sau.
+
+Thử ngay không cần bộ dữ liệu: mở http://localhost:8000/upload, tải lên `samples/sample_upload_bot.csv`. Kết quả đúng: 3.495 luồng, 2.097 cảnh báo, TP = 958, FP = 1.139, FN = 0.
+
+Trừ trang web (cổng 8000), các cổng còn lại chỉ mở cho chính máy đang chạy, vì Kafka, MongoDB và Spark trong bản demo không đặt mật khẩu.
 
 ## Batch layer (Google Colab)
 
@@ -80,8 +83,8 @@ Job streaming nạp `models/deploy.json` khi khởi động. Sau khi chép mô h
 | `TRIGGER` | `2 seconds` | Chu kỳ micro-batch |
 | `MAX_OFFSETS_PER_TRIGGER` | `20000` | Số bản ghi tối đa mỗi micro-batch |
 | `METRIC_WINDOW` | `10 seconds` | Độ rộng cửa sổ thống kê |
-| `STARTING_OFFSETS` | `latest` | Vị trí bắt đầu đọc Kafka |
-| `MODELS_DIR`, `CHECKPOINT_DIR` | `/opt/ids/models`, `/opt/ids/work/checkpoints/scorer` | Thư mục mô hình và checkpoint |
+| `STARTING_OFFSETS` | `earliest` | Vị trí bắt đầu đọc Kafka ở lần chạy đầu tiên; các lần sau Spark đọc tiếp từ checkpoint |
+| `MODELS_DIR`, `CHECKPOINT_DIR` | `/opt/ids/models`, `/opt/ids/checkpoints/scorer` | Thư mục mô hình và checkpoint (checkpoint nằm trong volume `scorer-checkpoint`) |
 
 **Dữ liệu trong MongoDB** (database `ids`): `alerts`, `metrics` (cửa sổ 10 s), `upload_jobs`, `upload_results`, `config`, `scorer_status`. Có thể xem bằng MongoDB Compass, hoặc bằng lệnh `docker compose exec mongo mongosh ids`.
 
@@ -98,8 +101,10 @@ docker compose --profile batch run --rm batch python3 scripts/check_skew.py --da
 | Hiện tượng | Nguyên nhân và cách xử lý |
 |---|---|
 | Container thoát với mã 137, hoặc `OutOfMemoryError` | Thiếu bộ nhớ. Tăng RAM cho Docker hoặc giảm `SPARK_DRIVER_MEMORY` |
-| `port is already allocated` | Cổng đang bị tiến trình khác dùng, ví dụ một MongoDB cài sẵn dưới dạng service. Dừng tiến trình đó hoặc đổi cổng trong `docker-compose.yml` |
-| `scorer` khởi động lại liên tục | Thiếu `models/deploy.json` hoặc `models/binary/`. Khôi phục bằng `git checkout models`, hoặc chép lại `colab_out/models/` từ Drive |
+| `port is already allocated` | Cổng đang bị tiến trình khác dùng, ví dụ một MongoDB cài sẵn dưới dạng service. Dừng tiến trình đó hoặc đổi cổng trong `docker-compose.yml`. Hay gặp nhất: một bản khác của project còn đang chạy; tìm bằng `docker ps`, rồi chạy `docker compose down` trong thư mục của bản đó |
+| `scorer` khởi động lại rồi dừng hẳn (tối đa 5 lần) | Xem lý do bằng `docker compose logs scorer`. Nếu là `UnknownHostException: spark-master`: các dịch vụ khác đang tắt, chạy lại `docker compose up -d`. Nếu thiếu `models/deploy.json` hoặc `models/binary/`: khôi phục bằng `git checkout models`, hoặc chép lại `colab_out/models/` từ Drive |
 | Web báo scorer đang chờ dữ liệu | Đây là hành vi bình thường: Structured Streaming chỉ chạy micro-batch khi Kafka có bản ghi mới |
-| Muốn reset speed layer | `docker compose down -v`, xoá `work/checkpoints/`, rồi `docker compose up -d` |
+| Trang Phân tích file đứng ở 0 luồng | Job streaming còn đang nạp mô hình (1–3 phút sau khi bật) hoặc máy đang bận. Chờ thêm, hoặc xem `docker compose logs -f scorer` |
+| Trang web không có biểu đồ | Trang tải thư viện Chart.js từ Internet. Kiểm tra kết nối mạng; các bảng số liệu vẫn xem được |
+| Muốn reset speed layer | `docker compose down -v`, rồi `docker compose up -d` |
 | Đường dẫn bị đổi khi dùng Git Bash | Đặt `export MSYS_NO_PATHCONV=1` |

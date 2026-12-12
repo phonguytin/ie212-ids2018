@@ -40,7 +40,7 @@ $("#go").onclick = async () => {
   $("#go").disabled = true; $("#msg").textContent = "Đang tải lên…";
   try {
     const r = await api("/api/upload", { method: "POST", body: fd });
-    $("#msg").textContent = `Đã đưa ${fmt(r.total)} luồng vào Kafka${r.truncated ? " (đã cắt bớt theo giới hạn)" : ""}.`;
+    $("#msg").textContent = `Đã đưa ${fmt(r.total)} luồng vào Kafka${r.truncated ? " (đã cắt bớt theo giới hạn)" : ""}${r.skipped ? `, bỏ qua ${fmt(r.skipped)} dòng trống hoặc sai định dạng` : ""}.`;
     job = r.job; location.hash = job; watch();
   } catch (e) { $("#msg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
   $("#go").disabled = false;

@@ -1,5 +1,7 @@
 # Tóm tắt kết quả thực nghiệm
 
+Cách viết số trong file này: dấu chấm ngăn phần thập phân, dấu phẩy ngăn hàng nghìn (1,364.4 là một nghìn ba trăm sáu mươi bốn phẩy bốn). Ý nghĩa các từ viết tắt xem tại [README.md](README.md).
+
 ## 1. Chất lượng dữ liệu
 
 | Chỉ số | Giá trị |
@@ -261,21 +263,21 @@ Macro-F1 = 0.7718, weighted-F1 = 0.9833
 
 | Engine | Tác vụ | Dữ liệu | Core | Trạng thái | Tổng (s) | Fit (s) | RAM đỉnh (MB) |
 |---|---|---:|---:|---|---:|---:|---:|
-| spark | etl | 25% | 1 | ok | 662.8 | nan | 6257.8 |
-| spark | etl | 25% | 2 | ok | 395.3 | nan | 11906.0 |
-| spark | etl | 25% | 4 | ok | 255.5 | nan | 10947.4 |
-| spark | etl | 25% | 8 | ok | 209.6 | nan | 16078.8 |
-| spark | etl | 50% | 1 | ok | 1245.9 | nan | 11299.2 |
-| spark | etl | 50% | 2 | ok | 733.8 | nan | 8688.4 |
-| spark | etl | 50% | 4 | ok | 417.4 | nan | 11576.0 |
-| spark | etl | 50% | 8 | ok | 365.9 | nan | 12362.5 |
-| spark | etl | 100% | 1 | ok | 2465.9 | nan | 10653.8 |
-| spark | etl | 100% | 2 | ok | 1364.4 | nan | 9902.0 |
-| spark | etl | 100% | 4 | ok | 806.2 | nan | 15840.7 |
-| spark | etl | 100% | 8 | ok | 680.8 | nan | 13693.5 |
-| pandas | etl | 25% | 1 | ok | 139.1 | nan | 5587.9 |
-| pandas | etl | 50% | 1 | ok | 300.5 | nan | 11012.3 |
-| pandas | etl | 100% | 1 | ok | 778.0 | nan | 21875.4 |
+| spark | etl | 25% | 1 | ok | 662.8 | – | 6257.8 |
+| spark | etl | 25% | 2 | ok | 395.3 | – | 11906.0 |
+| spark | etl | 25% | 4 | ok | 255.5 | – | 10947.4 |
+| spark | etl | 25% | 8 | ok | 209.6 | – | 16078.8 |
+| spark | etl | 50% | 1 | ok | 1245.9 | – | 11299.2 |
+| spark | etl | 50% | 2 | ok | 733.8 | – | 8688.4 |
+| spark | etl | 50% | 4 | ok | 417.4 | – | 11576.0 |
+| spark | etl | 50% | 8 | ok | 365.9 | – | 12362.5 |
+| spark | etl | 100% | 1 | ok | 2465.9 | – | 10653.8 |
+| spark | etl | 100% | 2 | ok | 1364.4 | – | 9902.0 |
+| spark | etl | 100% | 4 | ok | 806.2 | – | 15840.7 |
+| spark | etl | 100% | 8 | ok | 680.8 | – | 13693.5 |
+| pandas | etl | 25% | 1 | ok | 139.1 | – | 5587.9 |
+| pandas | etl | 50% | 1 | ok | 300.5 | – | 11012.3 |
+| pandas | etl | 100% | 1 | ok | 778.0 | – | 21875.4 |
 | spark | train | 25% | 1 | ok | 238.2 | 181.6 | 5191.5 |
 | spark | train | 25% | 2 | ok | 138.4 | 97.4 | 6947.4 |
 | spark | train | 25% | 4 | ok | 112.2 | 72.5 | 14570.3 |
@@ -300,6 +302,14 @@ Macro-F1 = 0.7718, weighted-F1 = 0.9833
 | sklearn | train | 100% | 2 | ok | 569.9 | 548.0 | 20585.2 |
 | sklearn | train | 100% | 4 | ok | 301.8 | 284.0 | 20585.5 |
 | sklearn | train | 100% | 8 | ok | 232.7 | 215.0 | 20599.1 |
+
+### 5a. Mức tăng tốc khi thêm core (100% dữ liệu, tính theo tổng thời gian)
+
+| Tác vụ | 1 core | 2 core | 4 core | 8 core |
+|---|---:|---:|---:|---:|
+| Spark: CSV → Parquet | 2,466 s (×1.00) | 1,364 s (×1.81) | 806 s (×3.06) | 681 s (×3.62) |
+| Spark: huấn luyện RF | 838 s (×1.00) | 504 s (×1.66) | 350 s (×2.40) | 299 s (×2.80) |
+| scikit-learn: huấn luyện RF | 1,101 s (×1.00) | 570 s (×1.93) | 302 s (×3.65) | 233 s (×4.73) |
 
 ### 5b. Khi giới hạn bộ nhớ
 

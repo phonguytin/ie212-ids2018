@@ -39,4 +39,9 @@ docker compose --profile batch run --rm batch python3 -m ids.train scenario1
 docker compose --profile batch run --rm batch python3 -m ids.figures
 ```
 
+Lưu ý:
+
+* Cần đủ dữ liệu trong `data/` ([cách tải](../../data/README.md)) và nên tắt hệ thống demo trước (`docker compose down`) để đủ RAM.
+* Các lệnh này ghi đè `results/` và `models/` có sẵn trong repo. Muốn lấy lại bản gốc: `git checkout results models`.
+
 Đầu mỗi file có phần mô tả và các tham số. Phương pháp chi tiết: [docs/PHUONG_PHAP.md](../../docs/PHUONG_PHAP.md).

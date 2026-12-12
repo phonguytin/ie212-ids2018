@@ -43,6 +43,12 @@
 const $ = s => document.querySelector(s);
 async function loadFiles() {
   const fs = await api("/api/files");
+  if (!fs.length) {
+    $("#start").disabled = true;
+    $("#file").innerHTML = `<option>Chưa có file CSV trong thư mục data/</option>`;
+    $("#replay-state").innerHTML = `Thử ngay không cần tải dữ liệu: trang <a href="/upload">Phân tích file</a> với samples/sample_upload_bot.csv`;
+    return;
+  }
   $("#file").innerHTML = fs.map(f => `<option value="${esc(f.name)}">${esc(f.name.replace("_TrafficForML_CICFlowMeter.csv", ""))} (${fmt(f.size / 2 ** 20)} MB)</option>`).join("");
 }
 $("#start").onclick = async () => {
@@ -59,7 +65,7 @@ async function refresh() {
   let o;
   try { o = await api(`/api/overview?src=${$("#src").value}`); } catch (e) { $("#kpis").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
   const t = o.totals, r = o.replay || {};
-  $("#replay-state").innerHTML = r.running ? `<span class="dot on"></span>Đang phát ${esc(r.file)} · đã gửi ${fmt(r.sent)}`
+  if (r.running || r.file) $("#replay-state").innerHTML = r.running ? `<span class="dot on"></span>Đang phát ${esc(r.file)} · đã gửi ${fmt(r.sent)}`
     : (r.file ? `Đã dừng · đã gửi ${fmt(r.sent)} luồng từ ${esc(r.file)}` : "") + (r.error ? ` <span class="err">${esc(r.error)}</span>` : "");
   $("#kpis").innerHTML = [
     kpi("Luồng đã chấm điểm", fmt(t.n), `${fmt(t.labeled)} có nhãn`),

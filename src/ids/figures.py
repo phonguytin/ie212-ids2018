@@ -535,11 +535,38 @@ def _section_scalability(res: Path, fig_dir: Path, md: list[str], plt):
             "|---|---|---:|---:|---|---:|---:|---:|",
         ]
         for r_ in sc["runs"]:
+            fit = f"{r_['fit_s']:.1f}" if r_.get("fit_s") is not None else "–"
             md.append(
                 f"| {r_['engine']} | {r_['task']} | {r_['frac']:.0%} | {r_['cores']} | {r_['status']} | "
-                f"{r_.get('wall_s', r_['elapsed_s']):.1f} | {r_.get('fit_s', float('nan')):.1f} | "
-                f"{r_.get('peak_rss_mb', float('nan'))} |"
+                f"{r_.get('wall_s', r_['elapsed_s']):.1f} | {fit} | {r_.get('peak_rss_mb', '–')} |"
             )
+
+        # Tăng tốc = thời gian với 1 core / thời gian với k core, trên 100% dữ liệu.
+        full = {
+            (x["engine"], x["task"], x["cores"]): x["wall_s"]
+            for x in sc["runs"]
+            if x["frac"] == 1.0 and x["status"] == "ok" and x.get("wall_s")
+        }
+        cores = sorted({k[2] for k in full})
+        md += [
+            "\n### 5a. Mức tăng tốc khi thêm core (100% dữ liệu, tính theo tổng thời gian)\n",
+            "| Tác vụ | " + " | ".join(f"{c} core" for c in cores) + " |",
+            "|---|" + "---:|" * len(cores),
+        ]
+        for label, eng, task in (
+            ("Spark: CSV → Parquet", "spark", "etl"),
+            ("Spark: huấn luyện RF", "spark", "train"),
+            ("scikit-learn: huấn luyện RF", "sklearn", "train"),
+        ):
+            base = full.get((eng, task, 1))
+            if base:
+                cells = [
+                    f"{full[eng, task, c]:,.0f} s (×{base / full[eng, task, c]:.2f})"
+                    if (eng, task, c) in full
+                    else "–"
+                    for c in cores
+                ]
+                md.append(f"| {label} | " + " | ".join(cells) + " |")
 
         _, axes = plt.subplots(1, 2, figsize=(10, 3.6))
         for ax, task in zip(axes, ("etl", "train")):
@@ -699,7 +726,12 @@ def main():
         }
     )
 
-    md: list[str] = ["# Tóm tắt kết quả thực nghiệm\n"]
+    md: list[str] = [
+        "# Tóm tắt kết quả thực nghiệm\n",
+        "Cách viết số trong file này: dấu chấm ngăn phần thập phân, dấu phẩy ngăn hàng nghìn "
+        "(1,364.4 là một nghìn ba trăm sáu mươi bốn phẩy bốn). "
+        "Ý nghĩa các từ viết tắt xem tại [README.md](README.md).\n",
+    ]
     _section_quality(res, fig_dir, md, plt)
     _section_data_checks(res, fig_dir, md, plt)
     _section_scenario1(res, fig_dir, md, plt)

@@ -34,12 +34,16 @@ services:
       KAFKA_NUM_PARTITIONS: 4
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
       KAFKA_LOG_RETENTION_HOURS: 6
-    ports: ["29092:29092"]
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    # Keep the topic across `down`/`up`, in step with the scorer checkpoint. `down -v` wipes both.
+    volumes: [kafka-data:/var/lib/kafka/data]
+    ports: ["127.0.0.1:29092:29092"]
     healthcheck:
-      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
-      interval: 10s
-      timeout: 10s
-      retries: 12
+      # A port check: kafka-topics.sh would start a new JVM on every probe and slow the scorer down.
+      test: ["CMD", "nc", "-z", "localhost", "9092"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
 
   kafka-init:
     image: apache/kafka:3.9.1
@@ -50,19 +54,19 @@ services:
 
   mongo:
     image: mongo:8.0
-    ports: ["27017:27017"]
+    ports: ["127.0.0.1:27017:27017"]
     volumes: [mongo-data:/data/db]
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
-      interval: 10s
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/27017"]
+      interval: 5s
       timeout: 5s
-      retries: 12
+      retries: 30
 
   spark-master:
     <<: *spark
     hostname: spark-master
     command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master", "--host", "spark-master"]
-    ports: ["8080:8080", "7077:7077"]
+    ports: ["127.0.0.1:8080:8080", "127.0.0.1:7077:7077"]
 
   spark-worker-1: &worker
     <<: *spark
@@ -70,14 +74,14 @@ services:
     depends_on: [spark-master]
     command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker",
               "--cores", "2", "--memory", "2g", "--webui-port", "8081", "spark://spark-master:7077"]
-    ports: ["8081:8081"]
+    ports: ["127.0.0.1:8081:8081"]
 
   spark-worker-2:
     <<: *worker
     hostname: spark-worker-2
     command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker",
               "--cores", "2", "--memory", "2g", "--webui-port", "8082", "spark://spark-master:7077"]
-    ports: ["8082:8082"]
+    ports: ["127.0.0.1:8082:8082"]
 
   scorer:
     <<: *spark
@@ -92,7 +96,11 @@ services:
       KAFKA_BOOTSTRAP: kafka:9092
       SPARK_MASTER: spark://spark-master:7077
       MODELS_DIR: /opt/ids/models
-      CHECKPOINT_DIR: /opt/ids/work/checkpoints/scorer
+      CHECKPOINT_DIR: /opt/ids/checkpoints/scorer
+    volumes:
+      - ./src:/opt/ids/src:ro
+      - ${IDS_MODELS:-./models}:/opt/ids/models:ro
+      - scorer-checkpoint:/opt/ids/checkpoints
     command: ["/opt/spark/bin/spark-submit", "--master", "spark://spark-master:7077",
               "--conf", "spark.driver.host=scorer", "--conf", "spark.driver.bindAddress=0.0.0.0",
               "--conf", "spark.executor.memory=1500m", "--conf", "spark.executor.cores=2",
@@ -101,8 +109,8 @@ services:
               "--conf", "spark.executorEnv.MONGO_DB=ids",
               "--conf", "spark.executorEnv.PYTHONPATH=/opt/ids/src:/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.9-src.zip",
               "/opt/ids/src/ids/stream_scorer.py"]
-    ports: ["4040:4040"]
-    restart: on-failure
+    ports: ["127.0.0.1:4040:4040"]
+    restart: on-failure:5
 
   api:
     build: { context: ., dockerfile: web/Dockerfile }
@@ -137,4 +145,6 @@ services:
     entrypoint: []
 
 volumes:
+  kafka-data:
   mongo-data:
+  scorer-checkpoint:
