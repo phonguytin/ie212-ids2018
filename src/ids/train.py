@@ -2,7 +2,7 @@
 
     python -m ids.train scenario1   # Kịch bản 1: chia ngẫu nhiên phân tầng (có vs không trùng lặp)
     python -m ids.train scenario2   # Kịch bản 2: leave-one-day-out trên dữ liệu đã khử trùng lặp
-    python -m ids.train multiclass  # Random Forest đa lớp cho 7 họ tấn công
+    python -m ids.train multiclass  # Random Forest 7 lớp (Benign và 6 họ tấn công)
     python -m ids.train all
 
 Tham số phổ biến:
@@ -147,7 +147,7 @@ def binary_pipeline(name: str, features: list[str], preset: str = "full", weight
 
 
 def multiclass_pipeline(features: list[str], preset: str = "full"):
-    """Tạo Spark ML Pipeline Random Forest phân loại 7 họ tấn công."""
+    """Tạo Spark ML Pipeline Random Forest phân loại 7 lớp (Benign và 6 họ tấn công)."""
     from pyspark.ml import Pipeline
     from pyspark.ml.classification import RandomForestClassifier
 
@@ -346,7 +346,7 @@ def scenario2(spark, a) -> dict:
 
 
 def multiclass(spark, a) -> dict:
-    """Huấn luyện Random Forest đa lớp (7 họ tấn công) trên dữ liệu đã khử trùng lặp."""
+    """Huấn luyện Random Forest 7 lớp (Benign và 6 họ tấn công) trên dữ liệu đã khử trùng lặp."""
     import numpy as np
     from pyspark.sql import functions as F
 

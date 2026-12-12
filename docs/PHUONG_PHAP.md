@@ -11,7 +11,7 @@ Tài liệu này giữ phần mô tả kỹ thuật chi tiết của đồ án. 
 * Loại các cột định danh `flow_id, src_ip, src_port, dst_ip, dst_port, timestamp` để mô hình không học thuộc IP/cổng/khung giờ tấn công của mạng thí nghiệm. Loại thêm các cột hằng số.
 * Khử trùng lặp trên toàn bộ đặc trưng + nhãn (`groupBy` có `dup_count`), đồng thời đếm các vector đặc trưng giống hệt nhau nhưng mang nhãn khác nhau (nhiễu nhãn, xem Liu et al. 2022).
 
-**Mô hình** (`ids.train`): Logistic Regression, Decision Tree, Random Forest, GBT cho bài toán nhị phân; Random Forest cho 7 họ tấn công. Mỗi mô hình là một `PipelineModel` gồm `SQLTransformer` (điền 0 cho giá trị lỗi, `sign(x)·log(1+|x|)`), `VectorAssembler`, `StandardScaler` (chỉ cho LR, chỉ fit trên train) và bộ phân lớp. Vì phần tiền xử lý nằm trong mô hình nên batch và streaming dùng cùng một phép biến đổi. Trọng số lớp `N / (K·N_c)` tính trên tập train.
+**Mô hình** (`ids.train`): Logistic Regression, Decision Tree, Random Forest, GBT cho bài toán nhị phân; Random Forest cho bài toán 7 lớp (bình thường và 6 họ tấn công). Mỗi mô hình là một `PipelineModel` gồm `SQLTransformer` (điền 0 cho giá trị lỗi, `sign(x)·log(1+|x|)`), `VectorAssembler`, `StandardScaler` (chỉ cho LR, chỉ fit trên train) và bộ phân lớp. Vì phần tiền xử lý nằm trong mô hình nên batch và streaming dùng cùng một phép biến đổi. Trọng số lớp `N / (K·N_c)` tính trên tập train.
 
 **Đánh giá**
 * Kịch bản 1: chia train/val/test 70/15/15 theo hash của id dòng (cùng điểm cắt cho mọi nhãn nên phân tầng theo nhãn), chạy trên dữ liệu có trùng lặp và đã khử trùng lặp. Báo cáo thêm tỷ lệ dòng test có bản sao y hệt trong train.

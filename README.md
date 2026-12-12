@@ -15,7 +15,7 @@
 
 Phát hiện xâm nhập mạng (IDS) là lớp phòng thủ quan trọng của một trung tâm điều hành an ninh mạng (SOC). Bộ dữ liệu CSE-CIC-IDS2018 (16,23 triệu luồng mạng, 6,9 GB, thu trong 10 ngày) được dùng rất rộng rãi và nhiều công trình báo cáo accuracy trên 99%. Tuy nhiên, các khảo sát gần đây cho thấy phần lớn công trình không mô tả cách làm sạch và cách chia tập, giữ nguyên bản ghi trùng lặp khi chia ngẫu nhiên, và dùng độ đo không phản ánh chi phí vận hành thật: bỏ sót một cuộc tấn công đắt hơn nhiều so với một báo động nhầm.
 
-Đề tài xây dựng hệ thống học máy phân tán trên Apache Spark, xử lý toàn bộ 16 triệu luồng của CSE-CIC-IDS2018 để phát hiện luồng mạng độc hại (bài toán nhị phân và đa lớp 7 họ tấn công). Ngưỡng cảnh báo được chọn theo **chi phí** (`Cost = c_FP·FP + c_FN·FN`) thay vì accuracy. Mô hình sau khi huấn luyện được triển khai thời gian thực qua Kafka → Spark Structured Streaming → MongoDB, kèm trang web cho người vận hành. Đề tài trả lời 4 câu hỏi nghiên cứu:
+Đề tài xây dựng hệ thống học máy phân tán trên Apache Spark, xử lý toàn bộ 16 triệu luồng của CSE-CIC-IDS2018 để phát hiện luồng mạng độc hại (bài toán nhị phân và bài toán 7 lớp: bình thường và 6 họ tấn công). Ngưỡng cảnh báo được chọn theo **chi phí** (`Cost = c_FP·FP + c_FN·FN`) thay vì accuracy. Mô hình sau khi huấn luyện được triển khai thời gian thực qua Kafka → Spark Structured Streaming → MongoDB, kèm trang web cho người vận hành. Đề tài trả lời 4 câu hỏi nghiên cứu:
 
 * RQ1: Trùng lặp dữ liệu làm kết quả đánh giá lạc quan đến mức nào?
 * RQ2: Mô hình có phát hiện được họ tấn công ở ngày chưa thấy khi huấn luyện không?
@@ -166,7 +166,7 @@ docker compose down
 | RQ1 | 32,95% bản ghi bị trùng lặp. Khi giữ trùng lặp và chia ngẫu nhiên, 35,72% dòng test có bản sao y hệt trong train; sau khi khử trùng lặp, PR-AUC giảm ở cả 4 mô hình (Random Forest 0,9835 → 0,9678; Decision Tree 0,9764 → 0,8886). |
 | RQ2 | Khả năng phát hiện họ tấn công chưa thấy không ổn định và phụ thuộc thuật toán: ngày 14/02 (BruteForce) chỉ GBT phát hiện được, ngày 02/03 (Bot) thì Random Forest và Logistic Regression đạt recall 0,97–0,99 còn GBT gần như bỏ sót. Random Forest có chi phí trung bình thấp nhất qua 3 seed. |
 | RQ3 | Random Forest triển khai (ngưỡng 0,130 ở tỷ lệ 1:50) giảm chi phí 2,6% / 34,3% / 54,5% ở tỷ lệ 1:10 / 1:50 / 1:100 so với ngưỡng 0,5. |
-| RQ4 | Trên máy 50 GB RAM, scikit-learn huấn luyện nhanh hơn Spark. Trong container giới hạn 8 GB RAM, pandas/scikit-learn bị tràn bộ nhớ từ mốc 50% dữ liệu, còn Spark chạy hết 100% dữ liệu. |
+| RQ4 | Trên máy 50 GB RAM, scikit-learn huấn luyện nhanh hơn Spark khi dùng 4 hoặc 8 core (100% dữ liệu, 8 core: 233 so với 299 giây). Trong container giới hạn 8 GB RAM, pandas/scikit-learn bị tràn bộ nhớ từ mốc 50% dữ liệu, còn Spark chạy hết 100% dữ liệu. |
 | Streaming | Độ trễ đầu-cuối 9,8–11,1 giây với mô hình nhị phân + đa lớp, 5,4–5,5 giây với mô hình nhị phân. |
 
 ![PR-AUC trước và sau khử trùng lặp](results/figures/s1_prauc_dup_vs_dedup.png)

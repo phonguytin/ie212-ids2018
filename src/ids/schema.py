@@ -68,7 +68,7 @@ MODEL_NAMES = {
 
 
 def label_family(label: str | None) -> str:
-    """Ánh xạ 15 nhãn gốc (kể cả lỗi chính tả gốc trong bộ dữ liệu) về 7 họ tấn công."""
+    """Ánh xạ 15 nhãn gốc (kể cả lỗi chính tả gốc trong bộ dữ liệu) về 7 lớp (Benign và 6 họ tấn công)."""
     s = (label or "").strip().lower()
     if s in ("", "benign"):
         return "Benign"
