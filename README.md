@@ -251,6 +251,7 @@ Cần đọc cả hai bên: recall cao mà FPR gần 1 nghĩa là mô hình báo
 | `results/` | Kết quả thực nghiệm: JSON, biểu đồ `figures/`, bảng tổng hợp `summary.md` |
 | `data/` | 10 file CSV gốc (không đưa lên git, tải theo Bước 3) |
 | `samples/` | File CSV mẫu cho trang Phân tích file |
+| `tests/` | 15 bài kiểm thử tự động cho đánh giá chi phí, producer, scorer và API web (`test_core.py`, `test_web.py`) |
 | `docs/` | Báo cáo, slide, kịch bản, video demo, đề cương, phương pháp chi tiết, ghi chú notebook |
 
 ## Tài liệu tham khảo

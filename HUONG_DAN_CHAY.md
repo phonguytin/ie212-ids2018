@@ -86,7 +86,7 @@ Job streaming nạp `models/deploy.json` khi khởi động. Sau khi chép mô h
 | `STARTING_OFFSETS` | `earliest` | Vị trí bắt đầu đọc Kafka ở lần chạy đầu tiên; các lần sau Spark đọc tiếp từ checkpoint |
 | `MODELS_DIR`, `CHECKPOINT_DIR` | `/opt/ids/models`, `/opt/ids/checkpoints/scorer` | Thư mục mô hình và checkpoint (checkpoint nằm trong volume `scorer-checkpoint`) |
 
-**Dữ liệu trong MongoDB** (database `ids`): `alerts`, `metrics` (cửa sổ 10 s), `upload_jobs`, `upload_results`, `config`, `scorer_status`. Có thể xem bằng MongoDB Compass, hoặc bằng lệnh `docker compose exec mongo mongosh ids`.
+**Dữ liệu trong MongoDB** (database `ids`, 7 collection): `alerts`, `metrics` (cửa sổ 10 s), `upload_jobs`, `upload_results`, `config`, `config_history`, `scorer_status`. Có thể xem bằng MongoDB Compass, hoặc bằng lệnh `docker compose exec mongo mongosh ids`.
 
 ## Kiểm tra nhất quán batch / streaming
 
