@@ -8,6 +8,8 @@
 | `figures/` | 9 biểu đồ, xem giải thích tại [figures/README.md](figures/README.md) | `ids.figures` |
 | `quality_report.json` | Số dòng, dòng lỗi, tỷ lệ trùng lặp theo từng nhãn | `ids.etl` |
 | `data_checks.json` | Kiểm tra file CSV gốc: có bị cắt mất dòng không, có đủ giờ không | `scripts/check_truncation.py` |
+| `label_checks.json` | Đối chiếu nhãn FTP-BruteForce, SlowHTTPTest, Infiltration trong CSV gốc với Liu et al. (2022); đếm luồng ngắn và giá trị cửa sổ TCP theo nhãn, đối chiếu với Engelen et al. (2021) | `scripts/check_labels.py` |
+| `stat_tests.json` | Kiểm định thống kê chi phí của 4 mô hình ở kịch bản 2; điểm của kịch bản 1 khi cân lại thành phần nhãn | `scripts/stat_tests.py` |
 | `scenario1.json` | Kịch bản 1: chia ngẫu nhiên, có và không có trùng lặp | `ids.train scenario1` |
 | `scenario2.json` | Kịch bản 2: kiểm tra trên ngày chưa thấy (seed 42) | `ids.train scenario2` |
 | `seeds/s7/`, `seeds/s2024/` | Kịch bản 2 chạy lại với seed 7 và 2024, để xem kết quả có ổn định không | `ids.train scenario2 --seed` |
@@ -17,6 +19,7 @@
 | `scalability_mem8g.json` | Cùng phép đo, khi chỉ có 8 GB RAM | `ids.bench` |
 | `holdout.json` | Đánh giá mô hình trên 3 ngày giữ lại, dùng cho phần thời gian thực | `ids.holdout` |
 | `stream_eval.json` | Độ chính xác và độ trễ khi phát lại dữ liệu qua Kafka | Tổng hợp từ các lần phát lại |
+| `stream_eval_1job.json` | Đo lại độ trễ bản 2 job và bản 1 job trong cùng điều kiện | Tổng hợp từ các lần phát lại |
 
 ## Các từ viết tắt
 

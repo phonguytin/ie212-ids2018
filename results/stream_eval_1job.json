@@ -1,0 +1,62 @@
+{
+  "note": "Đo lại bản 2 job và bản 1 job mỗi micro-batch trong cùng điều kiện. Phát lại Friday-02-03-2018 từ start_pct 23.59, 20.000 luồng mỗi lượt, mỗi mức tốc độ một lượt, sau 4.000 luồng làm nóng. Mô hình triển khai (RF nhị phân + RF đa lớp), ngưỡng 0.130. Cụm Spark 2 worker x 2 core trên Docker Desktop. Lúc đo máy chạy đồng thời hai cụm Docker, nên độ trễ cao hơn stream_eval.json và chỉ dùng để so hai bản với nhau. Số liệu lấy từ scripts/stream_report.py.",
+  "measured": "2026-12-13",
+  "runs": [
+    {
+      "scorer": "2 job Spark mỗi batch",
+      "commit": "6db193d",
+      "rate": 400,
+      "flows": 20000,
+      "alerts": 15534,
+      "tp": 12506,
+      "fp": 3028,
+      "fn": 0,
+      "tn": 4466,
+      "avg_latency_s": 30.6219949,
+      "avg_queue_s": 10.5165749,
+      "avg_batch_s": 20.10542
+    },
+    {
+      "scorer": "2 job Spark mỗi batch",
+      "commit": "6db193d",
+      "rate": 1000,
+      "flows": 20000,
+      "alerts": 15534,
+      "tp": 12506,
+      "fp": 3028,
+      "fn": 0,
+      "tn": 4466,
+      "avg_latency_s": 39.860406,
+      "avg_queue_s": 12.411786,
+      "avg_batch_s": 27.44862
+    },
+    {
+      "scorer": "1 job Spark mỗi batch",
+      "commit": "b01c78e",
+      "rate": 400,
+      "flows": 20000,
+      "alerts": 15534,
+      "tp": 12506,
+      "fp": 3028,
+      "fn": 0,
+      "tn": 4466,
+      "avg_latency_s": 14.72317875,
+      "avg_queue_s": 5.09570275,
+      "avg_batch_s": 9.627476
+    },
+    {
+      "scorer": "1 job Spark mỗi batch",
+      "commit": "b01c78e",
+      "rate": 1000,
+      "flows": 20000,
+      "alerts": 15534,
+      "tp": 12506,
+      "fp": 3028,
+      "fn": 0,
+      "tn": 4466,
+      "avg_latency_s": 16.02586995,
+      "avg_queue_s": 4.72205995,
+      "avg_batch_s": 11.30381
+    }
+  ]
+}
