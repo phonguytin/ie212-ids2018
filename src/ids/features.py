@@ -6,8 +6,6 @@ tự xử lý phần còn lại, loại bỏ hoàn toàn nguy cơ sai lệch gi�
 """
 from __future__ import annotations
 
-from pyspark.ml.feature import SQLTransformer, StandardScaler, VectorAssembler
-
 
 def _clean(col_name: str) -> str:
     """Thay thế NULL, NaN và +-Infinity bằng 0.0 trong biểu thức Spark SQL."""
@@ -31,6 +29,8 @@ def _slog(col_name: str) -> str:
 
 def feature_stages(feature_cols: list[str], prefix: str, scale: bool):
     """Tạo chuỗi stage biến đổi cột số thô thành vector `{prefix}vec` (hoặc `{prefix}scaled`)."""
+    from pyspark.ml.feature import SQLTransformer, StandardScaler, VectorAssembler
+
     select = ", ".join(f"{_slog(c)} AS `{prefix}{c}`" for c in feature_cols)
     stages = [
         SQLTransformer(statement=f"SELECT *, {select} FROM __THIS__"),

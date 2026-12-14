@@ -96,6 +96,16 @@ Script dưới đây chấm điểm cùng một ngày dữ liệu theo hai đư�
 docker compose --profile batch run --rm batch python3 scripts/check_skew.py --day 2018-02-14
 ```
 
+## Chạy kiểm thử tự động
+
+Thư mục `tests/` có 18 bài kiểm thử cho phần tính chi phí, lọc đặc trưng, producer, scorer và API web. Sau khi đã build image, chạy ở thư mục gốc của project:
+
+```bash
+docker run --rm -v "${PWD}:/repo:ro" -w /repo -e PYTHONDONTWRITEBYTECODE=1 ids2018-web:1.0 sh -c "pip install -q --root-user-action=ignore numpy==2.2.6 && python -m unittest discover -s tests"
+```
+
+Kết quả đúng: `Ran 18 tests` và `OK`. Lệnh cần Internet để cài `numpy` vào container tạm. Với Git Bash, đặt `export MSYS_NO_PATHCONV=1` trước khi chạy.
+
 ## Xử lý sự cố
 
 | Hiện tượng | Nguyên nhân và cách xử lý |

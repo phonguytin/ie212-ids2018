@@ -62,6 +62,33 @@ def load(spark, parquet_dir: str, variant: str):
     return spark.read.parquet(str(Path(parquet_dir) / variant))
 
 
+def select_features(
+    all_features: list[str], drop_features: list[str] | None = None
+) -> tuple[list[str], list[str]]:
+    """Lọc danh sách đặc trưng sau khi loại bỏ các cột chỉ định bởi `--drop-features`.
+
+    Trả về `(features_kept, features_dropped)`. Báo lỗi ngay nếu có tên cột không tồn tại
+    hoặc loại bỏ hết toàn bộ đặc trưng.
+    """
+    if not drop_features:
+        return list(all_features), []
+    dropped: list[str] = []
+    seen: set[str] = set()
+    for raw in drop_features:
+        col = raw.strip()
+        if col and col not in seen:
+            seen.add(col)
+            dropped.append(col)
+    valid = set(all_features)
+    unknown = [c for c in dropped if c not in valid]
+    if unknown:
+        raise ValueError(f"Đặc trưng không tồn tại trong danh sách đầu vào: {unknown}")
+    kept = [c for c in all_features if c not in seen]
+    if not kept:
+        raise ValueError("Không thể loại bỏ toàn bộ đặc trưng đầu vào")
+    return kept, dropped
+
+
 def random_split(df, seed: int, val: float = 0.15, test: float = 0.15):
     """Chia train/val/test phân tầng theo hash(rid, seed).
 
@@ -212,7 +239,7 @@ def scenario1(spark, a) -> dict:
     from pyspark.sql import functions as F
 
     meta = read_json(Path(a.parquet) / "meta.json")
-    feats = meta["features"]
+    feats, dropped = select_features(meta["features"], getattr(a, "drop_features", None))
     res = {
         "scenario": "random_split",
         "seed": a.seed,
@@ -221,6 +248,9 @@ def scenario1(spark, a) -> dict:
         "features": feats,
         "variants": {},
     }
+    if dropped:
+        res["dropped_features"] = dropped
+        log(f"kịch bản 1: bỏ {len(dropped)} đặc trưng ({', '.join(dropped)}), còn {len(feats)} đặc trưng")
     work_models = Path(a.work) / "models" / "scenario1"
 
     for variant in ("clean", "dedup"):
@@ -297,21 +327,31 @@ def deploy_best(res: dict, feats: list[str], a):
 def scenario2(spark, a) -> dict:
     """Kịch bản 2 (leave-one-day-out): huấn luyện trên 9 ngày (85/15 train/val), test 1 ngày giữ lại."""
     meta = read_json(Path(a.parquet) / "meta.json")
-    feats = meta["features"]
+    feats, dropped = select_features(meta["features"], getattr(a, "drop_features", None))
+    if dropped:
+        log(f"kịch bản 2: bỏ {len(dropped)} đặc trưng ({', '.join(dropped)}), còn {len(feats)} đặc trưng")
     df = load(spark, a.parquet, "dedup").cache()
     days = a.days or meta["days"]
     out_path = Path(a.results) / "scenario2.json"
-    res = (
-        read_json(out_path)
-        if (a.resume and out_path.exists())
-        else {
+    if a.resume and out_path.exists():
+        res = read_json(out_path)
+        prev_dropped = res.get("dropped_features", [])
+        if prev_dropped != dropped:
+            raise ValueError(
+                f"Không thể --resume vì khác danh sách --drop-features "
+                f"(file cũ: {prev_dropped}, lần chạy này: {dropped})"
+            )
+    else:
+        res = {
             "scenario": "leave_one_day_out",
             "seed": a.seed,
             "preset": a.preset,
             "train_frac": a.train_frac,
             "folds": {},
         }
-    )
+        if dropped:
+            res["features"] = feats
+            res["dropped_features"] = dropped
 
     for day in days:
         if day in res["folds"] and all(m in res["folds"][day]["models"] for m in a.models):
@@ -351,7 +391,9 @@ def multiclass(spark, a) -> dict:
     from pyspark.sql import functions as F
 
     meta = read_json(Path(a.parquet) / "meta.json")
-    feats = meta["features"]
+    feats, dropped = select_features(meta["features"], getattr(a, "drop_features", None))
+    if dropped:
+        log(f"đa lớp: bỏ {len(dropped)} đặc trưng ({', '.join(dropped)}), còn {len(feats)} đặc trưng")
     fam_idx = F.create_map(
         *[x for f, i in S.FAMILY_INDEX.items() for x in (F.lit(f), F.lit(float(i)))]
     )
@@ -430,12 +472,20 @@ def main():
         help="Tỷ lệ lấy mẫu phân tầng chỉ trên tập train (giữ nguyên nhãn hiếm)",
     )
     ap.add_argument("--days", default=None, help="Kịch bản 2: danh sách ngày test cách nhau bởi dấu phẩy")
+    ap.add_argument(
+        "--drop-features",
+        default=None,
+        help="Danh sách tên đặc trưng cần loại bỏ (cách nhau bởi dấu phẩy) cho thí nghiệm đối chứng",
+    )
     ap.add_argument("--resume", action="store_true", help="Kịch bản 2: bỏ qua các fold đã hoàn tất")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--master", default=None)
     a = ap.parse_args()
     a.models = [m.strip() for m in a.models.split(",") if m.strip()]
     a.days = a.days.split(",") if a.days else None
+    a.drop_features = (
+        [c.strip() for c in a.drop_features.split(",") if c.strip()] if a.drop_features else []
+    )
 
     spark = get_spark(f"ids-train-{a.what}", a.master)
     if a.what in ("scenario1", "all"):

@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "web"))
 from ids import evaluate as E  # noqa: E402
 from ids import schema as S  # noqa: E402
 from ids.stream_scorer import _aggregate_groups, _safe_mongo_key  # noqa: E402
+from ids.train import select_features  # noqa: E402
 
 
 def _import_producer():
@@ -255,6 +256,39 @@ class TestProducerAndScorer(unittest.TestCase):
         self.assertEqual(inc["by_type.Bot"], 3)
         self.assertEqual(inc["by_label.Bot"], 3)
         self.assertEqual(jobs["abc123"], [5, 3])
+
+
+class TestFeatureSelection(unittest.TestCase):
+    def test_select_features_default_keeps_all(self):
+        deploy = json.loads((ROOT / "models" / "deploy.json").read_text(encoding="utf-8"))
+        feats = deploy["features"]
+        kept, dropped = select_features(feats, None)
+        self.assertEqual(kept, feats)
+        self.assertEqual(dropped, [])
+        self.assertEqual(len(kept), 69)
+
+    def test_select_features_drops_tcp_shortcut_columns(self):
+        deploy = json.loads((ROOT / "models" / "deploy.json").read_text(encoding="utf-8"))
+        feats = deploy["features"]
+        to_drop = [
+            "init_fwd_win_byts",
+            "tot_fwd_pkts",
+            "fwd_header_len",
+            "fwd_seg_size_min",
+            "subflow_fwd_pkts",
+            "init_fwd_win_byts",  # trùng lặp phải tự khử
+        ]
+        kept, dropped = select_features(feats, to_drop)
+        self.assertEqual(len(dropped), 5)
+        self.assertEqual(len(kept), 64)
+        for col in dropped:
+            self.assertNotIn(col, kept)
+
+    def test_select_features_rejects_unknown_or_empty(self):
+        with self.assertRaises(ValueError):
+            select_features(["a", "b"], ["c"])
+        with self.assertRaises(ValueError):
+            select_features(["a", "b"], ["a", "b"])
 
 
 if __name__ == "__main__":

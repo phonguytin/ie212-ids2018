@@ -83,8 +83,9 @@ function chart(id, cfg) {
     }
     return null;
   }
-  if (charts[id]) { charts[id].data = cfg.data; if (cfg.options) charts[id].options = cfg.options; charts[id].update("none"); return charts[id]; }
+  // Ghép tuỳ chọn mặc định trước cả khi vẽ lại, nếu không biểu đồ sẽ co sai kích thước khi đổi cỡ cửa sổ.
   cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false, animation: false }, cfg.options || {});
+  if (charts[id]) { charts[id].data = cfg.data; charts[id].options = cfg.options; charts[id].update("none"); return charts[id]; }
   charts[id] = new Chart(document.getElementById(id), cfg);
   return charts[id];
 }

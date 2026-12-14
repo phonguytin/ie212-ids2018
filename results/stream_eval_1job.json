@@ -58,5 +58,123 @@
       "avg_queue_s": 4.72205995,
       "avg_batch_s": 11.30381
     }
-  ]
+  ],
+  "remeasured": {
+    "measured": "2026-12-14",
+    "note": "Đo lại lần hai trên cùng dữ liệu và cùng cách làm, mỗi mức tốc độ hai lượt, sau 4.000 luồng làm nóng. Chạy xong bản 1 job rồi mới đến bản 2 job, chỉ bật một cụm Docker. Số liệu lấy từ /api/overview của web, làm tròn 2 chữ số. Độ trễ vẫn cao hơn stream_eval.json nên cũng chỉ dùng để so hai bản với nhau.",
+    "runs": [
+      {
+        "scorer": "1 job Spark mỗi batch",
+        "commit": "83bd7ce",
+        "rate": 400,
+        "flows": 20000,
+        "alerts": 15534,
+        "tp": 12506,
+        "fp": 3028,
+        "fn": 0,
+        "tn": 4466,
+        "avg_latency_s": 13.65,
+        "avg_queue_s": 4.71,
+        "avg_batch_s": 8.94
+      },
+      {
+        "scorer": "1 job Spark mỗi batch",
+        "commit": "83bd7ce",
+        "rate": 1000,
+        "flows": 20000,
+        "alerts": 15534,
+        "tp": 12506,
+        "fp": 3028,
+        "fn": 0,
+        "tn": 4466,
+        "avg_latency_s": 18.54,
+        "avg_queue_s": 6.15,
+        "avg_batch_s": 12.39
+      },
+      {
+        "scorer": "1 job Spark mỗi batch",
+        "commit": "83bd7ce",
+        "rate": 400,
+        "flows": 20000,
+        "alerts": 15534,
+        "tp": 12506,
+        "fp": 3028,
+        "fn": 0,
+        "tn": 4466,
+        "avg_latency_s": 13.47,
+        "avg_queue_s": 4.7,
+        "avg_batch_s": 8.77
+      },
+      {
+        "scorer": "1 job Spark mỗi batch",
+        "commit": "83bd7ce",
+        "rate": 1000,
+        "flows": 20000,
+        "alerts": 15534,
+        "tp": 12506,
+        "fp": 3028,
+        "fn": 0,
+        "tn": 4466,
+        "avg_latency_s": 16.94,
+        "avg_queue_s": 5.25,
+        "avg_batch_s": 11.69
+      },
+      {
+        "scorer": "2 job Spark mỗi batch",
+        "commit": "6db193d",
+        "rate": 400,
+        "flows": 20000,
+        "alerts": 15534,
+        "tp": 12506,
+        "fp": 3028,
+        "fn": 0,
+        "tn": 4466,
+        "avg_latency_s": 20.13,
+        "avg_queue_s": 6.94,
+        "avg_batch_s": 13.19
+      },
+      {
+        "scorer": "2 job Spark mỗi batch",
+        "commit": "6db193d",
+        "rate": 1000,
+        "flows": 20000,
+        "alerts": 15534,
+        "tp": 12506,
+        "fp": 3028,
+        "fn": 0,
+        "tn": 4466,
+        "avg_latency_s": 23.31,
+        "avg_queue_s": 7.98,
+        "avg_batch_s": 15.32
+      },
+      {
+        "scorer": "2 job Spark mỗi batch",
+        "commit": "6db193d",
+        "rate": 400,
+        "flows": 20000,
+        "alerts": 15534,
+        "tp": 12506,
+        "fp": 3028,
+        "fn": 0,
+        "tn": 4466,
+        "avg_latency_s": 17.86,
+        "avg_queue_s": 6.09,
+        "avg_batch_s": 11.78
+      },
+      {
+        "scorer": "2 job Spark mỗi batch",
+        "commit": "6db193d",
+        "rate": 1000,
+        "flows": 20000,
+        "alerts": 15534,
+        "tp": 12506,
+        "fp": 3028,
+        "fn": 0,
+        "tn": 4466,
+        "avg_latency_s": 21.54,
+        "avg_queue_s": 7.33,
+        "avg_batch_s": 14.2
+      }
+    ]
+  }
 }

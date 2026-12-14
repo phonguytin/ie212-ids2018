@@ -19,7 +19,7 @@
 | `scalability_mem8g.json` | Cùng phép đo, khi chỉ có 8 GB RAM | `ids.bench` |
 | `holdout.json` | Đánh giá mô hình trên 3 ngày giữ lại, dùng cho phần thời gian thực | `ids.holdout` |
 | `stream_eval.json` | Độ chính xác và độ trễ khi phát lại dữ liệu qua Kafka | Tổng hợp từ các lần phát lại |
-| `stream_eval_1job.json` | Đo lại độ trễ bản 2 job và bản 1 job trong cùng điều kiện | Tổng hợp từ các lần phát lại |
+| `stream_eval_1job.json` | Đo lại độ trễ bản 2 job và bản 1 job trên cùng dữ liệu và cấu hình, hai đợt | Tổng hợp từ các lần phát lại |
 
 ## Các từ viết tắt
 
