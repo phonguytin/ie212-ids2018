@@ -19,3 +19,9 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Báo cáo, slide, video demo và file khoá tạm Office (chỉ giữ cục bộ, không đưa lên git)
+docs/*.docx
+docs/*.pptx
+docs/*.mp4
+~$*
