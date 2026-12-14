@@ -1,0 +1,334 @@
+{
+ "scenario2_cost": {
+  "10_days": {
+   "1:10": {
+    "mean_cost_per_1k": {
+     "lr": 1284.7,
+     "dt": 1303.1,
+     "rf": 969.7,
+     "gbt": 1212.9,
+     "always_alert": 848.8
+    },
+    "friedman": {
+     "statistic": 0.36,
+     "p_chi2": 0.9484,
+     "p_permutation": 0.9691,
+     "mean_ranks": {
+      "lr": 2.4,
+      "dt": 2.4,
+      "rf": 2.5,
+      "gbt": 2.7
+     }
+    },
+    "cheapest": "rf",
+    "wilcoxon_vs_cheapest": {
+     "lr": {
+      "n": 10,
+      "days_first_cheaper": 5,
+      "p": 0.625,
+      "p_holm": 1.0
+     },
+     "dt": {
+      "n": 10,
+      "days_first_cheaper": 5,
+      "p": 0.9219,
+      "p_holm": 1.0
+     },
+     "gbt": {
+      "n": 10,
+      "days_first_cheaper": 5,
+      "p": 0.8457,
+      "p_holm": 1.0
+     }
+    },
+    "wilcoxon_cheapest_vs_always_alert": {
+     "n": 10,
+     "days_first_cheaper": 5,
+     "p": 0.625
+    }
+   },
+   "1:50": {
+    "mean_cost_per_1k": {
+     "lr": 4455.3,
+     "dt": 4893.7,
+     "rf": 2618.0,
+     "gbt": 3263.3,
+     "always_alert": 848.8
+    },
+    "friedman": {
+     "statistic": 6.24,
+     "p_chi2": 0.1005,
+     "p_permutation": 0.1014,
+     "mean_ranks": {
+      "lr": 3.1,
+      "dt": 2.7,
+      "rf": 1.7,
+      "gbt": 2.5
+     }
+    },
+    "cheapest": "rf",
+    "wilcoxon_vs_cheapest": {
+     "lr": {
+      "n": 10,
+      "days_first_cheaper": 9,
+      "p": 0.0098,
+      "p_holm": 0.0293
+     },
+     "dt": {
+      "n": 10,
+      "days_first_cheaper": 7,
+      "p": 0.084,
+      "p_holm": 0.168
+     },
+     "gbt": {
+      "n": 10,
+      "days_first_cheaper": 7,
+      "p": 0.1309,
+      "p_holm": 0.168
+     }
+    },
+    "wilcoxon_cheapest_vs_always_alert": {
+     "n": 10,
+     "days_first_cheaper": 6,
+     "p": 0.6953
+    }
+   },
+   "1:100": {
+    "mean_cost_per_1k": {
+     "lr": 5014.2,
+     "dt": 5969.4,
+     "rf": 4021.7,
+     "gbt": 3258.6,
+     "always_alert": 848.8
+    },
+    "friedman": {
+     "statistic": 3.36,
+     "p_chi2": 0.3394,
+     "p_permutation": 0.3453,
+     "mean_ranks": {
+      "lr": 2.9,
+      "dt": 2.5,
+      "rf": 1.9,
+      "gbt": 2.7
+     }
+    },
+    "cheapest": "gbt",
+    "wilcoxon_vs_cheapest": {
+     "lr": {
+      "n": 10,
+      "days_first_cheaper": 6,
+      "p": 0.4316,
+      "p_holm": 0.8633
+     },
+     "dt": {
+      "n": 10,
+      "days_first_cheaper": 5,
+      "p": 0.625,
+      "p_holm": 0.8633
+     },
+     "rf": {
+      "n": 10,
+      "days_first_cheaper": 2,
+      "p": 0.2754,
+      "p_holm": 0.8262
+     }
+    },
+    "wilcoxon_cheapest_vs_always_alert": {
+     "n": 10,
+     "days_first_cheaper": 4,
+     "p": 0.2754
+    }
+   }
+  },
+  "8_days_without_truncated": {
+   "1:10": {
+    "mean_cost_per_1k": {
+     "lr": 1061.0,
+     "dt": 986.1,
+     "rf": 1030.2,
+     "gbt": 917.1,
+     "always_alert": 886.4
+    },
+    "friedman": {
+     "statistic": 0.45,
+     "p_chi2": 0.9297,
+     "p_permutation": 0.9581,
+     "mean_ranks": {
+      "lr": 2.5,
+      "dt": 2.25,
+      "rf": 2.62,
+      "gbt": 2.62
+     }
+    },
+    "cheapest": "gbt",
+    "wilcoxon_vs_cheapest": {
+     "lr": {
+      "n": 8,
+      "days_first_cheaper": 3,
+      "p": 0.8438,
+      "p_holm": 1.0
+     },
+     "dt": {
+      "n": 8,
+      "days_first_cheaper": 4,
+      "p": 1.0,
+      "p_holm": 1.0
+     },
+     "rf": {
+      "n": 8,
+      "days_first_cheaper": 4,
+      "p": 0.9453,
+      "p_holm": 1.0
+     }
+    },
+    "wilcoxon_cheapest_vs_always_alert": {
+     "n": 8,
+     "days_first_cheaper": 5,
+     "p": 1.0
+    }
+   },
+   "1:50": {
+    "mean_cost_per_1k": {
+     "lr": 3502.2,
+     "dt": 3698.1,
+     "rf": 3117.5,
+     "gbt": 3861.4,
+     "always_alert": 886.4
+    },
+    "friedman": {
+     "statistic": 3.15,
+     "p_chi2": 0.3691,
+     "p_permutation": 0.3885,
+     "mean_ranks": {
+      "lr": 3.0,
+      "dt": 2.5,
+      "rf": 1.88,
+      "gbt": 2.62
+     }
+    },
+    "cheapest": "rf",
+    "wilcoxon_vs_cheapest": {
+     "lr": {
+      "n": 8,
+      "days_first_cheaper": 7,
+      "p": 0.0391,
+      "p_holm": 0.1172
+     },
+     "dt": {
+      "n": 8,
+      "days_first_cheaper": 5,
+      "p": 0.3125,
+      "p_holm": 0.625
+     },
+     "gbt": {
+      "n": 8,
+      "days_first_cheaper": 5,
+      "p": 0.3125,
+      "p_holm": 0.625
+     }
+    },
+    "wilcoxon_cheapest_vs_always_alert": {
+     "n": 8,
+     "days_first_cheaper": 4,
+     "p": 0.4609
+    }
+   },
+   "1:100": {
+    "mean_cost_per_1k": {
+     "lr": 6001.1,
+     "dt": 4899.5,
+     "rf": 4856.6,
+     "gbt": 3867.2,
+     "always_alert": 886.4
+    },
+    "friedman": {
+     "statistic": 2.85,
+     "p_chi2": 0.4153,
+     "p_permutation": 0.4512,
+     "mean_ranks": {
+      "lr": 3.0,
+      "dt": 2.12,
+      "rf": 2.12,
+      "gbt": 2.75
+     }
+    },
+    "cheapest": "gbt",
+    "wilcoxon_vs_cheapest": {
+     "lr": {
+      "n": 8,
+      "days_first_cheaper": 5,
+      "p": 0.5469,
+      "p_holm": 1.0
+     },
+     "dt": {
+      "n": 8,
+      "days_first_cheaper": 3,
+      "p": 0.9453,
+      "p_holm": 1.0
+     },
+     "rf": {
+      "n": 8,
+      "days_first_cheaper": 2,
+      "p": 0.4609,
+      "p_holm": 1.0
+     }
+    },
+    "wilcoxon_cheapest_vs_always_alert": {
+     "n": 8,
+     "days_first_cheaper": 3,
+     "p": 0.25
+    }
+   }
+  }
+ },
+ "scenario1_reweighted": {
+  "lr": {
+   "pr_auc": {
+    "clean": 0.8819,
+    "clean_reweighted": 0.8074,
+    "dedup": 0.8385
+   },
+   "roc_auc": {
+    "clean": 0.9653,
+    "clean_reweighted": 0.953,
+    "dedup": 0.9573
+   }
+  },
+  "dt": {
+   "pr_auc": {
+    "clean": 0.9764,
+    "clean_reweighted": 0.958,
+    "dedup": 0.8886
+   },
+   "roc_auc": {
+    "clean": 0.9915,
+    "clean_reweighted": 0.9877,
+    "dedup": 0.9822
+   }
+  },
+  "rf": {
+   "pr_auc": {
+    "clean": 0.9835,
+    "clean_reweighted": 0.9708,
+    "dedup": 0.9678
+   },
+   "roc_auc": {
+    "clean": 0.993,
+    "clean_reweighted": 0.9898,
+    "dedup": 0.9889
+   }
+  },
+  "gbt": {
+   "pr_auc": {
+    "clean": 0.9815,
+    "clean_reweighted": 0.9673,
+    "dedup": 0.9666
+   },
+   "roc_auc": {
+    "clean": 0.9919,
+    "clean_reweighted": 0.9882,
+    "dedup": 0.9877
+   }
+  }
+ }
+}

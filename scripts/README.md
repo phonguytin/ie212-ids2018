@@ -1,6 +1,6 @@
 # `scripts/`: công cụ kiểm tra
 
-Ba công cụ chạy độc lập, dùng để kiểm chứng dữ liệu và hệ thống. Không cần chạy khi demo. Các lệnh dưới đây chạy từ thư mục gốc của repo.
+Năm công cụ chạy độc lập, dùng để kiểm chứng dữ liệu và hệ thống. Không cần chạy khi demo. Các lệnh dưới đây chạy từ thư mục gốc của repo.
 
 ## `check_truncation.py`
 
@@ -8,6 +8,22 @@ Kiểm tra 10 file CSV gốc có bị cắt ở giới hạn số dòng của Ex
 
 ```powershell
 python scripts/check_truncation.py --data data --out results/data_checks.json
+```
+
+## `check_labels.py`
+
+Đối chiếu nhãn trong CSV gốc với tài liệu của Liu et al. (2022): FTP-BruteForce và SlowHTTPTest có thật sự gửi dữ liệu không, nhãn Infiltration có nằm trong khung giờ công bố không. Script còn đếm luồng ngắn của SSH-Bruteforce, Bot và giá trị cửa sổ TCP theo từng nhãn, để đối chiếu với Engelen et al. (2021). Chỉ cần Python, không cần Docker; chạy khoảng 5 phút.
+
+```powershell
+python scripts/check_labels.py --data data --out results/label_checks.json
+```
+
+## `stat_tests.py`
+
+Kiểm định chênh lệch chi phí giữa 4 mô hình ở kịch bản 2 (Friedman, Wilcoxon có hiệu chỉnh Holm) và tính lại điểm kịch bản 1 khi cân thành phần nhãn cho giống tập đã khử trùng lặp. Chỉ đọc các file JSON trong `results/`, chạy vài giây, không cần thư viện ngoài.
+
+```powershell
+python scripts/stat_tests.py --out results/stat_tests.json
 ```
 
 ## `check_skew.py`

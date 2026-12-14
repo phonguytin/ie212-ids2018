@@ -316,11 +316,46 @@ def _section_seed_stability(
         + " | Trung bình ± độ lệch |",
         "|---|" + "---:|" * (len(seeds) + 1),
     ]
+    def always_alert_1k(day_list: list[str]) -> float:
+        vals = []
+        for d in day_list:
+            o0 = runs[seeds[0]]["folds"][d]["models"][mks[0]]["optimal"][r]
+            n0 = o0["tp"] + o0["fp"] + o0["fn"] + o0["tn"]
+            vals.append(1000 * (o0["fp"] + o0["tn"]) / n0 if n0 else 0.0)
+        return float(np.mean(vals))
+
     for label, excl in (("10 ngày", []), ("bỏ 16/02 và 21/02 (file thiếu dữ liệu)", truncated)):
+        sub_days = [d for d in days if d not in excl]
         for m in mks:
-            per = [np.mean([val(s, d, m, "c1k") for d in days if d not in excl]) for s in seeds]
+            per = [np.mean([val(s, d, m, "c1k") for d in sub_days]) for s in seeds]
             md.append(
                 f"| {MN[m]}, {label} | "
+                + " | ".join(f"{x:,.0f}" for x in per)
+                + f" | {np.mean(per):,.0f} ± {np.std(per):,.0f} |"
+            )
+        always = always_alert_1k(sub_days)
+        md.append(
+            f"| *Mốc tầm thường: luôn cảnh báo*, {label} | "
+            + " | ".join(f"{always:,.0f}" for _ in seeds)
+            + f" | {always:,.0f} ± 0 |"
+        )
+
+    always_all = always_alert_1k(days)
+    md += [
+        "",
+        f"So sánh chi phí trung bình/1k luồng (10 ngày) qua cả 3 tỷ lệ chi phí (mốc *luôn cảnh báo* = {always_all:,.0f}):\n",
+        "| Tỷ lệ | Mô hình | " + " | ".join(f"seed {s}" for s in seeds) + " | Trung bình ± độ lệch |",
+        "|---|---|" + "---:|" * (len(seeds) + 1),
+    ]
+    for ratio in E.COST_RATIOS:
+        rk = str(ratio)
+        for m in mks:
+            per = [
+                np.mean([runs[s]["folds"][d]["models"][m]["optimal"][rk]["cost_per_1k_flows"][rk] for d in days])
+                for s in seeds
+            ]
+            md.append(
+                f"| 1:{ratio} | {MN[m]} | "
                 + " | ".join(f"{x:,.0f}" for x in per)
                 + f" | {np.mean(per):,.0f} ± {np.std(per):,.0f} |"
             )
@@ -395,12 +430,24 @@ def _section_scenario2(res: Path, fig_dir: Path, md: list[str], plt):
             unseen = "–"
         md.append(f"| {d} | {unseen} | " + " | ".join(cells) + " |")
 
+    always_1k = []
+    never_1k = []
+    for d in days:
+        o0 = s2["folds"][d]["models"][mks[0]]["optimal"][r]
+        n0 = o0["tp"] + o0["fp"] + o0["fn"] + o0["tn"]
+        always_1k.append(1000 * (o0["fp"] + o0["tn"]) / n0 if n0 else 0.0)
+        never_1k.append(1000 * int(r) * (o0["tp"] + o0["fn"]) / n0 if n0 else 0.0)
     md.append(
         "| **Trung bình chi phí/1k (10 ngày)** | | "
         + " | ".join(f"**{np.mean(per1k[m]):,.0f}**" for m in mks)
         + " |"
     )
-    md.append("| **Tổng chi phí** | | " + " | ".join(f"**{tot[m]:,}**" for m in mks) + " |\n")
+    md.append("| **Tổng chi phí** | | " + " | ".join(f"**{tot[m]:,}**" for m in mks) + " |")
+    md.append(
+        f"\nMốc so sánh tầm thường (trung bình 10 ngày, tỷ lệ 1:{r}): "
+        f"**luôn cảnh báo** = {np.mean(always_1k):,.0f}/1k luồng (recall 1.000, FPR 1.000); "
+        f"**không bao giờ cảnh báo** = {np.mean(never_1k):,.0f}/1k luồng (recall 0.000, FPR 0.000).\n"
+    )
 
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True)
     for ax, mat, cmap, title in (
@@ -573,7 +620,7 @@ def _section_scalability(res: Path, fig_dir: Path, md: list[str], plt):
             runs = [x for x in sc["runs"] if x["task"] == task]
             for key in sorted({(x["engine"], x["cores"]) for x in runs}):
                 pts = sorted(
-                    (x["frac"], x.get("fit_s" if task == "train" else "wall_s"))
+                    (x["frac"], x.get("wall_s", x.get("elapsed_s")))
                     for x in runs
                     if (x["engine"], x["cores"]) == key and x["status"] == "ok"
                 )
@@ -591,8 +638,8 @@ def _section_scalability(res: Path, fig_dir: Path, md: list[str], plt):
                 for x in failed:
                     ax.annotate(x["status"].upper(), (x["frac"] * 100, 0), color="red", fontsize=7)
             ax.set_xlabel("% dữ liệu thật")
-            ax.set_ylabel("giây")
-            ax.set_title("Xử lý CSV → Parquet" if task == "etl" else "Huấn luyện Random Forest")
+            ax.set_ylabel("tổng thời gian (giây)")
+            ax.set_title("Xử lý CSV → Parquet" if task == "etl" else "Huấn luyện Random Forest (tổng thời gian)")
             ax.legend(fontsize=7)
         _save_fig(plt, fig_dir, "scalability.png")
 
@@ -677,6 +724,16 @@ def _section_holdout(res: Path, md: list[str]):
                 f"{tr['recall']:.3f} | {tr['fpr']:.3f} | {dm['test_unique']['fpr']:.3f} | – | "
                 f"{tr['alerts_per_1k_flows']:,.0f} | {tr['cost']['50']:,} |"
             )
+        ben_raw = d["test_labels_raw"].get("Benign", 0)
+        att_raw = sz["test_rows_raw"] - ben_raw
+        md.append(
+            f"| *mốc tầm thường: luôn cảnh báo* | mọi tỷ lệ | 0.000 | 1.000 | 1.000 | 1.000 | – | "
+            f"1,000 | {ben_raw:,} |"
+        )
+        md.append(
+            f"| *mốc tầm thường: không cảnh báo* | 1:50 | 1.000 | 0.000 | 0.000 | 0.000 | – | "
+            f"0 | {50 * att_raw:,} |"
+        )
         md.append("")
 
     st = _load(res, "stream_eval")

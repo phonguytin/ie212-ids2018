@@ -32,10 +32,11 @@ def score_histograms(
     from pyspark.sql import functions as F
 
     p = vector_to_array(F.col(prob_col))[1]
-    b = F.least(F.floor(p * B).cast("int"), F.lit(B - 1))
+    b = F.greatest(F.lit(0), F.least(F.floor(p * B).cast("int"), F.lit(B - 1)))
     w = F.col(weight_col).cast("long") if weight_col else F.lit(1).cast("long")
     rows = (
         pred_df.select(F.col(label_col).alias("label"), b.alias("b"), w.alias("w"))
+        .filter(F.col("b").isNotNull())
         .groupBy("label", "b")
         .agg(F.sum("w").alias("count"))
         .collect()
@@ -135,7 +136,11 @@ def roc_auc(curve: dict) -> float:
     return float(np.trapezoid(tpr, fpr) if hasattr(np, "trapezoid") else np.trapz(tpr, fpr))
 
 
-def per_attack(test_hist: dict, ks: dict[str, int], ratio_cost: float = DEFAULT_RATIO) -> dict:
+def per_attack(
+    test_hist: dict,
+    ks: dict[str, int],
+    ratio_cost: float | dict[str, float] = DEFAULT_RATIO,
+) -> dict:
     """Tính recall và chi phí bỏ sót (FN) cho từng nhãn tấn công tại các ngưỡng cho trước."""
     out = {}
     for lab, h in sorted(test_hist.items()):
@@ -145,9 +150,10 @@ def per_attack(test_hist: dict, ks: dict[str, int], ratio_cost: float = DEFAULT_
         row: dict = {"n": n}
         for name, k in ks.items():
             detected = int(h[k:].sum())
+            cost_mult = ratio_cost[name] if isinstance(ratio_cost, dict) else ratio_cost
             row[f"recall@{name}"] = detected / n if n else 0.0
             row[f"fn@{name}"] = n - detected
-            row[f"fn_cost@{name}"] = (n - detected) * ratio_cost
+            row[f"fn_cost@{name}"] = (n - detected) * cost_mult
         out[lab] = row
     return out
 
@@ -178,7 +184,8 @@ def summarize(val_hist: dict, test_hist: dict, ratios=COST_RATIOS) -> dict:
         )
         rep["optimal"][str(r)] = m
         ks[f"opt{r}"] = k
-    rep["per_attack"] = per_attack(test_hist, ks)
+    ratio_costs = {"0.5": DEFAULT_RATIO, **{f"opt{r}": r for r in ratios}}
+    rep["per_attack"] = per_attack(test_hist, ks, ratio_costs)
     rep["curves"] = {
         "val": {"pos": vpos.tolist(), "neg": vneg.tolist()},
         "test": {"pos": tpos.tolist(), "neg": tneg.tolist()},

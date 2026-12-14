@@ -1,6 +1,6 @@
 # Speed + serving layers (Lambda architecture). Batch layer: Google Colab or the `batch` service.
 #   docker compose up -d --build            -> Kafka, MongoDB, Spark (1 master + 2 workers), scorer, web
-#   docker compose run --rm batch python3 -m ids.etl ...   -> run batch jobs locally instead of Colab
+#   docker compose --profile batch run --rm batch python3 -m ids.etl ...   -> run batch jobs locally instead of Colab
 #   $env:IDS_MODELS="./work/models_holdout/2018-03-02"; docker compose up -d
 #        -> serve a model that never saw that day (python -m ids.holdout), for an honest replay
 x-spark: &spark

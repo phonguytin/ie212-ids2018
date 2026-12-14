@@ -1,0 +1,110 @@
+{
+ "failed_attacks": {
+  "FTP-BruteForce": {
+   "rows": 193360,
+   "dst_ports": {
+    "21": 193360
+   },
+   "rows_without_fwd_payload": 193360
+  },
+  "DoS attacks-SlowHTTPTest": {
+   "rows": 139890,
+   "dst_ports": {
+    "21": 139890
+   },
+   "rows_without_fwd_payload": 139890
+  }
+ },
+ "infiltration_windows": {
+  "2018-02-28": {
+   "windows": [
+    [
+     "10:50",
+     "12:05"
+    ],
+    [
+     "13:42",
+     "14:40"
+    ]
+   ],
+   "infiltration_in_window": 68871,
+   "infiltration_out_window": 0,
+   "benign_in_window": 141537,
+   "benign_out_window": 402663
+  },
+  "2018-03-01": {
+   "windows": [
+    [
+     "09:57",
+     "10:55"
+    ],
+    [
+     "14:00",
+     "15:37"
+    ]
+   ],
+   "infiltration_in_window": 93063,
+   "infiltration_out_window": 0,
+   "benign_in_window": 34651,
+   "benign_out_window": 203386
+  }
+ },
+ "short_flows": {
+  "SSH-Bruteforce": {
+   "flows_ge_1ms": 93828,
+   "flows_lt_1ms": 93761,
+   "lt_1ms_2_or_3_packets_no_payload": 93761
+  },
+  "Bot": {
+   "flows_ge_1ms": 143386,
+   "flows_lt_1ms": 142805,
+   "lt_1ms_2_or_3_packets_no_payload": 142802
+  }
+ },
+ "init_fwd_win_byts": {
+  "26883": {
+   "rows": 479290,
+   "attack_rows": 475322,
+   "by_label": {
+    "FTP-BruteForce": 193360,
+    "DoS attacks-SlowHTTPTest": 139890,
+    "SSH-Bruteforce": 93848,
+    "DoS attacks-GoldenEye": 26860,
+    "DoS attacks-Hulk": 14116,
+    "DoS attacks-Slowloris": 7247,
+    "Benign": 3968,
+    "Infilteration": 1
+   }
+  },
+  "8192": {
+   "rows": 5127532,
+   "attack_rows": 474528,
+   "by_label": {
+    "Benign": 4653004,
+    "DDoS attacks-LOIC-HTTP": 289289,
+    "Bot": 143011,
+    "Infilteration": 41794,
+    "Brute Force -Web": 268,
+    "Brute Force -XSS": 113,
+    "SQL Injection": 53
+   }
+  }
+ },
+ "rows_by_label": {
+  "Benign": 13484708,
+  "DDOS attack-HOIC": 686012,
+  "DDoS attacks-LOIC-HTTP": 576191,
+  "DoS attacks-Hulk": 461912,
+  "Bot": 286191,
+  "FTP-BruteForce": 193360,
+  "SSH-Bruteforce": 187589,
+  "Infilteration": 161934,
+  "DoS attacks-SlowHTTPTest": 139890,
+  "DoS attacks-GoldenEye": 41508,
+  "DoS attacks-Slowloris": 10990,
+  "DDOS attack-LOIC-UDP": 1730,
+  "Brute Force -Web": 611,
+  "Brute Force -XSS": 230,
+  "SQL Injection": 87
+ }
+}

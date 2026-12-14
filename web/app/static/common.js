@@ -76,8 +76,11 @@ function metricsAt(c, k) {
 
 const charts = {};
 function chart(id, cfg) {
-  if (!window.Chart) {  // Chart.js tải từ Internet; mất mạng thì chỉ thiếu biểu đồ, bảng số liệu vẫn hiển thị
-    document.getElementById(id).parentElement.innerHTML = `<canvas id="${id}" hidden></canvas><div class="empty">Không tải được thư viện biểu đồ (cần Internet).</div>`;
+  if (!window.Chart) {
+    const el = document.getElementById(id);
+    if (el && !el.parentElement.querySelector(".empty")) {
+      el.parentElement.innerHTML = `<canvas id="${id}" hidden></canvas><div class="empty">Không tải được thư viện biểu đồ.</div>`;
+    }
     return null;
   }
   if (charts[id]) { charts[id].data = cfg.data; if (cfg.options) charts[id].options = cfg.options; charts[id].update("none"); return charts[id]; }
