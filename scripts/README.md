@@ -1,6 +1,6 @@
 # `scripts/`: công cụ kiểm tra
 
-Năm công cụ chạy độc lập, dùng để kiểm chứng dữ liệu và hệ thống. Không cần chạy khi demo. Các lệnh dưới đây chạy từ thư mục gốc của repo.
+Sáu công cụ chạy độc lập, dùng để kiểm chứng dữ liệu, thống kê và hệ thống. Không cần chạy khi demo. Các lệnh dưới đây chạy từ thư mục gốc của repo.
 
 ## `check_truncation.py`
 
@@ -24,6 +24,14 @@ Kiểm định chênh lệch chi phí giữa 4 mô hình ở kịch bản 2 (Fri
 
 ```powershell
 python scripts/stat_tests.py --out results/stat_tests.json
+```
+
+## `ablation_stats.py`
+
+Tổng hợp và kiểm định thống kê thí nghiệm đối chứng bỏ 5 đặc trưng TCP trên kịch bản 2 qua 3 seed (`42`, `7`, `2024`): kiểm tra khớp toàn bộ 30 lần chia, tính chi phí trung bình trên 1.000 luồng và kiểm định Wilcoxon có cặp giữa mô hình 64 đặc trưng và 69 đặc trưng. Chỉ dùng thư viện chuẩn Python.
+
+```powershell
+python scripts/ablation_stats.py --out results/ablation_no_tcp/summary.json
 ```
 
 ## `check_skew.py`

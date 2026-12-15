@@ -1,0 +1,2218 @@
+{
+  "seeds": [
+    42,
+    7,
+    2024
+  ],
+  "dropped_features": [
+    "init_fwd_win_byts",
+    "tot_fwd_pkts",
+    "fwd_header_len",
+    "fwd_seg_size_min",
+    "subflow_fwd_pkts"
+  ],
+  "sizes_match_all_30_folds": true,
+  "size_mismatches": [],
+  "day_2018_02_14_gbt_verdict": "shortcut_dependent",
+  "day_2018_02_14_gbt_recall_50_drop5": {
+    "42": 0.0017,
+    "7": 0.003,
+    "2024": 0.0011
+  },
+  "overall": {
+    "10_days": {
+      "1:10": {
+        "always_alert_mean_1k": 848.8,
+        "base_mean_cost_1k": {
+          "lr": 1285.1,
+          "dt": 1449.2,
+          "rf": 973.6,
+          "gbt": 1176.0
+        },
+        "drop5_mean_cost_1k": {
+          "lr": 1249.9,
+          "dt": 822.7,
+          "rf": 853.3,
+          "gbt": 1003.7
+        },
+        "pct_change_mean_1k": {
+          "lr": -2.7,
+          "dt": -43.2,
+          "rf": -12.4,
+          "gbt": -14.6
+        },
+        "base_total_cost_raw_mean": {
+          "lr": 10015555.0,
+          "dt": 10966792.0,
+          "rf": 8095409,
+          "gbt": 9309803
+        },
+        "drop5_total_cost_raw_mean": {
+          "lr": 8661026.0,
+          "dt": 5824660,
+          "rf": 5894985.0,
+          "gbt": 7059944.0
+        },
+        "pct_change_total_raw": {
+          "lr": -13.5,
+          "dt": -46.9,
+          "rf": -27.2,
+          "gbt": -24.2
+        },
+        "wilcoxon_drop5_vs_base": {
+          "lr": {
+            "n": 10,
+            "days_drop5_cheaper": 3,
+            "p": 0.6953,
+            "p_holm": 1.0
+          },
+          "dt": {
+            "n": 10,
+            "days_drop5_cheaper": 8,
+            "p": 0.0098,
+            "p_holm": 0.0391
+          },
+          "rf": {
+            "n": 10,
+            "days_drop5_cheaper": 4,
+            "p": 1.0,
+            "p_holm": 1.0
+          },
+          "gbt": {
+            "n": 10,
+            "days_drop5_cheaper": 4,
+            "p": 1.0,
+            "p_holm": 1.0
+          }
+        },
+        "friedman_base": {
+          "statistic": 1.56,
+          "p_chi2": 0.6685,
+          "p_permutation": 0.7064,
+          "mean_ranks": {
+            "lr": 2.5,
+            "dt": 2.8,
+            "rf": 2.1,
+            "gbt": 2.6
+          }
+        },
+        "friedman_drop5": {
+          "statistic": 7.56,
+          "p_chi2": 0.056,
+          "p_permutation": 0.0543,
+          "mean_ranks": {
+            "lr": 3.3,
+            "dt": 2.2,
+            "rf": 1.8,
+            "gbt": 2.7
+          }
+        },
+        "cheapest_base": "rf",
+        "cheapest_drop5": "dt"
+      },
+      "1:50": {
+        "always_alert_mean_1k": 848.8,
+        "base_mean_cost_1k": {
+          "lr": 4716.6,
+          "dt": 5430.8,
+          "rf": 2710.8,
+          "gbt": 2977.6
+        },
+        "drop5_mean_cost_1k": {
+          "lr": 3138.2,
+          "dt": 3168.5,
+          "rf": 2872.8,
+          "gbt": 3067.7
+        },
+        "pct_change_mean_1k": {
+          "lr": -33.5,
+          "dt": -41.7,
+          "rf": 6.0,
+          "gbt": 3.0
+        },
+        "base_total_cost_raw_mean": {
+          "lr": 31741170,
+          "dt": 42641681,
+          "rf": 22101494.0,
+          "gbt": 29410949.0
+        },
+        "drop5_total_cost_raw_mean": {
+          "lr": 18126634.0,
+          "dt": 23291720,
+          "rf": 16158526.0,
+          "gbt": 17694535
+        },
+        "pct_change_total_raw": {
+          "lr": -42.9,
+          "dt": -45.4,
+          "rf": -26.9,
+          "gbt": -39.8
+        },
+        "wilcoxon_drop5_vs_base": {
+          "lr": {
+            "n": 10,
+            "days_drop5_cheaper": 5,
+            "p": 0.6953,
+            "p_holm": 1.0
+          },
+          "dt": {
+            "n": 10,
+            "days_drop5_cheaper": 7,
+            "p": 0.0273,
+            "p_holm": 0.1094
+          },
+          "rf": {
+            "n": 10,
+            "days_drop5_cheaper": 3,
+            "p": 0.1309,
+            "p_holm": 0.3926
+          },
+          "gbt": {
+            "n": 10,
+            "days_drop5_cheaper": 5,
+            "p": 0.5566,
+            "p_holm": 1.0
+          }
+        },
+        "friedman_base": {
+          "statistic": 8.52,
+          "p_chi2": 0.0364,
+          "p_permutation": 0.0313,
+          "mean_ranks": {
+            "lr": 3.0,
+            "dt": 2.9,
+            "rf": 1.5,
+            "gbt": 2.6
+          }
+        },
+        "friedman_drop5": {
+          "statistic": 6.0,
+          "p_chi2": 0.1116,
+          "p_permutation": 0.1089,
+          "mean_ranks": {
+            "lr": 3.0,
+            "dt": 2.0,
+            "rf": 2.0,
+            "gbt": 3.0
+          }
+        },
+        "cheapest_base": "rf",
+        "cheapest_drop5": "rf"
+      },
+      "1:100": {
+        "always_alert_mean_1k": 848.8,
+        "base_mean_cost_1k": {
+          "lr": 5100.0,
+          "dt": 7543.6,
+          "rf": 3988.2,
+          "gbt": 2889.9
+        },
+        "drop5_mean_cost_1k": {
+          "lr": 4883.1,
+          "dt": 4040.7,
+          "rf": 3862.2,
+          "gbt": 3940.3
+        },
+        "pct_change_mean_1k": {
+          "lr": -4.3,
+          "dt": -46.4,
+          "rf": -3.2,
+          "gbt": 36.3
+        },
+        "base_total_cost_raw_mean": {
+          "lr": 26695519.0,
+          "dt": 65025106,
+          "rf": 28590752,
+          "gbt": 27687602.0
+        },
+        "drop5_total_cost_raw_mean": {
+          "lr": 27156710.0,
+          "dt": 32818704,
+          "rf": 21690807.0,
+          "gbt": 22862159.0
+        },
+        "pct_change_total_raw": {
+          "lr": 1.7,
+          "dt": -49.5,
+          "rf": -24.1,
+          "gbt": -17.4
+        },
+        "wilcoxon_drop5_vs_base": {
+          "lr": {
+            "n": 10,
+            "days_drop5_cheaper": 4,
+            "p": 1.0,
+            "p_holm": 1.0
+          },
+          "dt": {
+            "n": 10,
+            "days_drop5_cheaper": 7,
+            "p": 0.1309,
+            "p_holm": 0.5234
+          },
+          "rf": {
+            "n": 10,
+            "days_drop5_cheaper": 5,
+            "p": 1.0,
+            "p_holm": 1.0
+          },
+          "gbt": {
+            "n": 10,
+            "days_drop5_cheaper": 4,
+            "p": 0.4922,
+            "p_holm": 1.0
+          }
+        },
+        "friedman_base": {
+          "statistic": 7.92,
+          "p_chi2": 0.0477,
+          "p_permutation": 0.0467,
+          "mean_ranks": {
+            "lr": 3.0,
+            "dt": 3.0,
+            "rf": 1.6,
+            "gbt": 2.4
+          }
+        },
+        "friedman_drop5": {
+          "statistic": 6.24,
+          "p_chi2": 0.1005,
+          "p_permutation": 0.1013,
+          "mean_ranks": {
+            "lr": 3.3,
+            "dt": 2.3,
+            "rf": 1.9,
+            "gbt": 2.5
+          }
+        },
+        "cheapest_base": "gbt",
+        "cheapest_drop5": "rf"
+      }
+    },
+    "8_days_without_truncated": {
+      "1:10": {
+        "always_alert_mean_1k": 886.4,
+        "base_mean_cost_1k": {
+          "lr": 1062.9,
+          "dt": 1048.3,
+          "rf": 1024.3,
+          "gbt": 871.9
+        },
+        "drop5_mean_cost_1k": {
+          "lr": 1054.8,
+          "dt": 851.3,
+          "rf": 1013.3,
+          "gbt": 1031.2
+        },
+        "pct_change_mean_1k": {
+          "lr": -0.8,
+          "dt": -18.8,
+          "rf": -1.1,
+          "gbt": 18.3
+        },
+        "base_total_cost_raw_mean": {
+          "lr": 7548948.0,
+          "dt": 7460834.0,
+          "rf": 7184691.0,
+          "gbt": 6586438
+        },
+        "drop5_total_cost_raw_mean": {
+          "lr": 6338055.0,
+          "dt": 4991755.0,
+          "rf": 5646633,
+          "gbt": 6018816
+        },
+        "pct_change_total_raw": {
+          "lr": -16.0,
+          "dt": -33.1,
+          "rf": -21.4,
+          "gbt": -8.6
+        },
+        "wilcoxon_drop5_vs_base": {
+          "lr": {
+            "n": 8,
+            "days_drop5_cheaper": 2,
+            "p": 0.5469,
+            "p_holm": 1.0
+          },
+          "dt": {
+            "n": 8,
+            "days_drop5_cheaper": 6,
+            "p": 0.0391,
+            "p_holm": 0.1562
+          },
+          "rf": {
+            "n": 8,
+            "days_drop5_cheaper": 3,
+            "p": 0.9453,
+            "p_holm": 1.0
+          },
+          "gbt": {
+            "n": 8,
+            "days_drop5_cheaper": 3,
+            "p": 0.7422,
+            "p_holm": 1.0
+          }
+        },
+        "friedman_base": {
+          "statistic": 1.05,
+          "p_chi2": 0.7892,
+          "p_permutation": 0.8345,
+          "mean_ranks": {
+            "lr": 2.75,
+            "dt": 2.62,
+            "rf": 2.12,
+            "gbt": 2.5
+          }
+        },
+        "friedman_drop5": {
+          "statistic": 4.05,
+          "p_chi2": 0.2561,
+          "p_permutation": 0.2782,
+          "mean_ranks": {
+            "lr": 3.12,
+            "dt": 2.12,
+            "rf": 2.0,
+            "gbt": 2.75
+          }
+        },
+        "cheapest_base": "gbt",
+        "cheapest_drop5": "dt"
+      },
+      "1:50": {
+        "always_alert_mean_1k": 886.4,
+        "base_mean_cost_1k": {
+          "lr": 3587.5,
+          "dt": 4046.6,
+          "rf": 3215.8,
+          "gbt": 3502.3
+        },
+        "drop5_mean_cost_1k": {
+          "lr": 3425.5,
+          "dt": 3566.6,
+          "rf": 3413.0,
+          "gbt": 3620.4
+        },
+        "pct_change_mean_1k": {
+          "lr": -4.5,
+          "dt": -11.9,
+          "rf": 6.1,
+          "gbt": 3.4
+        },
+        "base_total_cost_raw_mean": {
+          "lr": 21343582.0,
+          "dt": 30135291.0,
+          "rf": 21302592.0,
+          "gbt": 28394001.0
+        },
+        "drop5_total_cost_raw_mean": {
+          "lr": 15772212.0,
+          "dt": 21432222.0,
+          "rf": 15333699.0,
+          "gbt": 16699023
+        },
+        "pct_change_total_raw": {
+          "lr": -26.1,
+          "dt": -28.9,
+          "rf": -28.0,
+          "gbt": -41.2
+        },
+        "wilcoxon_drop5_vs_base": {
+          "lr": {
+            "n": 8,
+            "days_drop5_cheaper": 4,
+            "p": 0.6406,
+            "p_holm": 1.0
+          },
+          "dt": {
+            "n": 8,
+            "days_drop5_cheaper": 5,
+            "p": 0.1094,
+            "p_holm": 0.4375
+          },
+          "rf": {
+            "n": 8,
+            "days_drop5_cheaper": 2,
+            "p": 0.1953,
+            "p_holm": 0.5859
+          },
+          "gbt": {
+            "n": 8,
+            "days_drop5_cheaper": 4,
+            "p": 0.6406,
+            "p_holm": 1.0
+          }
+        },
+        "friedman_base": {
+          "statistic": 4.95,
+          "p_chi2": 0.1755,
+          "p_permutation": 0.1915,
+          "mean_ranks": {
+            "lr": 2.88,
+            "dt": 2.75,
+            "rf": 1.62,
+            "gbt": 2.75
+          }
+        },
+        "friedman_drop5": {
+          "statistic": 6.15,
+          "p_chi2": 0.1045,
+          "p_permutation": 0.1095,
+          "mean_ranks": {
+            "lr": 3.12,
+            "dt": 1.88,
+            "rf": 2.0,
+            "gbt": 3.0
+          }
+        },
+        "cheapest_base": "rf",
+        "cheapest_drop5": "rf"
+      },
+      "1:100": {
+        "always_alert_mean_1k": 886.4,
+        "base_mean_cost_1k": {
+          "lr": 6093.7,
+          "dt": 5576.6,
+          "rf": 4810.5,
+          "gbt": 3391.6
+        },
+        "drop5_mean_cost_1k": {
+          "lr": 5871.2,
+          "dt": 4855.7,
+          "rf": 4653.4,
+          "gbt": 4679.5
+        },
+        "pct_change_mean_1k": {
+          "lr": -3.7,
+          "dt": -12.9,
+          "rf": -3.3,
+          "gbt": 38.0
+        },
+        "base_total_cost_raw_mean": {
+          "lr": 25407090.0,
+          "dt": 47671070,
+          "rf": 27782679.0,
+          "gbt": 26661730.0
+        },
+        "drop5_total_cost_raw_mean": {
+          "lr": 26055074.0,
+          "dt": 31901474.0,
+          "rf": 20884839,
+          "gbt": 21717143.0
+        },
+        "pct_change_total_raw": {
+          "lr": 2.6,
+          "dt": -33.1,
+          "rf": -24.8,
+          "gbt": -18.5
+        },
+        "wilcoxon_drop5_vs_base": {
+          "lr": {
+            "n": 8,
+            "days_drop5_cheaper": 3,
+            "p": 0.8438,
+            "p_holm": 1.0
+          },
+          "dt": {
+            "n": 8,
+            "days_drop5_cheaper": 5,
+            "p": 0.3828,
+            "p_holm": 1.0
+          },
+          "rf": {
+            "n": 8,
+            "days_drop5_cheaper": 3,
+            "p": 0.9453,
+            "p_holm": 1.0
+          },
+          "gbt": {
+            "n": 8,
+            "days_drop5_cheaper": 3,
+            "p": 0.5469,
+            "p_holm": 1.0
+          }
+        },
+        "friedman_base": {
+          "statistic": 4.95,
+          "p_chi2": 0.1755,
+          "p_permutation": 0.1889,
+          "mean_ranks": {
+            "lr": 3.12,
+            "dt": 2.75,
+            "rf": 1.75,
+            "gbt": 2.38
+          }
+        },
+        "friedman_drop5": {
+          "statistic": 7.05,
+          "p_chi2": 0.0703,
+          "p_permutation": 0.068,
+          "mean_ranks": {
+            "lr": 3.5,
+            "dt": 2.25,
+            "rf": 1.88,
+            "gbt": 2.38
+          }
+        },
+        "cheapest_base": "gbt",
+        "cheapest_drop5": "rf"
+      }
+    }
+  },
+  "per_day_1_50": {
+    "2018-02-14": {
+      "unseen_families": [
+        "BruteForce"
+      ],
+      "models": {
+        "lr": {
+          "base_pr_auc_mean": 0.106,
+          "drop5_pr_auc_mean": 0.1515,
+          "base_recall_50_mean": 0.003,
+          "base_recall_50_std": 0.0,
+          "drop5_recall_50_mean": 0.003,
+          "drop5_recall_50_std": 0.0,
+          "base_fpr_50_mean": 0.3328,
+          "drop5_fpr_50_mean": 0.3796,
+          "base_cost1k_50_mean": 7856.2,
+          "drop5_cost1k_50_mean": 7895.9,
+          "base_cost_50_mean": 4865702.0,
+          "drop5_cost_50_mean": 4890306.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.1005,
+              "drop5_pr_auc": 0.1515,
+              "base_recall_50": 0.003,
+              "drop5_recall_50": 0.003,
+              "base_cost1k_50": 7887.0,
+              "drop5_cost1k_50": 7882.9
+            },
+            "7": {
+              "base_pr_auc": 0.1069,
+              "drop5_pr_auc": 0.1515,
+              "base_recall_50": 0.003,
+              "drop5_recall_50": 0.003,
+              "base_cost1k_50": 7836.6,
+              "drop5_cost1k_50": 7904.3
+            },
+            "2024": {
+              "base_pr_auc": 0.1106,
+              "drop5_pr_auc": 0.1515,
+              "base_recall_50": 0.003,
+              "drop5_recall_50": 0.003,
+              "base_cost1k_50": 7845.0,
+              "drop5_cost1k_50": 7900.6
+            }
+          }
+        },
+        "dt": {
+          "base_pr_auc_mean": 0.1517,
+          "drop5_pr_auc_mean": 0.2103,
+          "base_recall_50_mean": 0.0009,
+          "base_recall_50_std": 0.0003,
+          "drop5_recall_50_mean": 0.0013,
+          "drop5_recall_50_std": 0.0004,
+          "base_fpr_50_mean": 0.2294,
+          "drop5_fpr_50_mean": 0.2421,
+          "base_cost1k_50_mean": 7784.9,
+          "drop5_cost1k_50_mean": 7792.2,
+          "base_cost_50_mean": 4821530,
+          "drop5_cost_50_mean": 4826049.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.1519,
+              "drop5_pr_auc": 0.1649,
+              "base_recall_50": 0.0011,
+              "drop5_recall_50": 0.0018,
+              "base_cost1k_50": 7782.9,
+              "drop5_cost1k_50": 7818.4
+            },
+            "7": {
+              "base_pr_auc": 0.1518,
+              "drop5_pr_auc": 0.1985,
+              "base_recall_50": 0.0007,
+              "drop5_recall_50": 0.0011,
+              "base_cost1k_50": 7781.4,
+              "drop5_cost1k_50": 7781.8
+            },
+            "2024": {
+              "base_pr_auc": 0.1515,
+              "drop5_pr_auc": 0.2675,
+              "base_recall_50": 0.0007,
+              "drop5_recall_50": 0.0011,
+              "base_cost1k_50": 7790.3,
+              "drop5_cost1k_50": 7776.3
+            }
+          }
+        },
+        "rf": {
+          "base_pr_auc_mean": 0.1503,
+          "drop5_pr_auc_mean": 0.1539,
+          "base_recall_50_mean": 0.003,
+          "base_recall_50_std": 0.0,
+          "drop5_recall_50_mean": 0.003,
+          "drop5_recall_50_std": 0.0,
+          "base_fpr_50_mean": 0.2674,
+          "drop5_fpr_50_mean": 0.2628,
+          "base_cost1k_50_mean": 7800.8,
+          "drop5_cost1k_50_mean": 7796.8,
+          "base_cost_50_mean": 4831394.0,
+          "drop5_cost_50_mean": 4828941,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.1408,
+              "drop5_pr_auc": 0.1418,
+              "base_recall_50": 0.003,
+              "drop5_recall_50": 0.003,
+              "base_cost1k_50": 7783.4,
+              "drop5_cost1k_50": 7807.9
+            },
+            "7": {
+              "base_pr_auc": 0.1445,
+              "drop5_pr_auc": 0.191,
+              "base_recall_50": 0.003,
+              "drop5_recall_50": 0.003,
+              "base_cost1k_50": 7821.2,
+              "drop5_cost1k_50": 7801.3
+            },
+            "2024": {
+              "base_pr_auc": 0.1656,
+              "drop5_pr_auc": 0.1288,
+              "base_recall_50": 0.003,
+              "drop5_recall_50": 0.003,
+              "base_cost1k_50": 7797.8,
+              "drop5_cost1k_50": 7781.3
+            }
+          }
+        },
+        "gbt": {
+          "base_pr_auc_mean": 0.9991,
+          "drop5_pr_auc_mean": 0.2002,
+          "base_recall_50_mean": 1.0,
+          "base_recall_50_std": 0.0,
+          "drop5_recall_50_mean": 0.0019,
+          "drop5_recall_50_std": 0.001,
+          "base_fpr_50_mean": 0.2413,
+          "drop5_fpr_50_mean": 0.2783,
+          "base_cost1k_50_mean": 204.7,
+          "drop5_cost1k_50_mean": 7818.0,
+          "base_cost_50_mean": 126776.0,
+          "drop5_cost_50_mean": 4842077.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.9985,
+              "drop5_pr_auc": 0.2388,
+              "base_recall_50": 1.0,
+              "drop5_recall_50": 0.0017,
+              "base_cost1k_50": 168.5,
+              "drop5_cost1k_50": 7835.8
+            },
+            "7": {
+              "base_pr_auc": 0.9994,
+              "drop5_pr_auc": 0.1444,
+              "base_recall_50": 1.0,
+              "drop5_recall_50": 0.003,
+              "base_cost1k_50": 257.6,
+              "drop5_cost1k_50": 7820.0
+            },
+            "2024": {
+              "base_pr_auc": 0.9993,
+              "drop5_pr_auc": 0.2173,
+              "base_recall_50": 1.0,
+              "drop5_recall_50": 0.0011,
+              "base_cost1k_50": 188.0,
+              "drop5_cost1k_50": 7798.4
+            }
+          }
+        }
+      }
+    },
+    "2018-02-15": {
+      "unseen_families": [],
+      "models": {
+        "lr": {
+          "base_pr_auc_mean": 0.4167,
+          "drop5_pr_auc_mean": 0.1703,
+          "base_recall_50_mean": 0.766,
+          "base_recall_50_std": 0.0231,
+          "drop5_recall_50_mean": 0.4074,
+          "drop5_recall_50_std": 0.0245,
+          "base_fpr_50_mean": 0.3708,
+          "drop5_fpr_50_mean": 0.4152,
+          "base_cost1k_50_mean": 1155.1,
+          "drop5_cost1k_50_mean": 2438.0,
+          "base_cost_50_mean": 856081.0,
+          "drop5_cost_50_mean": 1806845,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.4061,
+              "drop5_pr_auc": 0.1687,
+              "base_recall_50": 0.7459,
+              "drop5_recall_50": 0.4239,
+              "base_cost1k_50": 1246.3,
+              "drop5_cost1k_50": 2411.2
+            },
+            "7": {
+              "base_pr_auc": 0.4344,
+              "drop5_pr_auc": 0.1693,
+              "base_recall_50": 0.7912,
+              "drop5_recall_50": 0.419,
+              "base_cost1k_50": 1044.7,
+              "drop5_cost1k_50": 2429.1
+            },
+            "2024": {
+              "base_pr_auc": 0.4097,
+              "drop5_pr_auc": 0.1729,
+              "base_recall_50": 0.761,
+              "drop5_recall_50": 0.3792,
+              "base_cost1k_50": 1174.3,
+              "drop5_cost1k_50": 2473.5
+            }
+          }
+        },
+        "dt": {
+          "base_pr_auc_mean": 0.2376,
+          "drop5_pr_auc_mean": 0.2978,
+          "base_recall_50_mean": 0.4699,
+          "base_recall_50_std": 0.1658,
+          "drop5_recall_50_mean": 0.502,
+          "drop5_recall_50_std": 0.1256,
+          "base_fpr_50_mean": 0.232,
+          "drop5_fpr_50_mean": 0.2307,
+          "base_cost1k_50_mean": 2051.0,
+          "drop5_cost1k_50_mean": 1938.7,
+          "base_cost_50_mean": 1520023.0,
+          "drop5_cost_50_mean": 1436830.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.2876,
+              "drop5_pr_auc": 0.344,
+              "base_recall_50": 0.3482,
+              "drop5_recall_50": 0.4402,
+              "base_cost1k_50": 2443.9,
+              "drop5_cost1k_50": 2147.3
+            },
+            "7": {
+              "base_pr_auc": 0.1782,
+              "drop5_pr_auc": 0.2716,
+              "base_recall_50": 0.4028,
+              "drop5_recall_50": 0.4193,
+              "base_cost1k_50": 2288.4,
+              "drop5_cost1k_50": 2233.1
+            },
+            "2024": {
+              "base_pr_auc": 0.2472,
+              "drop5_pr_auc": 0.2777,
+              "base_recall_50": 0.6588,
+              "drop5_recall_50": 0.6465,
+              "base_cost1k_50": 1420.6,
+              "drop5_cost1k_50": 1435.7
+            }
+          }
+        },
+        "rf": {
+          "base_pr_auc_mean": 0.3544,
+          "drop5_pr_auc_mean": 0.4139,
+          "base_recall_50_mean": 0.7891,
+          "base_recall_50_std": 0.1059,
+          "drop5_recall_50_mean": 0.7273,
+          "drop5_recall_50_std": 0.0721,
+          "base_fpr_50_mean": 0.2349,
+          "drop5_fpr_50_mean": 0.2335,
+          "base_cost1k_50_mean": 948.7,
+          "drop5_cost1k_50_mean": 1161.4,
+          "base_cost_50_mean": 703094,
+          "drop5_cost_50_mean": 860767.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.3914,
+              "drop5_pr_auc": 0.4082,
+              "base_recall_50": 0.8932,
+              "drop5_recall_50": 0.8056,
+              "base_cost1k_50": 575.3,
+              "drop5_cost1k_50": 894.7
+            },
+            "7": {
+              "base_pr_auc": 0.3764,
+              "drop5_pr_auc": 0.4283,
+              "base_recall_50": 0.7926,
+              "drop5_recall_50": 0.7125,
+              "base_cost1k_50": 956.9,
+              "drop5_cost1k_50": 1214.9
+            },
+            "2024": {
+              "base_pr_auc": 0.2953,
+              "drop5_pr_auc": 0.4051,
+              "base_recall_50": 0.6815,
+              "drop5_recall_50": 0.6637,
+              "base_cost1k_50": 1313.8,
+              "drop5_cost1k_50": 1374.6
+            }
+          }
+        },
+        "gbt": {
+          "base_pr_auc_mean": 0.3233,
+          "drop5_pr_auc_mean": 0.3979,
+          "base_recall_50_mean": 0.6067,
+          "base_recall_50_std": 0.006,
+          "drop5_recall_50_mean": 0.7053,
+          "drop5_recall_50_std": 0.0316,
+          "base_fpr_50_mean": 0.2103,
+          "drop5_fpr_50_mean": 0.2492,
+          "base_cost1k_50_mean": 1557.4,
+          "drop5_cost1k_50_mean": 1252.1,
+          "base_cost_50_mean": 1154229.0,
+          "drop5_cost_50_mean": 927997.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.3248,
+              "drop5_pr_auc": 0.3714,
+              "base_recall_50": 0.6086,
+              "drop5_recall_50": 0.6864,
+              "base_cost1k_50": 1509.0,
+              "drop5_cost1k_50": 1303.8
+            },
+            "7": {
+              "base_pr_auc": 0.3282,
+              "drop5_pr_auc": 0.429,
+              "base_recall_50": 0.6115,
+              "drop5_recall_50": 0.7418,
+              "base_cost1k_50": 1617.7,
+              "drop5_cost1k_50": 1126.0
+            },
+            "2024": {
+              "base_pr_auc": 0.3168,
+              "drop5_pr_auc": 0.3934,
+              "base_recall_50": 0.6,
+              "drop5_recall_50": 0.6877,
+              "base_cost1k_50": 1545.5,
+              "drop5_cost1k_50": 1326.6
+            }
+          }
+        }
+      }
+    },
+    "2018-02-16": {
+      "unseen_families": [],
+      "models": {
+        "lr": {
+          "base_pr_auc_mean": 0.6576,
+          "drop5_pr_auc_mean": 0.7739,
+          "base_recall_50_mean": 0.9754,
+          "base_recall_50_std": 0.0106,
+          "drop5_recall_50_mean": 0.6821,
+          "drop5_recall_50_std": 0.2134,
+          "base_fpr_50_mean": 0.9663,
+          "drop5_fpr_50_mean": 0.0896,
+          "base_cost1k_50_mean": 1031.1,
+          "drop5_cost1k_50_mean": 3969.0,
+          "base_cost_50_mean": 610280.0,
+          "drop5_cost_50_mean": 2349116.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.5728,
+              "drop5_pr_auc": 0.7577,
+              "base_recall_50": 0.987,
+              "drop5_recall_50": 0.6078,
+              "base_cost1k_50": 889.6,
+              "drop5_cost1k_50": 4888.4
+            },
+            "7": {
+              "base_pr_auc": 0.7046,
+              "drop5_pr_auc": 0.7945,
+              "base_recall_50": 0.9662,
+              "drop5_recall_50": 0.9227,
+              "base_cost1k_50": 1143.7,
+              "drop5_cost1k_50": 1017.3
+            },
+            "2024": {
+              "base_pr_auc": 0.6953,
+              "drop5_pr_auc": 0.7696,
+              "base_recall_50": 0.973,
+              "drop5_recall_50": 0.5157,
+              "base_cost1k_50": 1060.0,
+              "drop5_cost1k_50": 6001.2
+            }
+          }
+        },
+        "dt": {
+          "base_pr_auc_mean": 0.2018,
+          "drop5_pr_auc_mean": 0.2108,
+          "base_recall_50_mean": 0.5462,
+          "base_recall_50_std": 0.4056,
+          "drop5_recall_50_mean": 0.8206,
+          "drop5_recall_50_std": 0.2325,
+          "base_fpr_50_mean": 0.9806,
+          "drop5_fpr_50_mean": 0.991,
+          "base_cost1k_50_mean": 6308.9,
+          "drop5_cost1k_50_mean": 2949.1,
+          "base_cost_50_mean": 3734037.0,
+          "drop5_cost_50_mean": 1745478.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.21,
+              "drop5_pr_auc": 0.2005,
+              "base_recall_50": 0.153,
+              "drop5_recall_50": 0.9564,
+              "base_cost1k_50": 11128.7,
+              "drop5_cost1k_50": 1281.7
+            },
+            "7": {
+              "base_pr_auc": 0.1742,
+              "drop5_pr_auc": 0.166,
+              "base_recall_50": 0.5223,
+              "drop5_recall_50": 0.5521,
+              "base_cost1k_50": 6609.7,
+              "drop5_cost1k_50": 6242.9
+            },
+            "2024": {
+              "base_pr_auc": 0.2212,
+              "drop5_pr_auc": 0.2658,
+              "base_recall_50": 0.9632,
+              "drop5_recall_50": 0.9533,
+              "base_cost1k_50": 1188.2,
+              "drop5_cost1k_50": 1322.6
+            }
+          }
+        },
+        "rf": {
+          "base_pr_auc_mean": 0.608,
+          "drop5_pr_auc_mean": 0.9573,
+          "base_recall_50_mean": 0.9989,
+          "base_recall_50_std": 0.0018,
+          "drop5_recall_50_mean": 0.9936,
+          "drop5_recall_50_std": 0.0076,
+          "base_fpr_50_mean": 0.9938,
+          "drop5_fpr_50_mean": 0.9919,
+          "base_cost1k_50_mean": 763.6,
+          "drop5_cost1k_50_mean": 826.5,
+          "base_cost_50_mean": 451945,
+          "drop5_cost_50_mean": 489167.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.5932,
+              "drop5_pr_auc": 0.9358,
+              "base_recall_50": 1.0,
+              "drop5_recall_50": 0.9851,
+              "base_cost1k_50": 742.5,
+              "drop5_cost1k_50": 927.5
+            },
+            "7": {
+              "base_pr_auc": 0.6272,
+              "drop5_pr_auc": 0.9647,
+              "base_recall_50": 0.9998,
+              "drop5_recall_50": 0.9961,
+              "base_cost1k_50": 755.8,
+              "drop5_cost1k_50": 801.0
+            },
+            "2024": {
+              "base_pr_auc": 0.6036,
+              "drop5_pr_auc": 0.9713,
+              "base_recall_50": 0.9969,
+              "drop5_recall_50": 0.9997,
+              "base_cost1k_50": 792.5,
+              "drop5_cost1k_50": 750.9
+            }
+          }
+        },
+        "gbt": {
+          "base_pr_auc_mean": 0.7126,
+          "drop5_pr_auc_mean": 0.2683,
+          "base_recall_50_mean": 0.9809,
+          "base_recall_50_std": 0.0075,
+          "drop5_recall_50_mean": 0.973,
+          "drop5_recall_50_std": 0.0036,
+          "base_fpr_50_mean": 0.9995,
+          "drop5_fpr_50_mean": 0.9984,
+          "base_cost1k_50_mean": 988.4,
+          "drop5_cost1k_50_mean": 1084.4,
+          "base_cost_50_mean": 585033.0,
+          "drop5_cost_50_mean": 641825,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.9382,
+              "drop5_pr_auc": 0.265,
+              "base_recall_50": 0.9791,
+              "drop5_recall_50": 0.9751,
+              "base_cost1k_50": 1011.3,
+              "drop5_cost1k_50": 1059.0
+            },
+            "7": {
+              "base_pr_auc": 0.2635,
+              "drop5_pr_auc": 0.2605,
+              "base_recall_50": 0.9745,
+              "drop5_recall_50": 0.9689,
+              "base_cost1k_50": 1067.4,
+              "drop5_cost1k_50": 1135.6
+            },
+            "2024": {
+              "base_pr_auc": 0.9362,
+              "drop5_pr_auc": 0.2793,
+              "base_recall_50": 0.9892,
+              "drop5_recall_50": 0.9751,
+              "base_cost1k_50": 886.6,
+              "drop5_cost1k_50": 1058.6
+            }
+          }
+        }
+      }
+    },
+    "2018-02-20": {
+      "unseen_families": [],
+      "models": {
+        "lr": {
+          "base_pr_auc_mean": 0.2318,
+          "drop5_pr_auc_mean": 0.259,
+          "base_recall_50_mean": 0.7333,
+          "base_recall_50_std": 0.0127,
+          "drop5_recall_50_mean": 1.0,
+          "drop5_recall_50_std": 0.0,
+          "base_fpr_50_mean": 0.4132,
+          "drop5_fpr_50_mean": 0.738,
+          "base_cost1k_50_mean": 1781.4,
+          "drop5_cost1k_50_mean": 659.8,
+          "base_cost_50_mean": 9679072.0,
+          "drop5_cost_50_mean": 3585141.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.218,
+              "drop5_pr_auc": 0.2636,
+              "base_recall_50": 0.7203,
+              "drop5_recall_50": 1.0,
+              "base_cost1k_50": 1863.8,
+              "drop5_cost1k_50": 669.8
+            },
+            "7": {
+              "base_pr_auc": 0.2457,
+              "drop5_pr_auc": 0.2622,
+              "base_recall_50": 0.7457,
+              "drop5_recall_50": 1.0,
+              "base_cost1k_50": 1713.8,
+              "drop5_cost1k_50": 655.1
+            },
+            "2024": {
+              "base_pr_auc": 0.2319,
+              "drop5_pr_auc": 0.2511,
+              "base_recall_50": 0.734,
+              "drop5_recall_50": 1.0,
+              "base_cost1k_50": 1766.6,
+              "drop5_cost1k_50": 654.6
+            }
+          }
+        },
+        "dt": {
+          "base_pr_auc_mean": 0.469,
+          "drop5_pr_auc_mean": 0.6358,
+          "base_recall_50_mean": 0.5286,
+          "base_recall_50_std": 0.0224,
+          "drop5_recall_50_mean": 0.8125,
+          "drop5_recall_50_std": 0.2773,
+          "base_fpr_50_mean": 0.5375,
+          "drop5_fpr_50_mean": 0.6078,
+          "base_cost1k_50_mean": 2976.4,
+          "drop5_cost1k_50_mean": 1536.3,
+          "base_cost_50_mean": 16171969.0,
+          "drop5_cost_50_mean": 8347241,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.4914,
+              "drop5_pr_auc": 0.6698,
+              "base_recall_50": 0.53,
+              "drop5_recall_50": 0.9871,
+              "base_cost1k_50": 2952.2,
+              "drop5_cost1k_50": 594.6
+            },
+            "7": {
+              "base_pr_auc": 0.5507,
+              "drop5_pr_auc": 0.4744,
+              "base_recall_50": 0.5056,
+              "drop5_recall_50": 0.4927,
+              "base_cost1k_50": 3067.6,
+              "drop5_cost1k_50": 3227.9
+            },
+            "2024": {
+              "base_pr_auc": 0.365,
+              "drop5_pr_auc": 0.7632,
+              "base_recall_50": 0.5503,
+              "drop5_recall_50": 0.9576,
+              "base_cost1k_50": 2909.4,
+              "drop5_cost1k_50": 786.4
+            }
+          }
+        },
+        "rf": {
+          "base_pr_auc_mean": 0.4143,
+          "drop5_pr_auc_mean": 0.6936,
+          "base_recall_50_mean": 0.7158,
+          "base_recall_50_std": 0.0789,
+          "drop5_recall_50_mean": 0.9891,
+          "drop5_recall_50_std": 0.0012,
+          "base_fpr_50_mean": 0.5829,
+          "drop5_fpr_50_mean": 0.5764,
+          "base_cost1k_50_mean": 2025.8,
+          "drop5_cost1k_50_mean": 573.2,
+          "base_cost_50_mean": 11006680.0,
+          "drop5_cost_50_mean": 3114455.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.305,
+              "drop5_pr_auc": 0.6443,
+              "base_recall_50": 0.6882,
+              "drop5_recall_50": 0.9904,
+              "base_cost1k_50": 2175.0,
+              "drop5_cost1k_50": 512.6
+            },
+            "7": {
+              "base_pr_auc": 0.4667,
+              "drop5_pr_auc": 0.8826,
+              "base_recall_50": 0.6544,
+              "drop5_recall_50": 0.9886,
+              "base_cost1k_50": 2339.2,
+              "drop5_cost1k_50": 595.8
+            },
+            "2024": {
+              "base_pr_auc": 0.4712,
+              "drop5_pr_auc": 0.554,
+              "base_recall_50": 0.8049,
+              "drop5_recall_50": 0.9882,
+              "base_cost1k_50": 1563.0,
+              "drop5_cost1k_50": 611.3
+            }
+          }
+        },
+        "gbt": {
+          "base_pr_auc_mean": 0.2916,
+          "drop5_pr_auc_mean": 0.6085,
+          "base_recall_50_mean": 0.5106,
+          "base_recall_50_std": 0.0046,
+          "drop5_recall_50_mean": 0.9883,
+          "drop5_recall_50_std": 0.0019,
+          "base_fpr_50_mean": 0.6063,
+          "drop5_fpr_50_mean": 0.6191,
+          "base_cost1k_50_mean": 3133.2,
+          "drop5_cost1k_50_mean": 615.6,
+          "base_cost_50_mean": 17023631.0,
+          "drop5_cost_50_mean": 3344902.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.311,
+              "drop5_pr_auc": 0.4032,
+              "base_recall_50": 0.5149,
+              "drop5_recall_50": 0.9904,
+              "base_cost1k_50": 3107.1,
+              "drop5_cost1k_50": 579.5
+            },
+            "7": {
+              "base_pr_auc": 0.2109,
+              "drop5_pr_auc": 0.8317,
+              "base_recall_50": 0.5113,
+              "drop5_recall_50": 0.9872,
+              "base_cost1k_50": 3147.8,
+              "drop5_cost1k_50": 640.0
+            },
+            "2024": {
+              "base_pr_auc": 0.353,
+              "drop5_pr_auc": 0.5905,
+              "base_recall_50": 0.5057,
+              "drop5_recall_50": 0.9872,
+              "base_cost1k_50": 3144.5,
+              "drop5_cost1k_50": 627.4
+            }
+          }
+        }
+      }
+    },
+    "2018-02-21": {
+      "unseen_families": [],
+      "models": {
+        "lr": {
+          "base_pr_auc_mean": 0.6908,
+          "drop5_pr_auc_mean": 0.9947,
+          "base_recall_50_mean": 0.0242,
+          "base_recall_50_std": 0.0008,
+          "drop5_recall_50_mean": 0.9996,
+          "drop5_recall_50_std": 0.0003,
+          "base_fpr_50_mean": 0.0007,
+          "drop5_fpr_50_mean": 0.0034,
+          "base_cost1k_50_mean": 17434.7,
+          "drop5_cost1k_50_mean": 9.5,
+          "base_cost_50_mean": 9787308,
+          "drop5_cost_50_mean": 5306.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.7598,
+              "drop5_pr_auc": 0.9947,
+              "base_recall_50": 0.0249,
+              "drop5_recall_50": 0.9998,
+              "base_cost1k_50": 17420.9,
+              "drop5_cost1k_50": 6.6
+            },
+            "7": {
+              "base_pr_auc": 0.7453,
+              "drop5_pr_auc": 0.9951,
+              "base_recall_50": 0.0242,
+              "drop5_recall_50": 0.9997,
+              "base_cost1k_50": 17434.4,
+              "drop5_cost1k_50": 6.7
+            },
+            "2024": {
+              "base_pr_auc": 0.5673,
+              "drop5_pr_auc": 0.9942,
+              "base_recall_50": 0.0234,
+              "drop5_recall_50": 0.9993,
+              "base_cost1k_50": 17448.6,
+              "drop5_cost1k_50": 15.0
+            }
+          }
+        },
+        "dt": {
+          "base_pr_auc_mean": 0.6576,
+          "drop5_pr_auc_mean": 0.9774,
+          "base_recall_50_mean": 0.1254,
+          "base_recall_50_std": 0.0786,
+          "drop5_recall_50_mean": 0.9992,
+          "drop5_recall_50_std": 0.0007,
+          "base_fpr_50_mean": 0.0014,
+          "drop5_fpr_50_mean": 0.2929,
+          "base_cost1k_50_mean": 15626.7,
+          "drop5_cost1k_50_mean": 203.1,
+          "base_cost_50_mean": 8772353,
+          "drop5_cost_50_mean": 114020,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.4711,
+              "drop5_pr_auc": 0.9989,
+              "base_recall_50": 0.1565,
+              "drop5_recall_50": 0.9988,
+              "base_cost1k_50": 15070.4,
+              "drop5_cost1k_50": 23.2
+            },
+            "7": {
+              "base_pr_auc": 0.5149,
+              "drop5_pr_auc": 0.9879,
+              "base_recall_50": 0.036,
+              "drop5_recall_50": 0.9988,
+              "base_cost1k_50": 17223.8,
+              "drop5_cost1k_50": 99.8
+            },
+            "2024": {
+              "base_pr_auc": 0.9868,
+              "drop5_pr_auc": 0.9454,
+              "base_recall_50": 0.1837,
+              "drop5_recall_50": 1.0,
+              "base_cost1k_50": 14585.7,
+              "drop5_cost1k_50": 486.4
+            }
+          }
+        },
+        "rf": {
+          "base_pr_auc_mean": 0.9992,
+          "drop5_pr_auc_mean": 0.9991,
+          "base_recall_50_mean": 1.0,
+          "base_recall_50_std": 0.0,
+          "drop5_recall_50_mean": 1.0,
+          "drop5_recall_50_std": 0.0,
+          "base_fpr_50_mean": 0.9617,
+          "drop5_fpr_50_mean": 0.9304,
+          "base_cost1k_50_mean": 618.1,
+          "drop5_cost1k_50_mean": 597.9,
+          "base_cost_50_mean": 346957,
+          "drop5_cost_50_mean": 335660.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.9999,
+              "drop5_pr_auc": 0.9983,
+              "base_recall_50": 1.0,
+              "drop5_recall_50": 1.0,
+              "base_cost1k_50": 639.6,
+              "drop5_cost1k_50": 639.2
+            },
+            "7": {
+              "base_pr_auc": 0.998,
+              "drop5_pr_auc": 0.9989,
+              "base_recall_50": 1.0,
+              "drop5_recall_50": 1.0,
+              "base_cost1k_50": 637.2,
+              "drop5_cost1k_50": 639.6
+            },
+            "2024": {
+              "base_pr_auc": 0.9997,
+              "drop5_pr_auc": 1.0,
+              "base_recall_50": 1.0,
+              "drop5_recall_50": 1.0,
+              "base_cost1k_50": 577.3,
+              "drop5_cost1k_50": 515.0
+            }
+          }
+        },
+        "gbt": {
+          "base_pr_auc_mean": 0.4245,
+          "drop5_pr_auc_mean": 0.9634,
+          "base_recall_50_mean": 0.9927,
+          "base_recall_50_std": 0.007,
+          "drop5_recall_50_mean": 1.0,
+          "drop5_recall_50_std": 0.0,
+          "base_fpr_50_mean": 0.9946,
+          "drop5_fpr_50_mean": 0.9803,
+          "base_cost1k_50_mean": 769.4,
+          "drop5_cost1k_50_mean": 630.0,
+          "base_cost_50_mean": 431915.0,
+          "drop5_cost_50_mean": 353687,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.6066,
+              "drop5_pr_auc": 0.9737,
+              "base_recall_50": 1.0,
+              "drop5_recall_50": 1.0,
+              "base_cost1k_50": 639.6,
+              "drop5_cost1k_50": 639.7
+            },
+            "7": {
+              "base_pr_auc": 0.258,
+              "drop5_pr_auc": 0.9426,
+              "base_recall_50": 0.9921,
+              "drop5_recall_50": 1.0,
+              "base_cost1k_50": 780.2,
+              "drop5_cost1k_50": 639.6
+            },
+            "2024": {
+              "base_pr_auc": 0.4088,
+              "drop5_pr_auc": 0.9737,
+              "base_recall_50": 0.986,
+              "drop5_recall_50": 1.0,
+              "base_cost1k_50": 888.4,
+              "drop5_cost1k_50": 610.9
+            }
+          }
+        }
+      }
+    },
+    "2018-02-22": {
+      "unseen_families": [],
+      "models": {
+        "lr": {
+          "base_pr_auc_mean": 0.0005,
+          "drop5_pr_auc_mean": 0.0009,
+          "base_recall_50_mean": 0.5484,
+          "base_recall_50_std": 0.0078,
+          "drop5_recall_50_mean": 0.5513,
+          "drop5_recall_50_std": 0.0152,
+          "base_fpr_50_mean": 0.5003,
+          "drop5_fpr_50_mean": 0.5133,
+          "base_cost1k_50_mean": 510.3,
+          "drop5_cost1k_50_mean": 523.2,
+          "base_cost_50_mean": 383592.0,
+          "drop5_cost_50_mean": 393332.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.0005,
+              "drop5_pr_auc": 0.0009,
+              "base_recall_50": 0.5513,
+              "drop5_recall_50": 0.5425,
+              "base_cost1k_50": 522.9,
+              "drop5_cost1k_50": 419.3
+            },
+            "7": {
+              "base_pr_auc": 0.0005,
+              "drop5_pr_auc": 0.0008,
+              "base_recall_50": 0.5543,
+              "drop5_recall_50": 0.5689,
+              "base_cost1k_50": 520.9,
+              "drop5_cost1k_50": 720.8
+            },
+            "2024": {
+              "base_pr_auc": 0.0006,
+              "drop5_pr_auc": 0.0008,
+              "base_recall_50": 0.5396,
+              "drop5_recall_50": 0.5425,
+              "base_cost1k_50": 487.0,
+              "drop5_cost1k_50": 429.6
+            }
+          }
+        },
+        "dt": {
+          "base_pr_auc_mean": 0.298,
+          "drop5_pr_auc_mean": 0.2686,
+          "base_recall_50_mean": 0.9531,
+          "base_recall_50_std": 0.0559,
+          "drop5_recall_50_mean": 0.8983,
+          "drop5_recall_50_std": 0.1188,
+          "base_fpr_50_mean": 0.1446,
+          "drop5_fpr_50_mean": 0.2082,
+          "base_cost1k_50_mean": 145.6,
+          "drop5_cost1k_50_mean": 210.4,
+          "base_cost_50_mean": 109487,
+          "drop5_cost_50_mean": 158150.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.2115,
+              "drop5_pr_auc": 0.2883,
+              "base_recall_50": 0.9853,
+              "drop5_recall_50": 0.9501,
+              "base_cost1k_50": 164.1,
+              "drop5_cost1k_50": 154.0
+            },
+            "7": {
+              "base_pr_auc": 0.3011,
+              "drop5_pr_auc": 0.2679,
+              "base_recall_50": 0.8886,
+              "drop5_recall_50": 0.7625,
+              "base_cost1k_50": 146.7,
+              "drop5_cost1k_50": 232.9
+            },
+            "2024": {
+              "base_pr_auc": 0.3815,
+              "drop5_pr_auc": 0.2495,
+              "base_recall_50": 0.9853,
+              "drop5_recall_50": 0.9824,
+              "base_cost1k_50": 126.1,
+              "drop5_cost1k_50": 244.2
+            }
+          }
+        },
+        "rf": {
+          "base_pr_auc_mean": 0.0128,
+          "drop5_pr_auc_mean": 0.0122,
+          "base_recall_50_mean": 0.9795,
+          "base_recall_50_std": 0.0078,
+          "drop5_recall_50_mean": 0.9912,
+          "drop5_recall_50_std": 0.0078,
+          "base_fpr_50_mean": 0.1432,
+          "drop5_fpr_50_mean": 0.2569,
+          "base_cost1k_50_mean": 143.6,
+          "drop5_cost1k_50_mean": 256.9,
+          "base_cost_50_mean": 107937,
+          "drop5_cost_50_mean": 193150.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.0134,
+              "drop5_pr_auc": 0.0127,
+              "base_recall_50": 0.9765,
+              "drop5_recall_50": 0.9883,
+              "base_cost1k_50": 137.7,
+              "drop5_cost1k_50": 249.2
+            },
+            "7": {
+              "base_pr_auc": 0.0125,
+              "drop5_pr_auc": 0.0121,
+              "base_recall_50": 0.9883,
+              "drop5_recall_50": 0.9853,
+              "base_cost1k_50": 161.4,
+              "drop5_cost1k_50": 262.8
+            },
+            "2024": {
+              "base_pr_auc": 0.0124,
+              "drop5_pr_auc": 0.0117,
+              "base_recall_50": 0.9736,
+              "drop5_recall_50": 1.0,
+              "base_cost1k_50": 131.7,
+              "drop5_cost1k_50": 258.8
+            }
+          }
+        },
+        "gbt": {
+          "base_pr_auc_mean": 0.0275,
+          "drop5_pr_auc_mean": 0.0096,
+          "base_recall_50_mean": 0.9286,
+          "base_recall_50_std": 0.0652,
+          "drop5_recall_50_mean": 0.8974,
+          "drop5_recall_50_std": 0.0737,
+          "base_fpr_50_mean": 0.1152,
+          "drop5_fpr_50_mean": 0.2616,
+          "base_cost1k_50_mean": 116.7,
+          "drop5_cost1k_50_mean": 263.8,
+          "base_cost_50_mean": 87753.0,
+          "drop5_cost_50_mean": 198308.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.0527,
+              "drop5_pr_auc": 0.0087,
+              "base_recall_50": 0.8534,
+              "drop5_recall_50": 0.8534,
+              "base_cost1k_50": 118.2,
+              "drop5_cost1k_50": 263.7
+            },
+            "7": {
+              "base_pr_auc": 0.0104,
+              "drop5_pr_auc": 0.0067,
+              "base_recall_50": 0.9677,
+              "drop5_recall_50": 0.9824,
+              "base_cost1k_50": 124.2,
+              "drop5_cost1k_50": 271.8
+            },
+            "2024": {
+              "base_pr_auc": 0.0194,
+              "drop5_pr_auc": 0.0134,
+              "base_recall_50": 0.9648,
+              "drop5_recall_50": 0.8563,
+              "base_cost1k_50": 107.8,
+              "drop5_cost1k_50": 255.9
+            }
+          }
+        }
+      }
+    },
+    "2018-02-23": {
+      "unseen_families": [],
+      "models": {
+        "lr": {
+          "base_pr_auc_mean": 0.0006,
+          "drop5_pr_auc_mean": 0.001,
+          "base_recall_50_mean": 0.3764,
+          "base_recall_50_std": 0.0,
+          "drop5_recall_50_mean": 0.3764,
+          "drop5_recall_50_std": 0.0216,
+          "base_fpr_50_mean": 0.5096,
+          "drop5_fpr_50_mean": 0.4388,
+          "base_cost1k_50_mean": 531.6,
+          "drop5_cost1k_50_mean": 460.8,
+          "base_cost_50_mean": 390354.0,
+          "drop5_cost_50_mean": 338397.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.0006,
+              "drop5_pr_auc": 0.0011,
+              "base_recall_50": 0.3764,
+              "drop5_recall_50": 0.3669,
+              "base_cost1k_50": 549.2,
+              "drop5_cost1k_50": 449.6
+            },
+            "7": {
+              "base_pr_auc": 0.0006,
+              "drop5_pr_auc": 0.0008,
+              "base_recall_50": 0.3764,
+              "drop5_recall_50": 0.3612,
+              "base_cost1k_50": 538.9,
+              "drop5_cost1k_50": 468.4
+            },
+            "2024": {
+              "base_pr_auc": 0.0006,
+              "drop5_pr_auc": 0.001,
+              "base_recall_50": 0.3764,
+              "drop5_recall_50": 0.4011,
+              "base_cost1k_50": 506.6,
+              "drop5_cost1k_50": 464.4
+            }
+          }
+        },
+        "dt": {
+          "base_pr_auc_mean": 0.0074,
+          "drop5_pr_auc_mean": 0.1907,
+          "base_recall_50_mean": 0.706,
+          "base_recall_50_std": 0.0055,
+          "drop5_recall_50_mean": 0.6984,
+          "drop5_recall_50_std": 0.0086,
+          "base_fpr_50_mean": 0.119,
+          "drop5_fpr_50_mean": 0.1955,
+          "base_cost1k_50_mean": 129.5,
+          "drop5_cost1k_50_mean": 206.2,
+          "base_cost_50_mean": 95089.0,
+          "drop5_cost_50_mean": 151394,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.0068,
+              "drop5_pr_auc": 0.0244,
+              "base_recall_50": 0.7091,
+              "drop5_recall_50": 0.6901,
+              "base_cost1k_50": 116.4,
+              "drop5_cost1k_50": 235.1
+            },
+            "7": {
+              "base_pr_auc": 0.0085,
+              "drop5_pr_auc": 0.2298,
+              "base_recall_50": 0.7091,
+              "drop5_recall_50": 0.6977,
+              "base_cost1k_50": 147.0,
+              "drop5_cost1k_50": 238.0
+            },
+            "2024": {
+              "base_pr_auc": 0.0068,
+              "drop5_pr_auc": 0.3179,
+              "base_recall_50": 0.6996,
+              "drop5_recall_50": 0.7072,
+              "base_cost1k_50": 125.1,
+              "drop5_cost1k_50": 145.4
+            }
+          }
+        },
+        "rf": {
+          "base_pr_auc_mean": 0.0096,
+          "drop5_pr_auc_mean": 0.0101,
+          "base_recall_50_mean": 0.7066,
+          "base_recall_50_std": 0.0011,
+          "drop5_recall_50_mean": 0.6984,
+          "drop5_recall_50_std": 0.0029,
+          "base_fpr_50_mean": 0.127,
+          "drop5_fpr_50_mean": 0.2222,
+          "base_cost1k_50_mean": 137.4,
+          "drop5_cost1k_50_mean": 232.9,
+          "base_cost_50_mean": 100925.0,
+          "drop5_cost_50_mean": 170993,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.0084,
+              "drop5_pr_auc": 0.0087,
+              "base_recall_50": 0.7072,
+              "drop5_recall_50": 0.6958,
+              "base_cost1k_50": 126.5,
+              "drop5_cost1k_50": 229.8
+            },
+            "7": {
+              "base_pr_auc": 0.0113,
+              "drop5_pr_auc": 0.0108,
+              "base_recall_50": 0.7072,
+              "drop5_recall_50": 0.6977,
+              "base_cost1k_50": 126.9,
+              "drop5_cost1k_50": 227.8
+            },
+            "2024": {
+              "base_pr_auc": 0.0092,
+              "drop5_pr_auc": 0.0108,
+              "base_recall_50": 0.7053,
+              "drop5_recall_50": 0.7015,
+              "base_cost1k_50": 158.9,
+              "drop5_cost1k_50": 241.0
+            }
+          }
+        },
+        "gbt": {
+          "base_pr_auc_mean": 0.0236,
+          "drop5_pr_auc_mean": 0.0155,
+          "base_recall_50_mean": 0.6812,
+          "base_recall_50_std": 0.0392,
+          "drop5_recall_50_mean": 0.9106,
+          "drop5_recall_50_std": 0.0367,
+          "base_fpr_50_mean": 0.1469,
+          "drop5_fpr_50_mean": 0.2822,
+          "base_cost1k_50_mean": 158.2,
+          "drop5_cost1k_50_mean": 285.2,
+          "base_cost_50_mean": 116163.0,
+          "drop5_cost_50_mean": 209441,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.0086,
+              "drop5_pr_auc": 0.0104,
+              "base_recall_50": 0.6958,
+              "drop5_recall_50": 0.884,
+              "base_cost1k_50": 182.7,
+              "drop5_cost1k_50": 278.1
+            },
+            "7": {
+              "base_pr_auc": 0.0509,
+              "drop5_pr_auc": 0.0252,
+              "base_recall_50": 0.6369,
+              "drop5_recall_50": 0.8954,
+              "base_cost1k_50": 142.9,
+              "drop5_cost1k_50": 292.4
+            },
+            "2024": {
+              "base_pr_auc": 0.0113,
+              "drop5_pr_auc": 0.0109,
+              "base_recall_50": 0.711,
+              "drop5_recall_50": 0.9525,
+              "base_cost1k_50": 149.0,
+              "drop5_cost1k_50": 285.1
+            }
+          }
+        }
+      }
+    },
+    "2018-02-28": {
+      "unseen_families": [],
+      "models": {
+        "lr": {
+          "base_pr_auc_mean": 0.1412,
+          "drop5_pr_auc_mean": 0.1347,
+          "base_recall_50_mean": 0.1689,
+          "base_recall_50_std": 0.0108,
+          "drop5_recall_50_mean": 0.2489,
+          "drop5_recall_50_std": 0.0052,
+          "base_fpr_50_mean": 0.1848,
+          "drop5_fpr_50_mean": 0.2401,
+          "base_cost1k_50_mean": 5830.4,
+          "drop5_cost1k_50_mean": 5331.8,
+          "base_cost_50_mean": 2411836.0,
+          "drop5_cost_50_mean": 2205569.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.1397,
+              "drop5_pr_auc": 0.1353,
+              "base_recall_50": 0.1812,
+              "drop5_recall_50": 0.249,
+              "base_cost1k_50": 5759.7,
+              "drop5_cost1k_50": 5330.0
+            },
+            "7": {
+              "base_pr_auc": 0.1426,
+              "drop5_pr_auc": 0.1335,
+              "base_recall_50": 0.1645,
+              "drop5_recall_50": 0.2437,
+              "base_cost1k_50": 5852.4,
+              "drop5_cost1k_50": 5364.8
+            },
+            "2024": {
+              "base_pr_auc": 0.1413,
+              "drop5_pr_auc": 0.1355,
+              "base_recall_50": 0.1609,
+              "drop5_recall_50": 0.2541,
+              "base_cost1k_50": 5879.1,
+              "drop5_cost1k_50": 5300.6
+            }
+          }
+        },
+        "dt": {
+          "base_pr_auc_mean": 0.1698,
+          "drop5_pr_auc_mean": 0.1757,
+          "base_recall_50_mean": 0.1541,
+          "base_recall_50_std": 0.0267,
+          "drop5_recall_50_mean": 0.2967,
+          "drop5_recall_50_std": 0.0077,
+          "base_fpr_50_mean": 0.1053,
+          "drop5_fpr_50_mean": 0.1734,
+          "base_cost1k_50_mean": 5862.6,
+          "drop5_cost1k_50_mean": 4948.5,
+          "base_cost_50_mean": 2425128.0,
+          "drop5_cost_50_mean": 2047009.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.1701,
+              "drop5_pr_auc": 0.1809,
+              "base_recall_50": 0.137,
+              "drop5_recall_50": 0.288,
+              "base_cost1k_50": 5975.7,
+              "drop5_cost1k_50": 4990.9
+            },
+            "7": {
+              "base_pr_auc": 0.1718,
+              "drop5_pr_auc": 0.1651,
+              "base_recall_50": 0.1404,
+              "drop5_recall_50": 0.3028,
+              "base_cost1k_50": 5941.2,
+              "drop5_cost1k_50": 4926.9
+            },
+            "2024": {
+              "base_pr_auc": 0.1676,
+              "drop5_pr_auc": 0.1812,
+              "base_recall_50": 0.1849,
+              "drop5_recall_50": 0.2992,
+              "base_cost1k_50": 5670.7,
+              "drop5_cost1k_50": 4927.6
+            }
+          }
+        },
+        "rf": {
+          "base_pr_auc_mean": 0.1753,
+          "drop5_pr_auc_mean": 0.174,
+          "base_recall_50_mean": 0.2354,
+          "base_recall_50_std": 0.0457,
+          "drop5_recall_50_mean": 0.216,
+          "drop5_recall_50_std": 0.0753,
+          "base_fpr_50_mean": 0.149,
+          "drop5_fpr_50_mean": 0.1423,
+          "base_cost1k_50_mean": 5345.5,
+          "drop5_cost1k_50_mean": 5471.9,
+          "base_cost_50_mean": 2211234.0,
+          "drop5_cost_50_mean": 2263532,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.1746,
+              "drop5_pr_auc": 0.1755,
+              "base_recall_50": 0.2759,
+              "drop5_recall_50": 0.3018,
+              "base_cost1k_50": 5094.1,
+              "drop5_cost1k_50": 4935.7
+            },
+            "7": {
+              "base_pr_auc": 0.1744,
+              "drop5_pr_auc": 0.1712,
+              "base_recall_50": 0.1859,
+              "drop5_recall_50": 0.1854,
+              "base_cost1k_50": 5655.8,
+              "drop5_cost1k_50": 5660.9
+            },
+            "2024": {
+              "base_pr_auc": 0.177,
+              "drop5_pr_auc": 0.1753,
+              "base_recall_50": 0.2443,
+              "drop5_recall_50": 0.1608,
+              "base_cost1k_50": 5286.6,
+              "drop5_cost1k_50": 5819.1
+            }
+          }
+        },
+        "gbt": {
+          "base_pr_auc_mean": 0.1605,
+          "drop5_pr_auc_mean": 0.1632,
+          "base_recall_50_mean": 0.0661,
+          "base_recall_50_std": 0.0116,
+          "drop5_recall_50_mean": 0.2389,
+          "drop5_recall_50_std": 0.0685,
+          "base_fpr_50_mean": 0.052,
+          "drop5_fpr_50_mean": 0.1679,
+          "base_cost1k_50_mean": 6417.2,
+          "drop5_cost1k_50_mean": 5338.0,
+          "base_cost_50_mean": 2654558.0,
+          "drop5_cost_50_mean": 2208126.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.1653,
+              "drop5_pr_auc": 0.1679,
+              "base_recall_50": 0.0537,
+              "drop5_recall_50": 0.3124,
+              "base_cost1k_50": 6493.5,
+              "drop5_cost1k_50": 4869.1
+            },
+            "7": {
+              "base_pr_auc": 0.1541,
+              "drop5_pr_auc": 0.1603,
+              "base_recall_50": 0.0768,
+              "drop5_recall_50": 0.2276,
+              "base_cost1k_50": 6350.3,
+              "drop5_cost1k_50": 5402.0
+            },
+            "2024": {
+              "base_pr_auc": 0.162,
+              "drop5_pr_auc": 0.1613,
+              "base_recall_50": 0.0676,
+              "drop5_recall_50": 0.1767,
+              "base_cost1k_50": 6407.7,
+              "drop5_cost1k_50": 5742.9
+            }
+          }
+        }
+      }
+    },
+    "2018-03-01": {
+      "unseen_families": [],
+      "models": {
+        "lr": {
+          "base_pr_auc_mean": 0.2786,
+          "drop5_pr_auc_mean": 0.2524,
+          "base_recall_50_mean": 0.1605,
+          "base_recall_50_std": 0.0254,
+          "drop5_recall_50_mean": 0.2443,
+          "drop5_recall_50_std": 0.0372,
+          "base_fpr_50_mean": 0.1482,
+          "drop5_fpr_50_mean": 0.2599,
+          "base_cost1k_50_mean": 10600.1,
+          "drop5_cost1k_50_mean": 9636.8,
+          "base_cost_50_mean": 2433675.0,
+          "drop5_cost_50_mean": 2212512,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.2818,
+              "drop5_pr_auc": 0.2515,
+              "base_recall_50": 0.1699,
+              "drop5_recall_50": 0.2748,
+              "base_cost1k_50": 10490.8,
+              "drop5_cost1k_50": 9281.9
+            },
+            "7": {
+              "base_pr_auc": 0.2775,
+              "drop5_pr_auc": 0.2551,
+              "base_recall_50": 0.1318,
+              "drop5_recall_50": 0.2552,
+              "base_cost1k_50": 10932.0,
+              "drop5_cost1k_50": 9510.0
+            },
+            "2024": {
+              "base_pr_auc": 0.2765,
+              "drop5_pr_auc": 0.2505,
+              "base_recall_50": 0.1798,
+              "drop5_recall_50": 0.2028,
+              "base_cost1k_50": 10377.6,
+              "drop5_cost1k_50": 10118.6
+            }
+          }
+        },
+        "dt": {
+          "base_pr_auc_mean": 0.2971,
+          "drop5_pr_auc_mean": 0.2899,
+          "base_recall_50_mean": 0.2328,
+          "base_recall_50_std": 0.0218,
+          "drop5_recall_50_mean": 0.333,
+          "drop5_recall_50_std": 0.0656,
+          "base_fpr_50_mean": 0.1563,
+          "drop5_fpr_50_mean": 0.2573,
+          "base_cost1k_50_mean": 9703.2,
+          "drop5_cost1k_50_mean": 8526.6,
+          "base_cost_50_mean": 2227755,
+          "drop5_cost_50_mean": 1957604.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.2993,
+              "drop5_pr_auc": 0.2814,
+              "base_recall_50": 0.2578,
+              "drop5_recall_50": 0.3154,
+              "base_cost1k_50": 9414.8,
+              "drop5_cost1k_50": 8752.3
+            },
+            "7": {
+              "base_pr_auc": 0.2983,
+              "drop5_pr_auc": 0.2915,
+              "base_recall_50": 0.2182,
+              "drop5_recall_50": 0.4056,
+              "base_cost1k_50": 9873.6,
+              "drop5_cost1k_50": 7653.7
+            },
+            "2024": {
+              "base_pr_auc": 0.2935,
+              "drop5_pr_auc": 0.2969,
+              "base_recall_50": 0.2223,
+              "drop5_recall_50": 0.278,
+              "base_cost1k_50": 9821.3,
+              "drop5_cost1k_50": 9173.7
+            }
+          }
+        },
+        "rf": {
+          "base_pr_auc_mean": 0.3294,
+          "drop5_pr_auc_mean": 0.3189,
+          "base_recall_50_mean": 0.2965,
+          "base_recall_50_std": 0.0318,
+          "drop5_recall_50_mean": 0.2508,
+          "drop5_recall_50_std": 0.0176,
+          "base_fpr_50_mean": 0.1942,
+          "drop5_fpr_50_mean": 0.177,
+          "base_cost1k_50_mean": 8934.9,
+          "drop5_cost1k_50_mean": 9493.5,
+          "base_cost_50_mean": 2051347,
+          "drop5_cost_50_mean": 2179613.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.325,
+              "drop5_pr_auc": 0.3196,
+              "base_recall_50": 0.3306,
+              "drop5_recall_50": 0.2349,
+              "base_cost1k_50": 8535.9,
+              "drop5_cost1k_50": 9686.2
+            },
+            "7": {
+              "base_pr_auc": 0.3347,
+              "drop5_pr_auc": 0.3197,
+              "base_recall_50": 0.2675,
+              "drop5_recall_50": 0.2477,
+              "base_cost1k_50": 9278.2,
+              "drop5_cost1k_50": 9519.3
+            },
+            "2024": {
+              "base_pr_auc": 0.3286,
+              "drop5_pr_auc": 0.3175,
+              "base_recall_50": 0.2915,
+              "drop5_recall_50": 0.2697,
+              "base_cost1k_50": 8990.5,
+              "drop5_cost1k_50": 9275.2
+            }
+          }
+        },
+        "gbt": {
+          "base_pr_auc_mean": 0.2999,
+          "drop5_pr_auc_mean": 0.2961,
+          "base_recall_50_mean": 0.2339,
+          "base_recall_50_std": 0.0598,
+          "drop5_recall_50_mean": 0.2341,
+          "drop5_recall_50_std": 0.1276,
+          "base_fpr_50_mean": 0.1674,
+          "drop5_fpr_50_mean": 0.1789,
+          "base_cost1k_50_mean": 9697.9,
+          "drop5_cost1k_50_mean": 9702.8,
+          "base_cost_50_mean": 2226527.0,
+          "drop5_cost_50_mean": 2227666.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.2999,
+              "drop5_pr_auc": 0.2961,
+              "base_recall_50": 0.2628,
+              "drop5_recall_50": 0.3769,
+              "base_cost1k_50": 9354.0,
+              "drop5_cost1k_50": 8018.1
+            },
+            "7": {
+              "base_pr_auc": 0.3014,
+              "drop5_pr_auc": 0.2942,
+              "base_recall_50": 0.2737,
+              "drop5_recall_50": 0.1947,
+              "base_cost1k_50": 9229.7,
+              "drop5_cost1k_50": 10168.4
+            },
+            "2024": {
+              "base_pr_auc": 0.2984,
+              "drop5_pr_auc": 0.2979,
+              "base_recall_50": 0.1651,
+              "drop5_recall_50": 0.1309,
+              "base_cost1k_50": 10510.0,
+              "drop5_cost1k_50": 10922.1
+            }
+          }
+        }
+      }
+    },
+    "2018-03-02": {
+      "unseen_families": [
+        "Bot"
+      ],
+      "models": {
+        "lr": {
+          "base_pr_auc_mean": 0.4871,
+          "drop5_pr_auc_mean": 0.348,
+          "base_recall_50_mean": 0.9695,
+          "base_recall_50_std": 0.0016,
+          "drop5_recall_50_mean": 0.9825,
+          "drop5_recall_50_std": 0.0041,
+          "base_fpr_50_mean": 0.1714,
+          "drop5_fpr_50_mean": 0.3568,
+          "base_cost1k_50_mean": 435.0,
+          "drop5_cost1k_50_mean": 457.6,
+          "base_cost_50_mean": 323271.0,
+          "drop5_cost_50_mean": 340109.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.4878,
+              "drop5_pr_auc": 0.3392,
+              "base_recall_50": 0.9685,
+              "drop5_recall_50": 0.9779,
+              "base_cost1k_50": 440.8,
+              "drop5_cost1k_50": 500.5
+            },
+            "7": {
+              "base_pr_auc": 0.4946,
+              "drop5_pr_auc": 0.3372,
+              "base_recall_50": 0.9686,
+              "drop5_recall_50": 0.9857,
+              "base_cost1k_50": 450.1,
+              "drop5_cost1k_50": 431.9
+            },
+            "2024": {
+              "base_pr_auc": 0.4787,
+              "drop5_pr_auc": 0.3677,
+              "base_recall_50": 0.9713,
+              "drop5_recall_50": 0.984,
+              "base_cost1k_50": 413.9,
+              "drop5_cost1k_50": 440.4
+            }
+          }
+        },
+        "dt": {
+          "base_pr_auc_mean": 0.5112,
+          "drop5_pr_auc_mean": 0.6715,
+          "base_recall_50_mean": 0.6459,
+          "base_recall_50_std": 0.551,
+          "drop5_recall_50_mean": 0.6866,
+          "drop5_recall_50_std": 0.4787,
+          "base_fpr_50_mean": 0.3432,
+          "drop5_fpr_50_mean": 0.4058,
+          "base_cost1k_50_mean": 3719.3,
+          "drop5_cost1k_50_mean": 3374.4,
+          "base_cost_50_mean": 2764309,
+          "drop5_cost_50_mean": 2507946.0,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.4839,
+              "drop5_pr_auc": 0.2482,
+              "base_recall_50": 0.9643,
+              "drop5_recall_50": 0.1338,
+              "base_cost1k_50": 621.8,
+              "drop5_cost1k_50": 8751.7
+            },
+            "7": {
+              "base_pr_auc": 0.2864,
+              "drop5_pr_auc": 0.8685,
+              "base_recall_50": 0.0097,
+              "drop5_recall_50": 0.9633,
+              "base_cost1k_50": 9973.4,
+              "drop5_cost1k_50": 688.1
+            },
+            "2024": {
+              "base_pr_auc": 0.7635,
+              "drop5_pr_auc": 0.8977,
+              "base_recall_50": 0.9638,
+              "drop5_recall_50": 0.9626,
+              "base_cost1k_50": 562.8,
+              "drop5_cost1k_50": 683.5
+            }
+          }
+        },
+        "rf": {
+          "base_pr_auc_mean": 0.449,
+          "drop5_pr_auc_mean": 0.3028,
+          "base_recall_50_mean": 0.9897,
+          "base_recall_50_std": 0.0143,
+          "drop5_recall_50_mean": 0.7975,
+          "drop5_recall_50_std": 0.316,
+          "base_fpr_50_mean": 0.3606,
+          "drop5_fpr_50_mean": 0.4327,
+          "base_cost1k_50_mean": 390.2,
+          "drop5_cost1k_50_mean": 2317.3,
+          "base_cost_50_mean": 289981.0,
+          "drop5_cost_50_mean": 1722247,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.3655,
+              "drop5_pr_auc": 0.3133,
+              "base_recall_50": 0.9979,
+              "drop5_recall_50": 0.9612,
+              "base_cost1k_50": 320.3,
+              "drop5_cost1k_50": 724.1
+            },
+            "7": {
+              "base_pr_auc": 0.3538,
+              "drop5_pr_auc": 0.2171,
+              "base_recall_50": 0.9732,
+              "drop5_recall_50": 0.4333,
+              "base_cost1k_50": 564.8,
+              "drop5_cost1k_50": 5852.7
+            },
+            "2024": {
+              "base_pr_auc": 0.6278,
+              "drop5_pr_auc": 0.3778,
+              "base_recall_50": 0.9981,
+              "drop5_recall_50": 0.9981,
+              "base_cost1k_50": 285.4,
+              "drop5_cost1k_50": 375.0
+            }
+          }
+        },
+        "gbt": {
+          "base_pr_auc_mean": 0.3172,
+          "drop5_pr_auc_mean": 0.3803,
+          "base_recall_50_mean": 0.3381,
+          "base_recall_50_std": 0.5633,
+          "drop5_recall_50_mean": 0.6555,
+          "drop5_recall_50_std": 0.5597,
+          "base_fpr_50_mean": 0.369,
+          "drop5_fpr_50_mean": 0.4193,
+          "base_cost1k_50_mean": 6733.3,
+          "drop5_cost1k_50_mean": 3687.3,
+          "base_cost_50_mean": 5004363.0,
+          "drop5_cost_50_mean": 2740504,
+          "per_seed": {
+            "42": {
+              "base_pr_auc": 0.2829,
+              "drop5_pr_auc": 0.4776,
+              "base_recall_50": 0.0092,
+              "drop5_recall_50": 0.9655,
+              "base_cost1k_50": 9941.9,
+              "drop5_cost1k_50": 669.6
+            },
+            "7": {
+              "base_pr_auc": 0.2779,
+              "drop5_pr_auc": 0.2571,
+              "base_recall_50": 0.0166,
+              "drop5_recall_50": 0.0094,
+              "base_cost1k_50": 9864.3,
+              "drop5_cost1k_50": 9966.4
+            },
+            "2024": {
+              "base_pr_auc": 0.3908,
+              "drop5_pr_auc": 0.4061,
+              "base_recall_50": 0.9885,
+              "drop5_recall_50": 0.9917,
+              "base_cost1k_50": 393.7,
+              "drop5_cost1k_50": 425.9
+            }
+          }
+        }
+      }
+    }
+  }
+}

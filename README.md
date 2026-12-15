@@ -184,7 +184,7 @@ docker compose down
 | Câu hỏi | Kết quả chính |
 |---|---|
 | RQ1 | 32,95% bản ghi bị trùng lặp. Khi giữ trùng lặp và chia ngẫu nhiên, 35,72% dòng test có bản sao y hệt trong train; sau khi khử trùng lặp, PR-AUC giảm ở cả 4 mô hình (Random Forest 0,9835 → 0,9678; Decision Tree 0,9764 → 0,8886). Mức giảm này phản ánh đồng thời hai yếu tố: loại bỏ rò rỉ train/test và thay đổi thành phần dữ liệu (tỷ lệ tấn công giảm từ 17,0% xuống 12,3%). Với Random Forest và GBT, phần lớn mức giảm đến từ yếu tố thứ hai; riêng Decision Tree còn giảm mạnh ngay cả khi đã cân lại thành phần. ROC-AUC cũng giảm ở cả 4 mô hình (Random Forest 0,9930 → 0,9889; Decision Tree 0,9915 → 0,9822). |
-| RQ2 | Khả năng phát hiện họ tấn công chưa thấy không ổn định và phụ thuộc thuật toán: ngày 14/02 (BruteForce) chỉ GBT phát hiện ổn định qua cả 3 seed, ngày 02/03 (Bot) thì Random Forest và Logistic Regression đạt recall 0,97–0,99 còn GBT gần như bỏ sót. Trong 4 mô hình, Random Forest có chi phí trung bình thấp nhất ở tỷ lệ 1:10 (928–1.017/1k luồng qua 3 seed) và 1:50 (2.571–2.670/1k luồng), còn GBT thấp nhất ở 1:100 (2.818–3.514/1k luồng); tuy nhiên trên ngày chưa thấy chưa mô hình nào thấp hơn mốc tầm thường "luôn cảnh báo" (849/1k luồng) khi hàm chi phí chưa giới hạn số cảnh báo. Với 10 ngày kiểm tra, chênh lệch chi phí giữa 4 mô hình chưa có ý nghĩa thống kê (kiểm định Friedman, p = 0,95 / 0,10 / 0,34 ở 1:10 / 1:50 / 1:100). Điểm 100% của GBT ngày 14/02 có dấu hiệu học đường tắt: mô hình dựa vào kích thước cửa sổ TCP của máy tấn công (Engelen et al. 2021). |
+| RQ2 | Khả năng phát hiện họ tấn công chưa thấy không ổn định và phụ thuộc thuật toán: ngày 14/02 (BruteForce) chỉ GBT phát hiện ổn định qua cả 3 seed, ngày 02/03 (Bot) thì Random Forest và Logistic Regression đạt recall 0,97–0,99 còn GBT chỉ 0,01 ở 2/3 seed. Trong 4 mô hình, Random Forest có chi phí trung bình thấp nhất ở tỷ lệ 1:10 (928–1.017/1k luồng qua 3 seed) và 1:50 (2.571–2.670/1k luồng), còn GBT thấp nhất ở 1:100 (2.818–3.514/1k luồng); tuy nhiên trên ngày chưa thấy chưa mô hình nào thấp hơn mốc tầm thường "luôn cảnh báo" (849/1k luồng) khi hàm chi phí chưa giới hạn số cảnh báo. Với 10 ngày kiểm tra, chênh lệch chi phí giữa 4 mô hình chưa có ý nghĩa thống kê (kiểm định Friedman, p = 0,95 / 0,10 / 0,34 ở 1:10 / 1:50 / 1:100). Thí nghiệm đối chứng bỏ 5 đặc trưng TCP (`results/ablation_no_tcp/summary.json`) xác nhận điểm 100% của GBT ngày 14/02 là học đường tắt: recall tụt xuống 0,001–0,003 trên cả 3 seed; đồng thời việc bỏ các cột này giúp giảm mạnh chi phí trên hai ngày DDoS 20–21/02 (chi phí trung bình 10 ngày của DT ở 1:50 giảm 41,7%, Wilcoxon p = 0,0273). |
 | RQ3 | Random Forest triển khai (ngưỡng 0,130 ở tỷ lệ 1:50) giảm chi phí 2,6% / 34,3% / 54,5% ở tỷ lệ 1:10 / 1:50 / 1:100 so với ngưỡng 0,5 (lưu ý: do mô hình dùng trọng số lớp $w_1/w_0 \approx 7{,}16$, ngưỡng 0,5 tương đương tỷ lệ chi phí khoảng 1:7 và ngưỡng Bayes có trọng số là 0,417 / 0,125 / 0,067, khá sát ngưỡng thực nghiệm 0,399 / 0,130 / 0,080). |
 | RQ4 | Trên máy 50 GB RAM, scikit-learn huấn luyện nhanh hơn Spark theo tổng thời gian khi dùng 4 hoặc 8 core (100% dữ liệu, 8 core: 233 so với 299 giây), còn Spark nhanh hơn ở 1–2 core (838 so với 1.101 giây ở 1 core). Trong container giới hạn 8 GB RAM, pandas/scikit-learn bị tràn bộ nhớ từ mốc 50% dữ liệu, còn Spark chạy hết 100% dữ liệu với RAM đỉnh ~6,2 GB. |
 | Streaming | Độ trễ đầu-cuối 9,8–11,1 giây với mô hình nhị phân + đa lớp, 5,4–5,5 giây với mô hình nhị phân (đo trên máy 12 CPU, 16 GB RAM cho Docker; máy yếu hơn hoặc đang bận có thể lâu gấp vài lần). |
@@ -226,6 +226,10 @@ Weighted-F1 = 0,9833, macro-F1 = 0,7718. Hai lớp yếu là WebAttack (chỉ 13
 
 Cần đọc cả hai bên: recall cao mà FPR gần 1 nghĩa là mô hình báo động gần như mọi luồng bình thường (LR, RF và GBT ở ngày 16/02; RF và GBT ở ngày 21/02; riêng Decision Tree ở ngày 16/02 có FPR 0,974 nhưng recall chỉ 0,153).
 
+![Đối chứng bỏ 5 đặc trưng TCP trên kịch bản 2](results/figures/s2_ablation_no_tcp.png)
+
+Thí nghiệm đối chứng bỏ 5 đặc trưng TCP (`init_fwd_win_byts`, `tot_fwd_pkts`, `fwd_header_len`, `fwd_seg_size_min`, `subflow_fwd_pkts`; `results/ablation_no_tcp/summary.json`, khớp toàn bộ 30 lần chia qua 3 seed 42, 7, 2024) cho thấy recall của GBT ngày 14/02 rơi từ 1,000 xuống 0,001–0,003 (PR-AUC 0,999 → 0,200), khẳng định mô hình phụ thuộc vào dấu vết TCP thay vì hành vi dò mật khẩu. Ngược lại, trên các đợt DDoS ngày 20–21/02, bỏ 5 đặc trưng này giúp giảm mạnh chi phí (RF và GBT ngày 20/02 giảm 72–80%; trung bình 10 ngày ở tỷ lệ 1:50, DT giảm 41,7% với Wilcoxon p = 0,0273).
+
 ### Khả năng mở rộng (100% dữ liệu, tổng thời gian, máy 8 vCPU / 50 GB RAM, mỗi cấu hình đo một lần)
 
 | Tác vụ | 1 core | 2 core | 4 core | 8 core |
@@ -251,7 +255,7 @@ Cần đọc cả hai bên: recall cao mà FPR gần 1 nghĩa là mô hình báo
 | `results/` | Kết quả thực nghiệm: JSON, biểu đồ `figures/`, bảng tổng hợp `summary.md` |
 | `data/` | 10 file CSV gốc (không đưa lên git, tải theo Bước 3) |
 | `samples/` | File CSV mẫu cho trang Phân tích file |
-| `tests/` | 15 bài kiểm thử tự động cho đánh giá chi phí, producer, scorer và API web (`test_core.py`, `test_web.py`) |
+| `tests/` | 18 bài kiểm thử tự động cho đánh giá chi phí, chọn đặc trưng, producer, scorer và API web (`test_core.py`, `test_web.py`) |
 | `docs/` | Mô tả đề tài, phương pháp chi tiết, ghi chú notebook, sơ đồ kiến trúc, ảnh chụp demo. Báo cáo (`.docx`) và slide (`.pptx`) chỉ giữ ở máy nhóm, không đưa lên git |
 
 ## Tài liệu tham khảo

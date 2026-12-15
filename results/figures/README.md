@@ -1,6 +1,6 @@
 # `results/figures/`: biểu đồ
 
-Chín biểu đồ do `python -m ids.figures` vẽ từ các file JSON trong [results/](../README.md). Phần đầu tên file cho biết chủ đề: `quality_` là chất lượng dữ liệu, `s1_` là kịch bản 1, `s2_` là kịch bản 2.
+Mười biểu đồ do `python -m ids.figures` và `ablation_no_tcp` vẽ từ các file JSON trong [results/](../README.md). Phần đầu tên file cho biết chủ đề: `quality_` là chất lượng dữ liệu, `s1_` là kịch bản 1, `s2_` là kịch bản 2.
 
 ## Chất lượng dữ liệu
 
@@ -49,6 +49,12 @@ Bên trái là tỷ lệ phát hiện tấn công (recall, càng cao càng tốt
 Recall khi lặp lại với 3 seed. Ba điểm càng sát nhau thì kết quả càng ổn định. Decision Tree kém ổn định nhất, ví dụ ngày 14/02 và 02/03 dao động từ gần 0 đến gần 1.
 
 ![Độ ổn định theo seed](s2_seed_stability.png)
+
+### `s2_ablation_no_tcp.png`
+
+Đối chứng kịch bản 2 trước (69 đặc trưng) và sau khi bỏ 5 đặc trưng TCP (`init_fwd_win_byts`, `tot_fwd_pkts`, `fwd_header_len`, `fwd_seg_size_min`, `subflow_fwd_pkts`), trung bình 3 seed ở tỷ lệ 1:50. Ngày 14/02 GBT sụp đổ (1,000 → 0,002), xác nhận học đường tắt; ngược lại hai ngày DDoS 20–21/02 cải thiện rõ rệt, kéo chi phí 10 ngày của DT giảm 41,7% (Wilcoxon p = 0,0273).
+
+![Đối chứng bỏ 5 đặc trưng TCP](s2_ablation_no_tcp.png)
 
 ## Phân loại tấn công
 
