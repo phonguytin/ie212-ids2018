@@ -34,6 +34,14 @@ Tổng hợp và kiểm định thống kê thí nghiệm đối chứng bỏ 5 
 python scripts/ablation_stats.py --out results/ablation_no_tcp/summary.json
 ```
 
+## `plot_ablation.py`
+
+Vẽ lại hình `results/figures/s2_ablation_no_tcp.png` từ `results/ablation_no_tcp/summary.json`: Recall@1:50 của 4 ngày tiêu biểu trước và sau khi bỏ 5 đặc trưng TCP, chi phí trung bình 10 ngày trên 1.000 luồng, kèm p-value Wilcoxon đã hiệu chỉnh Holm. Khi một seed lệch hẳn so với hai seed còn lại, giá trị của seed đó được ghi dọc trong cột. Cần `matplotlib`.
+
+```powershell
+python scripts/plot_ablation.py --summary results/ablation_no_tcp/summary.json --out results/figures/s2_ablation_no_tcp.png
+```
+
 ## `check_skew.py`
 
 Chấm điểm cùng một ngày theo hai đường: dữ liệu đã làm sạch (như lúc huấn luyện) và CSV gốc (như lúc chạy thời gian thực). Hai tỷ lệ cảnh báo trùng nhau nghĩa là hai phần xử lý dữ liệu giống nhau. Cần có `work/parquet/` và file CSV của ngày đó trong `data/`.

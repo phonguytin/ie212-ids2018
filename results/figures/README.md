@@ -52,7 +52,7 @@ Recall khi lặp lại với 3 seed. Ba điểm càng sát nhau thì kết quả
 
 ### `s2_ablation_no_tcp.png`
 
-Đối chứng kịch bản 2 trước (69 đặc trưng) và sau khi bỏ 5 đặc trưng TCP (`init_fwd_win_byts`, `tot_fwd_pkts`, `fwd_header_len`, `fwd_seg_size_min`, `subflow_fwd_pkts`), trung bình 3 seed ở tỷ lệ 1:50. Ngày 14/02 GBT sụp đổ (1,000 → 0,002), xác nhận học đường tắt; ngược lại hai ngày DDoS 20–21/02 cải thiện rõ rệt, kéo chi phí 10 ngày của DT giảm 41,7% (Wilcoxon p = 0,0273).
+Đối chứng kịch bản 2 trước (69 đặc trưng) và sau khi bỏ 5 đặc trưng TCP (`init_fwd_win_byts`, `tot_fwd_pkts`, `fwd_header_len`, `fwd_seg_size_min`, `subflow_fwd_pkts`), trung bình 3 seed ở tỷ lệ 1:50. Ngày 14/02 GBT sụp đổ (1,000 → 0,002), xác nhận học đường tắt; ngược lại hai ngày DDoS 20–21/02 cải thiện rõ rệt. Tính chung 10 ngày, chi phí trên 1.000 luồng của LR giảm 33,5% và DT giảm 41,7%, còn RF và GBT tăng nhẹ (+6,0%, +3,0%); sau hiệu chỉnh Holm không mô hình nào khác biệt có ý nghĩa ở 1:50. Số ghi dọc trong cột là seed lệch hẳn so với hai seed còn lại (vd: RF ngày 02/03 seed 7 chỉ 0,43). Vẽ lại bằng `python scripts/plot_ablation.py`.
 
 ![Đối chứng bỏ 5 đặc trưng TCP](s2_ablation_no_tcp.png)
 
