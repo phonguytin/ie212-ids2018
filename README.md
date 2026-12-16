@@ -1,7 +1,7 @@
 # [IE212.XXX.Group26] - Cost-sensitive Network Intrusion Detection on CSE-CIC-IDS2018, using Spark and Kafka streaming
 
 * Khoa Khoa học và Kỹ thuật thông tin, Trường Đại học Công nghệ Thông tin, Đại học Quốc gia Thành phố Hồ Chí Minh.
-* GVHD: TS. Đỗ Trọng Hợp.
+* GVHD:
 * Nhóm sinh viên thực hiện: Nhóm 26.
 
 ## Danh sách thành viên
